@@ -1,0 +1,109 @@
+import type { ApiClient, ApiRequest, ApiResponse } from '@japa/api-client'
+
+/**
+ * Cookies chiffrés par AdonisJS. Les autres (comme le cookie de session)
+ * sont signés.
+ */
+const ENCRYPTED_COOKIES = ['remember_web']
+
+export const SESSION_COOKIE = 'yekola_session'
+export const REMEMBER_COOKIE = 'remember_web'
+
+/**
+ * Se comporte comme un navigateur qui utilise notre front React :
+ * - garde les cookies d'une requête à l'autre ;
+ * - récupère le token CSRF via GET /api/csrf-token ;
+ * - l'envoie dans l'en-tête X-CSRF-TOKEN des requêtes POST.
+ */
+export class BrowserSession {
+  #client: ApiClient
+  #cookies = new Map<string, string>()
+  csrfToken = ''
+
+  constructor(client: ApiClient) {
+    this.#client = client
+  }
+
+  /**
+   * Récupère un token CSRF, comme le front au démarrage.
+   */
+  async fetchCsrfToken() {
+    const response = await this.get('/api/csrf-token')
+    this.csrfToken = response.body().token
+    return this.csrfToken
+  }
+
+  async get(url: string) {
+    const request = this.#client.get(url).accept('json')
+    return this.#send(request)
+  }
+
+  /**
+   * POST avec le token CSRF courant. Passer `csrfToken` pour envoyer
+   * un autre token (ou une chaîne vide pour n'en envoyer aucun).
+   * Passer `ip` pour simuler une autre adresse IP, comme le ferait un
+   * proxy (Nginx) avec l'en-tête X-Forwarded-For.
+   */
+  async post(
+    url: string,
+    body: Record<string, unknown> = {},
+    options: { csrfToken?: string; ip?: string } = {}
+  ) {
+    let token = this.csrfToken
+    if (options.csrfToken !== undefined) {
+      token = options.csrfToken
+    }
+
+    const request = this.#client.post(url).accept('json').json(body)
+    if (token !== '') {
+      request.header('X-CSRF-TOKEN', token)
+    }
+    if (options.ip) {
+      request.header('X-Forwarded-For', options.ip)
+    }
+    return this.#send(request)
+  }
+
+  hasCookie(name: string) {
+    return this.#cookies.has(name)
+  }
+
+  /**
+   * Simule l'expiration de la session : le navigateur n'a plus que
+   * ses autres cookies (par exemple « se souvenir de moi »).
+   */
+  forgetCookie(name: string) {
+    this.#cookies.delete(name)
+  }
+
+  async #send(request: ApiRequest) {
+    for (const [name, value] of this.#cookies) {
+      if (ENCRYPTED_COOKIES.includes(name)) {
+        request.withEncryptedCookie(name, value)
+      } else {
+        request.withCookie(name, value)
+      }
+    }
+
+    const response = await request
+    this.#storeCookies(response)
+    return response
+  }
+
+  #storeCookies(response: ApiResponse) {
+    const cookies = response.cookies()
+    for (const name of Object.keys(cookies)) {
+      const cookie = cookies[name]
+      let expired = false
+      if (cookie.maxAge !== undefined && cookie.maxAge <= 0) {
+        expired = true
+      }
+
+      if (!cookie.value || expired) {
+        this.#cookies.delete(name)
+      } else {
+        this.#cookies.set(name, cookie.value)
+      }
+    }
+  }
+}

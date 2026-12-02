@@ -28,20 +28,16 @@ const shieldConfig = defineConfig({
    */
   csrf: {
     /**
-     * Enable CSRF token verification for state-changing requests.
+     * CSRF activé sur toutes les requêtes qui modifient des données.
+     * Pas d'exceptRoutes : aucune route n'est exclue de la vérification.
      */
-    enabled: false,
+    enabled: true,
 
     /**
-     * Route patterns to exclude from CSRF checks.
-     * Useful for external webhooks or API endpoints.
+     * Pas de cookie XSRF-TOKEN automatique : le front récupère le token
+     * via GET /api/csrf-token et l'envoie lui-même dans l'en-tête X-CSRF-TOKEN.
      */
-    exceptRoutes: [],
-
-    /**
-     * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.
-     */
-    enableXsrfCookie: true,
+    enableXsrfCookie: false,
 
     /**
      * HTTP methods protected by CSRF validation.

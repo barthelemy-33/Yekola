@@ -2,36 +2,30 @@
 |--------------------------------------------------------------------------
 | Routes file
 |--------------------------------------------------------------------------
-|
-| The routes file is used for defining the HTTP routes.
-|
 */
 
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
-
-router.get('/', () => {
-  return { hello: 'world' }
-})
+import { authIpThrottle } from '#start/limiter'
 
 router
   .group(() => {
-    router
-      .group(() => {
-        router.post('signup', [controllers.NewAccount, 'store'])
-        router.post('login', [controllers.AccessTokens, 'store'])
-      })
-      .prefix('auth')
-      .as('auth')
+    router.get('csrf-token', [controllers.Csrf, 'show']).as('csrf')
 
     router
       .group(() => {
-        router.get('profile', [controllers.Profile, 'show'])
-        router.post('logout', [controllers.AccessTokens, 'destroy'])
+        router.post('signup', [controllers.Auth, 'signup']).as('signup').use(authIpThrottle)
+        router.post('login', [controllers.Auth, 'login']).as('login').use(authIpThrottle)
+
+        router
+          .group(() => {
+            router.post('logout', [controllers.Auth, 'logout']).as('logout')
+            router.get('me', [controllers.Auth, 'me']).as('me')
+          })
+          .use(middleware.auth())
       })
-      .prefix('account')
-      .as('profile')
-      .use(middleware.auth())
+      .prefix('auth')
+      .as('auth')
   })
-  .prefix('/api/v1')
+  .prefix('/api')

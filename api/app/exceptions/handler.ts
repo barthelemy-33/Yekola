@@ -1,4 +1,6 @@
 import app from '@adonisjs/core/services/app'
+import { errors as shieldErrors } from '@adonisjs/shield'
+import { errors as limiterErrors } from '@adonisjs/limiter'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
@@ -13,6 +15,37 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    /**
+     * Par défaut, Shield redirige quand le token CSRF est invalide
+     * (comportement prévu pour les formulaires HTML). Notre front React
+     * attend une erreur JSON : on renvoie donc un 403.
+     */
+    if (error instanceof shieldErrors.E_BAD_CSRF_TOKEN) {
+      return ctx.response.status(403).send({
+        errors: [{ message: error.message, code: error.code }],
+      })
+    }
+
+    /**
+     * Trop de requêtes : 429 en JSON, au même format que nos autres erreurs.
+     * retryAfter (en secondes) permet au front d'afficher « Réessaie dans… ».
+     *
+     * Seul Retry-After est envoyé : les en-têtes X-RateLimit-* sont déjà posés
+     * par le middleware de la limite par IP et décrivent cette limite-là.
+     */
+    if (error instanceof limiterErrors.E_TOO_MANY_REQUESTS) {
+      ctx.response.header('Retry-After', error.response.availableIn)
+      return ctx.response.status(429).send({
+        errors: [
+          {
+            message: error.message,
+            code: error.code,
+            retryAfter: error.response.availableIn,
+          },
+        ],
+      })
+    }
+
     return super.handle(error, ctx)
   }
 

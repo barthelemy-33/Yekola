@@ -7,9 +7,8 @@ export default class UserTransformer extends BaseTransformer<User> {
       'id',
       'fullName',
       'email',
+      'onboardingCompletedAt',
       'createdAt',
-      'updatedAt',
-      'initials',
     ])
   }
 }

@@ -11,7 +11,7 @@ const sessionConfig = defineConfig({
   /**
    * Cookie name storing the session identifier.
    */
-  cookieName: 'adonis-session',
+  cookieName: 'yekola_session',
 
   /**
    * When set to true, the session id cookie will be deleted
@@ -20,10 +20,10 @@ const sessionConfig = defineConfig({
   clearWithBrowser: false,
 
   /**
-   * Define how long to keep the session data alive without
-   * any activity.
+   * Durée d'inactivité avant expiration de la session. Elle est renouvelée
+   * à chaque requête : un utilisateur qui revient chaque jour reste connecté.
    */
-  age: '2h',
+  age: '7 days',
 
   /**
    * Configuration for session cookie and the
@@ -41,12 +41,15 @@ const sessionConfig = defineConfig({
     httpOnly: true,
 
     /**
-     * Send cookies only over HTTPS in production.
+     * Cookie envoyé uniquement en HTTPS en production.
+     * La production doit tourner avec NODE_ENV=production.
      */
     secure: app.inProduction,
 
     /**
-     * Cross-site policy for cookie sending.
+     * 'lax' plutôt que 'strict' : un lien vers Yekola ouvert depuis WhatsApp
+     * ou un email garde la session. Les POST venant d'autres sites restent
+     * bloqués, en plus de la protection CSRF.
      */
     sameSite: 'lax',
   },
@@ -71,7 +74,7 @@ const sessionConfig = defineConfig({
     /**
      * Store session data inside the configured database.
      */
-    database: stores.database(),
+    database: stores.database({ tableName: 'sessions' }),
   },
 })
 

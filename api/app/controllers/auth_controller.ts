@@ -1,0 +1,58 @@
+import User from '#models/user'
+import { loginValidator, signupValidator } from '#validators/user'
+import type { HttpContext } from '@adonisjs/core/http'
+import UserTransformer from '#transformers/user_transformer'
+import { loginFailuresLimiter } from '#start/limiter'
+
+export default class AuthController {
+  /**
+   * Inscription : crée le compte puis ouvre la session.
+   */
+  async signup({ request, auth, response, serialize }: HttpContext) {
+    const { fullName, email, password, rememberMe } = await request.validateUsing(signupValidator)
+
+    const user = await User.create({ fullName, email, password })
+    await auth.use('web').login(user, rememberMe === true)
+
+    response.status(201)
+    return serialize(UserTransformer.transform(user))
+  }
+
+  /**
+   * Connexion : vérifie l'email et le mot de passe puis ouvre la session.
+   */
+  async login({ request, auth, serialize }: HttpContext) {
+    const { email, password, rememberMe } = await request.validateUsing(loginValidator)
+
+    /**
+     * Les échecs sont comptés (limites B et C de start/limiter.ts).
+     * Si une limite est dépassée, on répond 429 sans vérifier le mot de passe.
+     */
+    const limits = loginFailuresLimiter(request.ip(), email)
+    const [throttleError, user] = await limits.penalize(() => {
+      return User.verifyCredentials(email, password)
+    })
+    if (throttleError) {
+      throw throttleError
+    }
+
+    await auth.use('web').login(user, rememberMe === true)
+
+    return serialize(UserTransformer.transform(user))
+  }
+
+  /**
+   * Déconnexion : ferme la session et supprime le token « se souvenir de moi ».
+   */
+  async logout({ auth, response }: HttpContext) {
+    await auth.use('web').logout()
+    return response.noContent()
+  }
+
+  /**
+   * Utilisateur connecté.
+   */
+  async me({ auth, serialize }: HttpContext) {
+    return serialize(UserTransformer.transform(auth.getUserOrFail()))
+  }
+}
