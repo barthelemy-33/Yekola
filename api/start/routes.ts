@@ -27,5 +27,17 @@ router
       })
       .prefix('auth')
       .as('auth')
+
+    /**
+     * Routes admin : `auth` d'abord (401 si non connecté),
+     * puis `admin` (403 si connecté sans être admin).
+     */
+    router
+      .group(() => {
+        router.get('stats', [controllers.AdminStats, 'show']).as('stats')
+      })
+      .prefix('admin')
+      .as('admin')
+      .use([middleware.auth(), middleware.admin()])
   })
   .prefix('/api')
