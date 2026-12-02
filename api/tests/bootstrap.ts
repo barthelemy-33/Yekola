@@ -5,8 +5,6 @@ import type { Config } from '@japa/runner/types'
 import { pluginAdonisJS } from '@japa/plugin-adonisjs'
 import { dbAssertions } from '@adonisjs/lucid/plugins/db'
 import testUtils from '@adonisjs/core/services/test_utils'
-import { authApiClient } from '@adonisjs/auth/plugins/api_client'
-import { sessionApiClient } from '@adonisjs/session/plugins/api_client'
 import type { Registry } from '../.adonisjs/client/registry/schema.d.ts'
 
 /**
@@ -24,13 +22,18 @@ declare module '@japa/api-client/types' {
  * Configure Japa plugins in the plugins array.
  * Learn more - https://japa.dev/docs/runner-config#plugins-optional
  */
+/**
+ * Les plugins sessionApiClient et authApiClient du kit ne sont pas utilisés :
+ * à chaque requête, ils remplacent le cookie de session par le leur puis
+ * détruisent la session. Nos tests enchaînent plusieurs requêtes comme un vrai
+ * navigateur (voir tests/helpers/browser_session.ts) et ont besoin que la
+ * session survive d'une requête à l'autre.
+ */
 export const plugins: Config['plugins'] = [
   assert(),
   pluginAdonisJS(app),
   dbAssertions(app),
   apiClient(),
-  sessionApiClient(app),
-  authApiClient(app),
 ]
 
 /**
