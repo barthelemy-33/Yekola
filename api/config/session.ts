@@ -11,7 +11,7 @@ const sessionConfig = defineConfig({
   /**
    * Cookie name storing the session identifier.
    */
-  cookieName: 'adonis-session',
+  cookieName: 'yekola_session',
 
   /**
    * When set to true, the session id cookie will be deleted
@@ -41,12 +41,15 @@ const sessionConfig = defineConfig({
     httpOnly: true,
 
     /**
-     * Send cookies only over HTTPS in production.
+     * Cookie envoyé uniquement en HTTPS en production.
+     * La production doit tourner avec NODE_ENV=production.
      */
     secure: app.inProduction,
 
     /**
-     * Cross-site policy for cookie sending.
+     * 'lax' plutôt que 'strict' : un lien vers Yekola ouvert depuis WhatsApp
+     * ou un email garde la session. Les POST venant d'autres sites restent
+     * bloqués, en plus de la protection CSRF.
      */
     sameSite: 'lax',
   },
