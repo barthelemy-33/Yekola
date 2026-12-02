@@ -11,6 +11,7 @@ export const signupValidator = vine.create({
   email: email().unique({ table: 'users', column: 'email' }),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
+  rememberMe: vine.boolean().optional(),
 })
 
 /**
@@ -19,4 +20,5 @@ export const signupValidator = vine.create({
 export const loginValidator = vine.create({
   email: vine.string().trim().toLowerCase().email(),
   password: vine.string(),
+  rememberMe: vine.boolean().optional(),
 })

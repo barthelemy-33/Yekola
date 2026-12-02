@@ -20,10 +20,10 @@ const sessionConfig = defineConfig({
   clearWithBrowser: false,
 
   /**
-   * Define how long to keep the session data alive without
-   * any activity.
+   * Durée d'inactivité avant expiration de la session. Elle est renouvelée
+   * à chaque requête : un utilisateur qui revient chaque jour reste connecté.
    */
-  age: '2h',
+  age: '7 days',
 
   /**
    * Configuration for session cookie and the
@@ -74,7 +74,7 @@ const sessionConfig = defineConfig({
     /**
      * Store session data inside the configured database.
      */
-    database: stores.database(),
+    database: stores.database({ tableName: 'sessions' }),
   },
 })
 

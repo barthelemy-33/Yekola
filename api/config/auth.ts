@@ -10,7 +10,13 @@ const authConfig = defineConfig({
 
   guards: {
     web: sessionGuard({
-      useRememberMeTokens: false,
+      /**
+       * « Se souvenir de moi » : reconnexion automatique pendant 30 jours
+       * quand la session (7 jours) a expiré. Le token est renouvelé à
+       * chaque utilisation et supprimé à la déconnexion.
+       */
+      useRememberMeTokens: true,
+      rememberMeTokensAge: '30 days',
 
       provider: sessionUserProvider({
         model: () => import('#models/user'),

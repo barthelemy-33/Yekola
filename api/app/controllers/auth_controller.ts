@@ -8,10 +8,10 @@ export default class AuthController {
    * Inscription : crée le compte puis ouvre la session.
    */
   async signup({ request, auth, response, serialize }: HttpContext) {
-    const { fullName, email, password } = await request.validateUsing(signupValidator)
+    const { fullName, email, password, rememberMe } = await request.validateUsing(signupValidator)
 
     const user = await User.create({ fullName, email, password })
-    await auth.use('web').login(user)
+    await auth.use('web').login(user, rememberMe === true)
 
     response.status(201)
     return serialize(UserTransformer.transform(user))
@@ -21,16 +21,16 @@ export default class AuthController {
    * Connexion : vérifie l'email et le mot de passe puis ouvre la session.
    */
   async login({ request, auth, serialize }: HttpContext) {
-    const { email, password } = await request.validateUsing(loginValidator)
+    const { email, password, rememberMe } = await request.validateUsing(loginValidator)
 
     const user = await User.verifyCredentials(email, password)
-    await auth.use('web').login(user)
+    await auth.use('web').login(user, rememberMe === true)
 
     return serialize(UserTransformer.transform(user))
   }
 
   /**
-   * Déconnexion : ferme la session.
+   * Déconnexion : ferme la session et supprime le token « se souvenir de moi ».
    */
   async logout({ auth, response }: HttpContext) {
     await auth.use('web').logout()
