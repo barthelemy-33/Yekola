@@ -6,7 +6,7 @@ L'interface et les cours sont en français.
 
 ## Fonctionnement général
 
-- Compte obligatoire. 3 ou 4 questions d'onboarding personnalisées à Yekola, facultatives.
+- Compte obligatoire. 4 questions d'onboarding personnalisées à Yekola, facultatives : objectif, expérience en code, temps par jour, comment l'utilisateur a connu Yekola.
 - Progression verrouillée : on ne peut pas passer à l'étape suivante sans avoir terminé la précédente.
 
 ## Structure des cours
@@ -15,12 +15,15 @@ L'interface et les cours sont en français.
 - Chaque cours a 3 niveaux : débutant, intermédiaire, difficile.
 - Chaque niveau compte environ 15 à 20 leçons, selon le niveau.
 - Le premier niveau d'un cours commence par une courte introduction et des définitions, puis les leçons (variables, etc.). Les niveaux suivants commencent par un rappel.
-- Chaque leçon se termine par un petit QCM (quelques questions à choix multiple).
-- Fin de niveau : un petit exercice de code pratique, simple et adapté au niveau (pas long).
+- Chaque leçon, y compris l'introduction et le rappel, se termine par un petit QCM (quelques questions à choix multiple). Le QCM est réussi à partir de 80 % de bonnes réponses.
+- Fin de niveau : un petit exercice de code pratique, simple et adapté au niveau (pas long). Il est réussi à partir de 70 % des vérifications automatiques passées.
 - Verrouillage uniquement à l'intérieur d'un cours :
   - la leçon suivante s'ouvre quand le QCM de la leçon précédente est réussi
-  - l'exercice de fin de niveau s'ouvre quand toutes les leçons du niveau sont terminées
+  - l'exercice de fin de niveau est accessible dès que le niveau est ouvert (voir « Saut de niveau » ci-dessous) ; il compte comme « terminé normalement » si toutes les leçons du niveau sont finies
   - le niveau suivant s'ouvre quand l'exercice de fin du niveau précédent est réussi
+  - Saut de niveau (comme Duolingo) : l'exercice de fin du niveau en cours (le premier niveau pas encore validé, niveau débutant compris) est toujours accessible, même si ses leçons ne sont pas finies. S'il est réussi avant la fin des leçons, le niveau est validé comme « sauté par test » et le niveau suivant s'ouvre. S'il est raté, l'utilisateur peut réessayer ou faire les leçons. Les leçons d'un niveau sauté restent accessibles pour réviser.
+  - Les sauts se font dans l'ordre : impossible d'aller directement au niveau difficile sans avoir validé (terminé ou sauté par test) les niveaux débutant et intermédiaire.
+- user_progress doit enregistrer comment un niveau a été validé : terminé normalement ou sauté par test.
 
 ## Format des leçons
 
@@ -45,7 +48,8 @@ users, courses, enrollments, levels, lessons, lesson_steps, quizzes (rattachés 
 
 - api/ : AdonisJS (TypeScript) + PostgreSQL
 - web/ : React + Vite + Tailwind CSS (PWA)
-- Éditeur de code dans le navigateur : Monaco Editor ou Sandpack
+- Éditeur de code dans le navigateur : CodeMirror 6, avec un aperçu dans une iframe isolée (`sandbox="allow-scripts"`). Choisi pour sa légèreté, son bon usage sur téléphone et son fonctionnement hors ligne (Monaco et Sandpack sont trop lourds pour notre public).
+- Vérification des exercices : les vérifications tournent d'abord dans le navigateur, puis le serveur les refait avant de valider. Les bonnes réponses des QCM et les solutions ne sont jamais envoyées au navigateur.
 
 ## Façon de travailler
 
