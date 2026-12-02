@@ -2,6 +2,7 @@ import User from '#models/user'
 import { loginValidator, signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
+import { loginFailuresLimiter } from '#start/limiter'
 
 export default class AuthController {
   /**
@@ -23,7 +24,18 @@ export default class AuthController {
   async login({ request, auth, serialize }: HttpContext) {
     const { email, password, rememberMe } = await request.validateUsing(loginValidator)
 
-    const user = await User.verifyCredentials(email, password)
+    /**
+     * Les échecs sont comptés (limites B et C de start/limiter.ts).
+     * Si une limite est dépassée, on répond 429 sans vérifier le mot de passe.
+     */
+    const limits = loginFailuresLimiter(request.ip(), email)
+    const [throttleError, user] = await limits.penalize(() => {
+      return User.verifyCredentials(email, password)
+    })
+    if (throttleError) {
+      throw throttleError
+    }
+
     await auth.use('web').login(user, rememberMe === true)
 
     return serialize(UserTransformer.transform(user))

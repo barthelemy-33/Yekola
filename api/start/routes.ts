@@ -7,6 +7,7 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
+import { authIpThrottle } from '#start/limiter'
 
 router
   .group(() => {
@@ -14,8 +15,8 @@ router
 
     router
       .group(() => {
-        router.post('signup', [controllers.Auth, 'signup']).as('signup')
-        router.post('login', [controllers.Auth, 'login']).as('login')
+        router.post('signup', [controllers.Auth, 'signup']).as('signup').use(authIpThrottle)
+        router.post('login', [controllers.Auth, 'login']).as('login').use(authIpThrottle)
 
         router
           .group(() => {
