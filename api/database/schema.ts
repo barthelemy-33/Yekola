@@ -6,6 +6,181 @@
 
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
+import type { Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, Difficulty, ValidationMethod } from '#types/content'
+
+export class CourseSchema extends BaseModel {
+  static $columns = ['createdAt', 'description', 'icon', 'id', 'isPublished', 'language', 'position', 'slug', 'title', 'updatedAt'] as const
+  $columns = CourseSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare description: string
+  @column()
+  declare icon: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isPublished: boolean
+  @column()
+  declare language: Language
+  @column()
+  declare position: number
+  @column()
+  declare slug: string
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class EnrollmentSchema extends BaseModel {
+  static $columns = ['courseId', 'id', 'lastActivityAt', 'startedAt', 'userId'] as const
+  $columns = EnrollmentSchema.$columns
+  @column()
+  declare courseId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime()
+  declare lastActivityAt: DateTime
+  @column.dateTime()
+  declare startedAt: DateTime
+  @column()
+  declare userId: number
+}
+
+export class LessonStepSchema extends BaseModel {
+  static $columns = ['code', 'codeLanguage', 'content', 'createdAt', 'id', 'lessonId', 'position', 'type', 'updatedAt'] as const
+  $columns = LessonStepSchema.$columns
+  @column()
+  declare code: string | null
+  @column()
+  declare codeLanguage: CodeLanguage | null
+  @column()
+  declare content: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare lessonId: number
+  @column()
+  declare position: number
+  @column()
+  declare type: StepType
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class LessonSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'isPublished', 'kind', 'levelId', 'position', 'quizPassScore', 'slug', 'title', 'updatedAt'] as const
+  $columns = LessonSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isPublished: boolean
+  @column()
+  declare kind: LessonKind
+  @column()
+  declare levelId: number
+  @column()
+  declare position: number
+  @column()
+  declare quizPassScore: number
+  @column()
+  declare slug: string
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class LevelExerciseSchema extends BaseModel {
+  static $columns = ['checks', 'createdAt', 'id', 'instructions', 'language', 'levelId', 'passScore', 'solution', 'starterCode', 'title', 'updatedAt'] as const
+  $columns = LevelExerciseSchema.$columns
+  @column({ serializeAs: null })
+  declare checks: ExerciseCheck[]
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare instructions: string
+  @column()
+  declare language: CodeLanguage
+  @column()
+  declare levelId: number
+  @column()
+  declare passScore: number
+  @column({ serializeAs: null })
+  declare solution: string
+  @column()
+  declare starterCode: string
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class LevelSchema extends BaseModel {
+  static $columns = ['courseId', 'createdAt', 'difficulty', 'id', 'isPublished', 'position', 'title', 'updatedAt'] as const
+  $columns = LevelSchema.$columns
+  @column()
+  declare courseId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare difficulty: Difficulty
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isPublished: boolean
+  @column()
+  declare position: number
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class QuizOptionSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'isCorrect', 'label', 'position', 'questionId', 'updatedAt'] as const
+  $columns = QuizOptionSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column({ serializeAs: null })
+  declare isCorrect: boolean
+  @column()
+  declare label: string
+  @column()
+  declare position: number
+  @column()
+  declare questionId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class QuizQuestionSchema extends BaseModel {
+  static $columns = ['createdAt', 'explanation', 'id', 'lessonId', 'position', 'question', 'updatedAt'] as const
+  $columns = QuizQuestionSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare explanation: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare lessonId: number
+  @column()
+  declare position: number
+  @column()
+  declare question: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
 
 export class RateLimitSchema extends BaseModel {
   static $columns = ['expire', 'key', 'points'] as const
@@ -48,8 +223,37 @@ export class SessionSchema extends BaseModel {
   declare userId: string | null
 }
 
+export class UserProgressSchema extends BaseModel {
+  static $columns = ['attempts', 'bestScore', 'completedAt', 'createdAt', 'id', 'lastCode', 'lessonId', 'levelExerciseId', 'levelId', 'updatedAt', 'userId', 'validationMethod'] as const
+  $columns = UserProgressSchema.$columns
+  @column()
+  declare attempts: number
+  @column()
+  declare bestScore: number | null
+  @column.dateTime()
+  declare completedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare lastCode: string | null
+  @column()
+  declare lessonId: number | null
+  @column()
+  declare levelExerciseId: number | null
+  @column()
+  declare levelId: number | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userId: number
+  @column()
+  declare validationMethod: ValidationMethod | null
+}
+
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'fullName', 'id', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'updatedAt'] as const
+  static $columns = ['createdAt', 'email', 'fullName', 'id', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -59,6 +263,8 @@ export class UserSchema extends BaseModel {
   declare fullName: string
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare locale: Language
   @column.dateTime()
   declare onboardingCompletedAt: DateTime | null
   @column()

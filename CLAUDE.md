@@ -2,7 +2,7 @@
 
 Application d'apprentissage du développement web, par étapes, façon Duolingo.
 Public : étudiants et débutants francophones (RDC / Afrique francophone).
-L'interface et les cours sont en français.
+L'interface et les cours sont disponibles en français et en anglais. Le MVP ne contient que du contenu en français, mais la structure est prête pour l'anglais : chaque cours a une langue (un cours par langue), et chaque utilisateur a une langue d'interface (fr par défaut).
 
 ## Fonctionnement général
 

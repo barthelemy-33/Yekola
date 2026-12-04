@@ -3,6 +3,10 @@ import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbRememberMeTokensProvider } from '@adonisjs/auth/session'
+import { hasMany } from '@adonisjs/lucid/orm'
+import type { HasMany } from '@adonisjs/lucid/types/relations'
+import Enrollment from '#models/enrollment'
+import UserProgress from '#models/user_progress'
 
 export type UserRole = 'user' | 'admin'
 
@@ -16,6 +20,12 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
    * Le rôle admin s'attribue uniquement à la main en base.
    */
   declare role: UserRole
+
+  @hasMany(() => Enrollment)
+  declare enrollments: HasMany<typeof Enrollment>
+
+  @hasMany(() => UserProgress)
+  declare progress: HasMany<typeof UserProgress>
 
   get isAdmin() {
     return this.role === 'admin'
