@@ -46,7 +46,7 @@ export default class LessonsController {
     }
 
     // Étape 6 (service de progression) : refuser ici une leçon verrouillée
-    // avec 403 E_LOCKED.
+    // avec 403 E_LOCKED. Règles détaillées dans ROADMAP.md.
 
     const steps = []
     for (const step of lesson.steps) {
