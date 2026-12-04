@@ -6,6 +6,7 @@
 
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
+import type { Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, Difficulty, ValidationMethod } from '#types/content'
 
 export class CourseSchema extends BaseModel {
   static $columns = ['createdAt', 'description', 'icon', 'id', 'isPublished', 'language', 'position', 'slug', 'title', 'updatedAt'] as const
@@ -21,7 +22,7 @@ export class CourseSchema extends BaseModel {
   @column()
   declare isPublished: boolean
   @column()
-  declare language: string
+  declare language: Language
   @column()
   declare position: number
   @column()
@@ -53,7 +54,7 @@ export class LessonStepSchema extends BaseModel {
   @column()
   declare code: string | null
   @column()
-  declare codeLanguage: string | null
+  declare codeLanguage: CodeLanguage | null
   @column()
   declare content: string
   @column.dateTime({ autoCreate: true })
@@ -65,7 +66,7 @@ export class LessonStepSchema extends BaseModel {
   @column()
   declare position: number
   @column()
-  declare type: string
+  declare type: StepType
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
@@ -80,7 +81,7 @@ export class LessonSchema extends BaseModel {
   @column()
   declare isPublished: boolean
   @column()
-  declare kind: string
+  declare kind: LessonKind
   @column()
   declare levelId: number
   @column()
@@ -98,8 +99,8 @@ export class LessonSchema extends BaseModel {
 export class LevelExerciseSchema extends BaseModel {
   static $columns = ['checks', 'createdAt', 'id', 'instructions', 'language', 'levelId', 'passScore', 'solution', 'starterCode', 'title', 'updatedAt'] as const
   $columns = LevelExerciseSchema.$columns
-  @column()
-  declare checks: any
+  @column({ serializeAs: null })
+  declare checks: ExerciseCheck[]
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column({ isPrimary: true })
@@ -107,12 +108,12 @@ export class LevelExerciseSchema extends BaseModel {
   @column()
   declare instructions: string
   @column()
-  declare language: string
+  declare language: CodeLanguage
   @column()
   declare levelId: number
   @column()
   declare passScore: number
-  @column()
+  @column({ serializeAs: null })
   declare solution: string
   @column()
   declare starterCode: string
@@ -130,7 +131,7 @@ export class LevelSchema extends BaseModel {
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
-  declare difficulty: string
+  declare difficulty: Difficulty
   @column({ isPrimary: true })
   declare id: number
   @column()
@@ -150,7 +151,7 @@ export class QuizOptionSchema extends BaseModel {
   declare createdAt: DateTime
   @column({ isPrimary: true })
   declare id: number
-  @column()
+  @column({ serializeAs: null })
   declare isCorrect: boolean
   @column()
   declare label: string
@@ -248,7 +249,7 @@ export class UserProgressSchema extends BaseModel {
   @column()
   declare userId: number
   @column()
-  declare validationMethod: string | null
+  declare validationMethod: ValidationMethod | null
 }
 
 export class UserSchema extends BaseModel {
@@ -263,7 +264,7 @@ export class UserSchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
   @column()
-  declare locale: string
+  declare locale: Language
   @column.dateTime()
   declare onboardingCompletedAt: DateTime | null
   @column()
