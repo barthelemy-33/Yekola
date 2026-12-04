@@ -4,6 +4,7 @@
  */
 
 export const controllers = {
+  AdminStats: () => import('#controllers/admin_stats_controller'),
   Auth: () => import('#controllers/auth_controller'),
   Csrf: () => import('#controllers/csrf_controller'),
 }

@@ -9,4 +9,7 @@ export interface ApiDefinition {
     logout: typeof routes['auth.logout']
     me: typeof routes['auth.me']
   }
+  admin: {
+    stats: typeof routes['admin.stats']
+  }
 }

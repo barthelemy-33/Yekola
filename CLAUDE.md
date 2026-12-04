@@ -8,6 +8,7 @@ L'interface et les cours sont en français.
 
 - Compte obligatoire. 4 questions d'onboarding personnalisées à Yekola, facultatives : objectif, expérience en code, temps par jour, comment l'utilisateur a connu Yekola.
 - Progression verrouillée : on ne peut pas passer à l'étape suivante sans avoir terminé la précédente.
+- Rôles : utilisateur et admin. Le rôle admin ne peut jamais être attribué via l'inscription ou l'API, seulement à la main en base. Un tableau de bord admin (statistiques) viendra après le MVP.
 
 ## Structure des cours
 

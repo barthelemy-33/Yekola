@@ -38,6 +38,12 @@ const routes = {
     tokens: [[0,"api"],[0,"auth"],[0,"me"]],
     types: placeholder as Registry['auth.me']['types'],
   },
+  'admin.stats': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/admin/stats',
+    tokens: [[0,"api"],[0,"admin"],[0,"stats"]],
+    types: placeholder as Registry['admin.stats']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

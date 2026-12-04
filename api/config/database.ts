@@ -18,6 +18,18 @@ const dbConfig = defineConfig({
         password: env.get('DB_PASSWORD'),
         database: env.get('DB_DATABASE'),
       },
+      pool: {
+        /**
+         * Les dates sont stockées en UTC (TZ=UTC). Sans ce réglage, PostgreSQL
+         * utiliserait le fuseau du serveur (ex. Africa/Kinshasa) pour now() et
+         * current_date, et décalerait les calculs par jour autour de minuit.
+         */
+        afterCreate: (connection: any, done: (error: Error | null, connection: any) => void) => {
+          connection.query("SET TIME ZONE 'UTC'", (error: Error | null) => {
+            done(error, connection)
+          })
+        },
+      },
       migrations: {
         naturalSort: true,
         paths: ['database/migrations'],
