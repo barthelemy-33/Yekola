@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import Course from '#models/course'
+import Lesson from '#models/lesson'
 import Enrollment from '#models/enrollment'
 import type User from '#models/user'
 import ContentSync from '#services/content/content_sync'
@@ -57,3 +58,22 @@ export async function setLocale(user: User, locale: 'fr' | 'en') {
  * Aucune bonne réponse, solution ni vérification ne doit apparaître.
  */
 export const SECRET_KEYS = ['isCorrect', 'is_correct', '"correct"', 'solution', 'checks']
+
+/**
+ * Identifiant d'une leçon à partir du cours et du slug de la leçon.
+ */
+export async function findLessonId(
+  courseSlug: string,
+  lessonSlug: string,
+  language: 'fr' | 'en' = 'fr'
+) {
+  const lesson = await Lesson.query()
+    .where('slug', lessonSlug)
+    .whereHas('level', (level) => {
+      level.whereHas('course', (course) => {
+        course.where({ slug: courseSlug, language })
+      })
+    })
+    .firstOrFail()
+  return lesson.id
+}

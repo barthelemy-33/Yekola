@@ -56,6 +56,12 @@ const routes = {
     tokens: [[0,"api"],[0,"courses"],[1,"slug"],[0,"enroll"]],
     types: placeholder as Registry['courses.enroll']['types'],
   },
+  'lessons.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/lessons/:id',
+    tokens: [[0,"api"],[0,"lessons"],[1,"id"]],
+    types: placeholder as Registry['lessons.show']['types'],
+  },
   'account.locale': {
     methods: ["PUT"],
     pattern: '/api/account/locale',

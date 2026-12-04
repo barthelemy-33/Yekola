@@ -112,6 +112,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/enrollments_controller').default['store']>>>
     }
   }
+  'lessons.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/lessons/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['show']>>>
+    }
+  }
   'account.locale': {
     methods: ["PUT"]
     pattern: '/api/account/locale'

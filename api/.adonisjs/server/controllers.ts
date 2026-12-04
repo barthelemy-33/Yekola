@@ -10,5 +10,6 @@ export const controllers = {
   Courses: () => import('#controllers/courses_controller'),
   Csrf: () => import('#controllers/csrf_controller'),
   Enrollments: () => import('#controllers/enrollments_controller'),
+  Lessons: () => import('#controllers/lessons_controller'),
   Onboarding: () => import('#controllers/onboarding_controller'),
 }

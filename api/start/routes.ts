@@ -40,6 +40,15 @@ router
       .use(middleware.auth())
 
     /**
+     * Contenu d'une leçon : connecté ET inscrit au cours
+     */
+    router
+      .get('lessons/:id', [controllers.Lessons, 'show'])
+      .where('id', router.matchers.number())
+      .as('lessons.show')
+      .use(middleware.auth())
+
+    /**
      * Compte de l'utilisateur connecté
      */
     router
