@@ -49,10 +49,9 @@ test.group('Admin | statistiques', (group) => {
 
     const response = await browser.get('/api/admin/stats')
     response.assertStatus(200)
-    response.assertBody({
+    response.assertBodyContains({
       data: {
         users: { total: 4, newLast7Days: 2, newLast30Days: 3, onboardingCompleted: 1 },
-        signupsPerDay: response.body().data.signupsPerDay,
       },
     })
 
@@ -86,7 +85,7 @@ test.group('Admin | statistiques', (group) => {
     assert.notInclude(raw, 'Mbuyi')
 
     // Seules les clés prévues sont présentes
-    assert.deepEqual(Object.keys(response.body().data), ['users', 'signupsPerDay'])
+    assert.deepEqual(Object.keys(response.body().data), ['users', 'signupsPerDay', 'onboarding'])
     assert.deepEqual(Object.keys(response.body().data.users), [
       'total',
       'newLast7Days',
@@ -95,6 +94,62 @@ test.group('Admin | statistiques', (group) => {
     ])
     for (const day of response.body().data.signupsPerDay) {
       assert.deepEqual(Object.keys(day), ['date', 'count'])
+    }
+  })
+
+  test('répartition des réponses d’onboarding, « non répondu » compté à part', async ({
+    client,
+    assert,
+  }) => {
+    await createAdmin()
+    await createUser('a@yekola.dev')
+    await createUser('b@yekola.dev')
+    await createUser('c@yekola.dev')
+    await db.from('users').where('email', 'a@yekola.dev').update({
+      onboarding_goal: 'trouver_emploi',
+      onboarding_daily_minutes: 10,
+      onboarding_source: 'whatsapp',
+    })
+    await db.from('users').where('email', 'b@yekola.dev').update({
+      onboarding_goal: 'trouver_emploi',
+      onboarding_daily_minutes: 30,
+      onboarding_source: 'telegram',
+    })
+    await db.from('users').where('email', 'c@yekola.dev').update({ onboarding_goal: 'etudes' })
+
+    const browser = new BrowserSession(client)
+    await login(browser, 'admin@yekola.dev')
+    const response = await browser.get('/api/admin/stats')
+    response.assertStatus(200)
+
+    const onboarding = response.body().data.onboarding
+    assert.deepEqual(onboarding.goal, {
+      counts: {
+        trouver_emploi: 2,
+        changer_de_metier: 0,
+        freelance: 0,
+        creer_projet: 0,
+        etudes: 1,
+        curiosite: 0,
+      },
+      notAnswered: 1,
+    })
+    assert.deepEqual(onboarding.dailyMinutes, {
+      counts: { 5: 0, 10: 1, 15: 0, 30: 1 },
+      notAnswered: 2,
+    })
+    assert.equal(onboarding.source.counts.whatsapp, 1)
+    assert.equal(onboarding.source.counts.telegram, 1)
+    assert.equal(onboarding.source.notAnswered, 2)
+    assert.equal(onboarding.experience.notAnswered, 4, 'personne n’a répondu')
+
+    // Le total de chaque question est toujours le nombre d’utilisateurs
+    for (const question of Object.keys(onboarding)) {
+      let total = onboarding[question].notAnswered
+      for (const value of Object.keys(onboarding[question].counts)) {
+        total += onboarding[question].counts[value]
+      }
+      assert.equal(total, 4, question)
     }
   })
 })

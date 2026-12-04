@@ -1,4 +1,42 @@
 import db from '@adonisjs/lucid/services/db'
+import {
+  ONBOARDING_DAILY_MINUTES,
+  ONBOARDING_EXPERIENCES,
+  ONBOARDING_GOALS,
+  ONBOARDING_SOURCES,
+} from '#types/onboarding'
+
+type AnswerDistribution = {
+  counts: Record<string, number>
+  notAnswered: number
+}
+
+/**
+ * Répartition des réponses à une question d'onboarding.
+ * Toutes les valeurs possibles apparaissent (à 0 si personne ne l'a choisie) ;
+ * les réponses vides (question passée ou onboarding pas encore vu) sont
+ * comptées à part dans notAnswered.
+ */
+async function distribution(
+  column: string,
+  values: readonly (string | number)[]
+): Promise<AnswerDistribution> {
+  const result: AnswerDistribution = { counts: {}, notAnswered: 0 }
+  for (const value of values) {
+    result.counts[String(value)] = 0
+  }
+
+  const rows = await db.from('users').select(column).count('* as total').groupBy(column)
+  for (const row of rows) {
+    const value = row[column]
+    if (value === null) {
+      result.notAnswered = Number(row.total)
+    } else {
+      result.counts[String(value)] = Number(row.total)
+    }
+  }
+  return result
+}
 
 /**
  * Statistiques du tableau de bord admin.
@@ -44,6 +82,12 @@ export default class AdminStatsController {
           onboardingCompleted: totals.onboarding_completed,
         },
         signupsPerDay,
+        onboarding: {
+          goal: await distribution('onboarding_goal', ONBOARDING_GOALS),
+          experience: await distribution('onboarding_experience', ONBOARDING_EXPERIENCES),
+          dailyMinutes: await distribution('onboarding_daily_minutes', ONBOARDING_DAILY_MINUTES),
+          source: await distribution('onboarding_source', ONBOARDING_SOURCES),
+        },
       },
     }
   }
