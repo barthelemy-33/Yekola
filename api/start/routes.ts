@@ -34,6 +34,10 @@ router
      */
     router.get('courses', [controllers.Courses, 'index']).as('courses.index')
     router.get('courses/:slug', [controllers.Courses, 'show']).as('courses.show')
+    router
+      .post('courses/:slug/enroll', [controllers.Enrollments, 'store'])
+      .as('courses.enroll')
+      .use(middleware.auth())
 
     /**
      * Compte de l'utilisateur connecté

@@ -11,6 +11,7 @@ export type ScannedRoutes = {
     'auth.me': { paramsTuple?: []; params?: {} }
     'courses.index': { paramsTuple?: []; params?: {} }
     'courses.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
+    'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'account.locale': { paramsTuple?: []; params?: {} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'onboarding.update': { paramsTuple?: []; params?: {} }
@@ -36,6 +37,7 @@ export type ScannedRoutes = {
     'auth.signup': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
+    'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
   }
   PUT: {
     'account.locale': { paramsTuple?: []; params?: {} }

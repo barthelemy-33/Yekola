@@ -99,6 +99,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/courses_controller').default['show']>>>
     }
   }
+  'courses.enroll': {
+    methods: ["POST"]
+    pattern: '/api/courses/:slug/enroll'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { slug: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/enrollments_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/enrollments_controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/enrollments_controller').default['store']>>>
+    }
+  }
   'account.locale': {
     methods: ["PUT"]
     pattern: '/api/account/locale'

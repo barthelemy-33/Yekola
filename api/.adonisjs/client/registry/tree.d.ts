@@ -12,6 +12,7 @@ export interface ApiDefinition {
   courses: {
     index: typeof routes['courses.index']
     show: typeof routes['courses.show']
+    enroll: typeof routes['courses.enroll']
   }
   account: {
     locale: typeof routes['account.locale']
