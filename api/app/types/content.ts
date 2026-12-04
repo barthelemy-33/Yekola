@@ -96,3 +96,13 @@ export type CourseContent = {
   icon?: string
   levels: LevelContent[]
 }
+
+/**
+ * content/<langue>/<cours>/course.ts : le slug vient du nom du dossier.
+ */
+export type CourseFile = Omit<CourseContent, 'slug' | 'levels'>
+
+/**
+ * content/<langue>/<cours>/<difficulté>.ts : la difficulté vient du nom du fichier.
+ */
+export type LevelFile = Omit<LevelContent, 'difficulty'>

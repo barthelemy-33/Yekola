@@ -44,10 +44,12 @@ export async function expectViolation(
 
 /**
  * Force la vérification des contraintes différées (sinon faite au COMMIT,
- * qui n'arrive jamais dans les tests).
+ * qui n'arrive jamais dans les tests), puis remet le mode différé : le
+ * réglage dure jusqu'à la fin de la transaction, qui englobe tout le test.
  */
 export async function checkDeferredConstraints() {
   await db.rawQuery('SET CONSTRAINTS ALL IMMEDIATE')
+  await db.rawQuery('SET CONSTRAINTS ALL DEFERRED')
 }
 
 /**
