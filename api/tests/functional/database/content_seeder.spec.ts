@@ -1,0 +1,55 @@
+import { test } from '@japa/runner'
+import db from '@adonisjs/lucid/services/db'
+import Course from '#models/course'
+import QuizQuestion from '#models/quiz_question'
+import ContentSeeder from '#database/seeders/content_seeder'
+import ContentSync from '#services/content/content_sync'
+import { ContentValidationError } from '#services/content/validate_content'
+import { isolateEachTest } from '#tests/helpers/auth'
+import { sampleContent } from '#tests/helpers/content'
+
+async function count(table: string) {
+  const rows = await db.from(table).count('* as total')
+  return Number(rows[0].total)
+}
+
+test.group('Contenu | seeder', (group) => {
+  isolateEachTest(group)
+
+  test('crée le contenu publié en français, une bonne réponse par question', async ({ assert }) => {
+    await new ContentSeeder(db.connection()).run()
+
+    const course = await Course.query()
+      .where('slug', 'html')
+      .preload('levels', (levels) => levels.preload('lessons').preload('exercise'))
+      .firstOrFail()
+    assert.equal(course.language, 'fr')
+    assert.isTrue(course.isPublished)
+    assert.isTrue(course.levels[0].isPublished)
+    assert.lengthOf(course.levels[0].lessons, 3)
+    assert.exists(course.levels[0].exercise)
+
+    const questions = await QuizQuestion.query().preload('options')
+    assert.isAbove(questions.length, 0)
+    for (const question of questions) {
+      let correct = 0
+      for (const option of question.options) {
+        if (option.isCorrect) {
+          correct++
+        }
+      }
+      assert.equal(correct, 1, `question « ${question.question} »`)
+    }
+  })
+
+  test("contenu invalide : rien n'entre en base", async ({ assert }) => {
+    const content = sampleContent()
+    for (const option of content[0].levels[0].lessons[0].quiz[0].options) {
+      option.correct = false
+    }
+
+    await assert.rejects(() => ContentSync.run('fr', content), ContentValidationError)
+    assert.equal(await count('courses'), 0)
+    assert.equal(await count('quiz_options'), 0)
+  })
+})

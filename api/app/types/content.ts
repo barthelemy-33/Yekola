@@ -31,3 +31,68 @@ export type ExerciseCheck = {
   kind: string
   [param: string]: unknown
 }
+
+/*
+|--------------------------------------------------------------------------
+| Format des fichiers de contenu (content/<langue>/<cours>/…)
+|--------------------------------------------------------------------------
+|
+| Les positions ne sont pas écrites : elles viennent de l'ordre des tableaux.
+| Les slugs sont les identifiants stables utilisés par la synchronisation.
+|
+*/
+
+export type StepContent = {
+  type: StepType
+  content: string
+  code?: string
+  codeLanguage?: CodeLanguage
+}
+
+export type OptionContent = {
+  label: string
+  /** Exactement une option correcte par question */
+  correct?: boolean
+}
+
+export type QuestionContent = {
+  question: string
+  explanation?: string
+  options: OptionContent[]
+}
+
+export type LessonContent = {
+  slug: string
+  kind: LessonKind
+  title: string
+  /** 80 par défaut */
+  quizPassScore?: number
+  steps: StepContent[]
+  quiz: QuestionContent[]
+}
+
+export type ExerciseContent = {
+  title: string
+  instructions: string
+  language: CodeLanguage
+  starterCode?: string
+  checks: ExerciseCheck[]
+  solution: string
+  /** 70 par défaut */
+  passScore?: number
+}
+
+export type LevelContent = {
+  difficulty: Difficulty
+  title: string
+  lessons: LessonContent[]
+  exercise: ExerciseContent
+}
+
+export type CourseContent = {
+  slug: string
+  title: string
+  description: string
+  icon?: string
+  levels: LevelContent[]
+}

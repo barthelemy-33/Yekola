@@ -20,6 +20,18 @@ test.group('Auth | inscription', (group) => {
     me.assertBodyContains({ data: { email: 'awa@yekola.dev', onboardingCompletedAt: null } })
   })
 
+  test("la langue d'interface vaut 'fr' par défaut", async ({ client }) => {
+    const browser = new BrowserSession(client)
+    await browser.fetchCsrfToken()
+
+    const response = await browser.post('/api/auth/signup', signupPayload({ locale: 'en' }))
+    response.assertStatus(201)
+    response.assertBodyContains({ data: { locale: 'fr' } })
+
+    const me = await browser.get('/api/auth/me')
+    me.assertBodyContains({ data: { locale: 'fr' } })
+  })
+
   test('le mot de passe est haché en base et jamais renvoyé', async ({ client, assert }) => {
     const browser = new BrowserSession(client)
     await browser.fetchCsrfToken()
