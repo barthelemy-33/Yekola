@@ -73,6 +73,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['me']>>>
     }
   }
+  'account.locale': {
+    methods: ["PUT"]
+    pattern: '/api/account/locale'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user').localeValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').localeValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/account_controller').default['updateLocale']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/account_controller').default['updateLocale']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/account_controller').default['updateLocale']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'onboarding.show': {
     methods: ["GET","HEAD"]
     pattern: '/api/onboarding'

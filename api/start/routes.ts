@@ -29,6 +29,17 @@ router
       .as('auth')
 
     /**
+     * Compte de l'utilisateur connecté
+     */
+    router
+      .group(() => {
+        router.put('locale', [controllers.Account, 'updateLocale']).as('locale')
+      })
+      .prefix('account')
+      .as('account')
+      .use(middleware.auth())
+
+    /**
      * Onboarding : 4 questions facultatives (voir app/types/onboarding.ts)
      */
     router
