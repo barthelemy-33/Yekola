@@ -38,6 +38,18 @@ const routes = {
     tokens: [[0,"api"],[0,"auth"],[0,"me"]],
     types: placeholder as Registry['auth.me']['types'],
   },
+  'courses.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/courses',
+    tokens: [[0,"api"],[0,"courses"]],
+    types: placeholder as Registry['courses.index']['types'],
+  },
+  'courses.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/courses/:slug',
+    tokens: [[0,"api"],[0,"courses"],[1,"slug"]],
+    types: placeholder as Registry['courses.show']['types'],
+  },
   'account.locale': {
     methods: ["PUT"],
     pattern: '/api/account/locale',

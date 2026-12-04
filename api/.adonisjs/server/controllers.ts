@@ -7,6 +7,7 @@ export const controllers = {
   Account: () => import('#controllers/account_controller'),
   AdminStats: () => import('#controllers/admin_stats_controller'),
   Auth: () => import('#controllers/auth_controller'),
+  Courses: () => import('#controllers/courses_controller'),
   Csrf: () => import('#controllers/csrf_controller'),
   Onboarding: () => import('#controllers/onboarding_controller'),
 }

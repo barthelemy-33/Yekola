@@ -29,6 +29,13 @@ router
       .as('auth')
 
     /**
+     * Catalogue : visible sans compte (langue : locale de l'utilisateur
+     * connecté, ou ?language=fr|en pour un visiteur)
+     */
+    router.get('courses', [controllers.Courses, 'index']).as('courses.index')
+    router.get('courses/:slug', [controllers.Courses, 'show']).as('courses.show')
+
+    /**
      * Compte de l'utilisateur connecté
      */
     router
