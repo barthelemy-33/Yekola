@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { LANGUAGES } from '#types/content'
 
 const email = () => vine.string().trim().toLowerCase().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(64)
@@ -12,6 +13,15 @@ export const signupValidator = vine.create({
   password: password(),
   passwordConfirmation: password().sameAs('password'),
   rememberMe: vine.boolean().optional(),
+  // Langue de l'interface ET du catalogue : 'fr' par défaut
+  locale: vine.enum(LANGUAGES).optional(),
+})
+
+/**
+ * Changement de langue (interface et catalogue)
+ */
+export const localeValidator = vine.create({
+  locale: vine.enum(LANGUAGES),
 })
 
 /**

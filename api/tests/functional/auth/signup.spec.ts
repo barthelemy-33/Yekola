@@ -20,16 +20,42 @@ test.group('Auth | inscription', (group) => {
     me.assertBodyContains({ data: { email: 'awa@yekola.dev', onboardingCompletedAt: null } })
   })
 
-  test("la langue d'interface vaut 'fr' par défaut", async ({ client }) => {
+  test("sans locale, la langue vaut 'fr'", async ({ client, assert }) => {
+    const browser = new BrowserSession(client)
+    await browser.fetchCsrfToken()
+
+    const response = await browser.post('/api/auth/signup', signupPayload())
+    response.assertStatus(201)
+    response.assertBodyContains({ data: { locale: 'fr' } })
+
+    const user = await User.findByOrFail('email', 'awa@yekola.dev')
+    assert.equal(user.locale, 'fr')
+  })
+
+  test("avec locale: 'en', la langue vaut 'en'", async ({ client, assert }) => {
     const browser = new BrowserSession(client)
     await browser.fetchCsrfToken()
 
     const response = await browser.post('/api/auth/signup', signupPayload({ locale: 'en' }))
     response.assertStatus(201)
-    response.assertBodyContains({ data: { locale: 'fr' } })
+    response.assertBodyContains({ data: { locale: 'en' } })
 
     const me = await browser.get('/api/auth/me')
-    me.assertBodyContains({ data: { locale: 'fr' } })
+    me.assertBodyContains({ data: { locale: 'en' } })
+
+    const user = await User.findByOrFail('email', 'awa@yekola.dev')
+    assert.equal(user.locale, 'en')
+  })
+
+  test('locale inconnue → 422 et aucun compte créé', async ({ client, assert }) => {
+    const browser = new BrowserSession(client)
+    await browser.fetchCsrfToken()
+
+    const response = await browser.post('/api/auth/signup', signupPayload({ locale: 'de' }))
+    response.assertStatus(422)
+    response.assertBodyContains({ errors: [{ field: 'locale' }] })
+
+    assert.isNull(await User.findBy('email', 'awa@yekola.dev'))
   })
 
   test('le mot de passe est haché en base et jamais renvoyé', async ({ client, assert }) => {

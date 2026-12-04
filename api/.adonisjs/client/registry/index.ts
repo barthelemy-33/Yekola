@@ -38,6 +38,36 @@ const routes = {
     tokens: [[0,"api"],[0,"auth"],[0,"me"]],
     types: placeholder as Registry['auth.me']['types'],
   },
+  'courses.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/courses',
+    tokens: [[0,"api"],[0,"courses"]],
+    types: placeholder as Registry['courses.index']['types'],
+  },
+  'courses.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/courses/:slug',
+    tokens: [[0,"api"],[0,"courses"],[1,"slug"]],
+    types: placeholder as Registry['courses.show']['types'],
+  },
+  'courses.enroll': {
+    methods: ["POST"],
+    pattern: '/api/courses/:slug/enroll',
+    tokens: [[0,"api"],[0,"courses"],[1,"slug"],[0,"enroll"]],
+    types: placeholder as Registry['courses.enroll']['types'],
+  },
+  'lessons.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/lessons/:id',
+    tokens: [[0,"api"],[0,"lessons"],[1,"id"]],
+    types: placeholder as Registry['lessons.show']['types'],
+  },
+  'account.locale': {
+    methods: ["PUT"],
+    pattern: '/api/account/locale',
+    tokens: [[0,"api"],[0,"account"],[0,"locale"]],
+    types: placeholder as Registry['account.locale']['types'],
+  },
   'onboarding.show': {
     methods: ["GET","HEAD"],
     pattern: '/api/onboarding',

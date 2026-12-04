@@ -29,6 +29,37 @@ router
       .as('auth')
 
     /**
+     * Catalogue : visible sans compte (langue : locale de l'utilisateur
+     * connecté, ou ?language=fr|en pour un visiteur)
+     */
+    router.get('courses', [controllers.Courses, 'index']).as('courses.index')
+    router.get('courses/:slug', [controllers.Courses, 'show']).as('courses.show')
+    router
+      .post('courses/:slug/enroll', [controllers.Enrollments, 'store'])
+      .as('courses.enroll')
+      .use(middleware.auth())
+
+    /**
+     * Contenu d'une leçon : connecté ET inscrit au cours
+     */
+    router
+      .get('lessons/:id', [controllers.Lessons, 'show'])
+      .where('id', router.matchers.number())
+      .as('lessons.show')
+      .use(middleware.auth())
+
+    /**
+     * Compte de l'utilisateur connecté
+     */
+    router
+      .group(() => {
+        router.put('locale', [controllers.Account, 'updateLocale']).as('locale')
+      })
+      .prefix('account')
+      .as('account')
+      .use(middleware.auth())
+
+    /**
      * Onboarding : 4 questions facultatives (voir app/types/onboarding.ts)
      */
     router

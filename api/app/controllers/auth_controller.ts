@@ -9,10 +9,11 @@ export default class AuthController {
    * Inscription : crée le compte puis ouvre la session.
    */
   async signup({ request, auth, response, serialize }: HttpContext) {
-    const { fullName, email, password, rememberMe } = await request.validateUsing(signupValidator)
+    const { fullName, email, password, rememberMe, locale } =
+      await request.validateUsing(signupValidator)
 
     // Le rôle n'est jamais lu depuis la requête : la base met 'user' par défaut.
-    const user = await User.create({ fullName, email, password })
+    const user = await User.create({ fullName, email, password, locale: locale ?? 'fr' })
     // Recharge les valeurs par défaut posées par la base (role…)
     await user.refresh()
     await auth.use('web').login(user, rememberMe === true)

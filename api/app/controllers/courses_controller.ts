@@ -1,0 +1,51 @@
+import type { HttpContext } from '@adonisjs/core/http'
+import {
+  catalogueLanguage,
+  coursePlan,
+  courseSummary,
+  enrollmentsByCourse,
+  findPublishedCourse,
+  publishedCourses,
+} from '#services/catalogue'
+
+/**
+ * Catalogue : visible sans compte. Chacun ne voit que les cours de sa langue.
+ */
+export default class CoursesController {
+  /**
+   * Liste des cours publiés de la langue.
+   */
+  async index(ctx: HttpContext) {
+    const language = await catalogueLanguage(ctx)
+    const courses = await publishedCourses(language)
+
+    const ids: number[] = []
+    for (const course of courses) {
+      ids.push(course.id)
+    }
+    const enrollments = await enrollmentsByCourse(ctx.auth.user?.id, ids)
+
+    const data = []
+    for (const course of courses) {
+      data.push(courseSummary(course, enrollments.has(course.id)))
+    }
+    return { data }
+  }
+
+  /**
+   * Plan d'un cours (sans contenu de leçon). 404 si le cours est inconnu,
+   * non publié ou dans l'autre langue.
+   */
+  async show(ctx: HttpContext) {
+    const language = await catalogueLanguage(ctx)
+    const course = await findPublishedCourse(language, ctx.params.slug)
+    if (!course) {
+      return ctx.response.notFound({
+        errors: [{ message: 'Course not found', code: 'E_NOT_FOUND' }],
+      })
+    }
+
+    const enrollments = await enrollmentsByCourse(ctx.auth.user?.id, [course.id])
+    return { data: coursePlan(course, enrollments.get(course.id)) }
+  }
+}

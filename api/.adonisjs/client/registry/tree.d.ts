@@ -9,6 +9,17 @@ export interface ApiDefinition {
     logout: typeof routes['auth.logout']
     me: typeof routes['auth.me']
   }
+  courses: {
+    index: typeof routes['courses.index']
+    show: typeof routes['courses.show']
+    enroll: typeof routes['courses.enroll']
+  }
+  lessons: {
+    show: typeof routes['lessons.show']
+  }
+  account: {
+    locale: typeof routes['account.locale']
+  }
   onboarding: {
     show: typeof routes['onboarding.show']
     update: typeof routes['onboarding.update']
