@@ -7,6 +7,7 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 import type { Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, Difficulty, ValidationMethod } from '#types/content'
+import type { OnboardingDailyMinutes, OnboardingExperience, OnboardingGoal, OnboardingSource } from '#types/onboarding'
 
 export class CourseSchema extends BaseModel {
   static $columns = ['createdAt', 'description', 'icon', 'id', 'isPublished', 'language', 'position', 'slug', 'title', 'updatedAt'] as const
@@ -268,13 +269,13 @@ export class UserSchema extends BaseModel {
   @column.dateTime()
   declare onboardingCompletedAt: DateTime | null
   @column()
-  declare onboardingDailyMinutes: number | null
+  declare onboardingDailyMinutes: OnboardingDailyMinutes | null
   @column()
-  declare onboardingExperience: string | null
+  declare onboardingExperience: OnboardingExperience | null
   @column()
-  declare onboardingGoal: string | null
+  declare onboardingGoal: OnboardingGoal | null
   @column()
-  declare onboardingSource: string | null
+  declare onboardingSource: OnboardingSource | null
   @column({ serializeAs: null })
   declare password: string
   @column()

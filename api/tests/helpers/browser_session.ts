@@ -6,6 +6,8 @@ import type { ApiClient, ApiRequest, ApiResponse } from '@japa/api-client'
  */
 const ENCRYPTED_COOKIES = ['remember_web']
 
+type WriteOptions = { csrfToken?: string; ip?: string }
+
 export const SESSION_COOKIE = 'yekola_session'
 export const REMEMBER_COOKIE = 'remember_web'
 
@@ -13,7 +15,7 @@ export const REMEMBER_COOKIE = 'remember_web'
  * Se comporte comme un navigateur qui utilise notre front React :
  * - garde les cookies d'une requête à l'autre ;
  * - récupère le token CSRF via GET /api/csrf-token ;
- * - l'envoie dans l'en-tête X-CSRF-TOKEN des requêtes POST.
+ * - l'envoie dans l'en-tête X-CSRF-TOKEN des requêtes POST et PUT.
  */
 export class BrowserSession {
   #client: ApiClient
@@ -38,23 +40,36 @@ export class BrowserSession {
     return this.#send(request)
   }
 
+  async post(url: string, body: Record<string, unknown> = {}, options: WriteOptions = {}) {
+    return this.#write('post', url, body, options)
+  }
+
+  async put(url: string, body: Record<string, unknown> = {}, options: WriteOptions = {}) {
+    return this.#write('put', url, body, options)
+  }
+
   /**
-   * POST avec le token CSRF courant. Passer `csrfToken` pour envoyer
-   * un autre token (ou une chaîne vide pour n'en envoyer aucun).
-   * Passer `ip` pour simuler une autre adresse IP, comme le ferait un
-   * proxy (Nginx) avec l'en-tête X-Forwarded-For.
+   * Requête qui modifie des données, avec le token CSRF courant.
+   * Passer `csrfToken` pour envoyer un autre token (ou une chaîne vide pour
+   * n'en envoyer aucun). Passer `ip` pour simuler une autre adresse IP, comme
+   * le ferait un proxy (Nginx) avec l'en-tête X-Forwarded-For.
    */
-  async post(
+  async #write(
+    method: 'post' | 'put',
     url: string,
-    body: Record<string, unknown> = {},
-    options: { csrfToken?: string; ip?: string } = {}
+    body: Record<string, unknown>,
+    options: WriteOptions
   ) {
     let token = this.csrfToken
     if (options.csrfToken !== undefined) {
       token = options.csrfToken
     }
 
-    const request = this.#client.post(url).accept('json').json(body)
+    let request = this.#client.post(url)
+    if (method === 'put') {
+      request = this.#client.put(url)
+    }
+    request.accept('json').json(body)
     if (token !== '') {
       request.header('X-CSRF-TOKEN', token)
     }

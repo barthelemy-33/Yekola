@@ -29,6 +29,16 @@ router
       .as('auth')
 
     /**
+     * Onboarding : 4 questions facultatives (voir app/types/onboarding.ts)
+     */
+    router
+      .group(() => {
+        router.get('onboarding', [controllers.Onboarding, 'show']).as('onboarding.show')
+        router.put('onboarding', [controllers.Onboarding, 'update']).as('onboarding.update')
+      })
+      .use(middleware.auth())
+
+    /**
      * Routes admin : `auth` d'abord (401 si non connecté),
      * puis `admin` (403 si connecté sans être admin).
      */

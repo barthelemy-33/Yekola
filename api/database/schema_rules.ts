@@ -17,6 +17,14 @@ const typed = (name: string) => {
   return { tsType: name, imports: typesImport(name), decorators: [{ name: '@column' }] }
 }
 
+const onboardingTyped = (name: string) => {
+  return {
+    tsType: name,
+    imports: [{ source: '#types/onboarding', typeImports: [name] }],
+    decorators: [{ name: '@column' }],
+  }
+}
+
 const hidden = (tsType: string, imports: { source: string; typeImports: string[] }[] = []) => {
   return { tsType, imports, decorators: [{ name: '@column', args: { serializeAs: null } }] }
 }
@@ -24,7 +32,13 @@ const hidden = (tsType: string, imports: { source: string; typeImports: string[]
 export default {
   tables: {
     users: {
-      columns: { locale: typed('Language') },
+      columns: {
+        locale: typed('Language'),
+        onboarding_goal: onboardingTyped('OnboardingGoal'),
+        onboarding_experience: onboardingTyped('OnboardingExperience'),
+        onboarding_daily_minutes: onboardingTyped('OnboardingDailyMinutes'),
+        onboarding_source: onboardingTyped('OnboardingSource'),
+      },
     },
     courses: {
       columns: { language: typed('Language') },

@@ -9,6 +9,10 @@ export interface ApiDefinition {
     logout: typeof routes['auth.logout']
     me: typeof routes['auth.me']
   }
+  onboarding: {
+    show: typeof routes['onboarding.show']
+    update: typeof routes['onboarding.update']
+  }
   admin: {
     stats: typeof routes['admin.stats']
   }

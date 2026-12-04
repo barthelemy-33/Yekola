@@ -38,6 +38,18 @@ const routes = {
     tokens: [[0,"api"],[0,"auth"],[0,"me"]],
     types: placeholder as Registry['auth.me']['types'],
   },
+  'onboarding.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/onboarding',
+    tokens: [[0,"api"],[0,"onboarding"]],
+    types: placeholder as Registry['onboarding.show']['types'],
+  },
+  'onboarding.update': {
+    methods: ["PUT"],
+    pattern: '/api/onboarding',
+    tokens: [[0,"api"],[0,"onboarding"]],
+    types: placeholder as Registry['onboarding.update']['types'],
+  },
   'admin.stats': {
     methods: ["GET","HEAD"],
     pattern: '/api/admin/stats',
