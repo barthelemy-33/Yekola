@@ -16,31 +16,40 @@ Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 | 3 | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule) | ✅ |
 | 4 | Correction du QCM côté serveur (80 %), explications après correction | ✅ |
 | 5 | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau | ✅ |
-| 6 | Service de progression : règles de verrouillage | à faire |
+| 6 | Service de progression : verrouillage, cadenas, étape suivante, pourcentage | ✅ |
 | 7 | Contenu réel des cours HTML, CSS et JavaScript | à faire |
-| 8 | Finitions : stats admin enrichies, messages en français, protection de `content:sync`, revue de sécurité | à faire |
+| 8 | Finitions : stats admin enrichies, messages en français, protection de `content:sync`, test instable, revue de sécurité | à faire |
 
-## Étape 6 : règles imposées au service de progression
+## Étape 6 : service de progression (fait)
 
-Les règles de verrouillage sont décrites dans `CLAUDE.md`. Elles doivent être
+Les règles de verrouillage sont décrites dans `CLAUDE.md`. Elles sont
 appliquées **côté API**, pas seulement affichées par le front.
+
+Source de vérité unique : `api/app/services/course_progress.ts`
+(`computeCourseProgress`, calcul pur, et `loadCourseProgress`, 4 requêtes
+fixes). Il donne le statut de chaque niveau (`locked`, `open`, `validated`),
+leçon et exercice (`locked`, `open`, `completed`), le pourcentage (leçons +
+exercices, un niveau validé compte entièrement), l'étape suivante (`next`) et
+`courseCompleted`. Une leçon déjà réussie reste toujours accessible.
 
 ### Verrouillage sur `GET /api/lessons/:id`
 
 - Une leçon verrouillée est refusée avec **`403` et le code `E_LOCKED`**.
-- Ce contrôle s'ajoute dans `api/app/services/lesson_access.ts`
-  (fonction `loadLessonForUser`, emplacement indiqué par un commentaire),
-  qui sert à la fois à la lecture (`GET /api/lessons/:id`) et à la
-  correction du QCM (`POST /api/lessons/:id/quiz`). Il vient **après** les
-  contrôles existants, dans cet ordre :
+- Ce contrôle est fait dans `api/app/services/lesson_access.ts`
+  (fonction `loadLessonForUser`), qui sert à la fois à la lecture
+  (`GET /api/lessons/:id`) et à la correction du QCM
+  (`POST /api/lessons/:id/quiz`), dans cet ordre :
   1. `401` : visiteur non connecté ;
   2. `404` : leçon inconnue, chaîne non publiée ou cours dans l'autre langue ;
   3. `403 E_NOT_ENROLLED` : connecté mais pas inscrit au cours ;
   4. **`403 E_LOCKED` : leçon verrouillée.**
-- Les exercices de fin de niveau appliquent déjà leurs règles depuis l'étape 5
-  (`api/app/services/exercise_access.ts` et `level_progress.ts`) : un niveau
-  est ouvert si tous les niveaux publiés avant lui sont validés, sinon
-  `403 E_LOCKED`. L'étape 6 réutilisera `levelStates()` pour les leçons.
+- Les exercices de fin de niveau passent par le même service
+  (`api/app/services/exercise_access.ts`) : un niveau est ouvert si tous les
+  niveaux publiés avant lui sont validés, sinon `403 E_LOCKED`.
+- Le plan du cours montre les cadenas ; pour un visiteur ou un non-inscrit,
+  `preview: true` et l'état d'un nouvel élève.
+- Les réponses du QCM et de l'exercice renvoient `next` et, à la première
+  réussite seulement, `unlocked` (leçon) ou `levelUnlocked` (niveau).
 
 ### Vérification de toute la chaîne de publication
 
@@ -76,6 +85,14 @@ avec une **préférence pour 5 questions minimum par QCM**, qui pourrait alors
 - **Risque résiduel assumé** : un élève peut fausser ses propres résultats JS en
   modifiant les prototypes (`Number.prototype.toJSON`…). Il ne triche que pour
   lui-même ; aucune donnée ni aucun autre utilisateur n'est exposé.
+
+## Étape 8 : test instable à examiner
+
+Le test « double clic : deux requêtes simultanées, une seule inscription »
+(`api/tests/functional/catalogue/enroll.spec.ts`) a dépassé son délai une
+fois sur trois lancements de la suite complète (le 2026-12-05), et jamais
+lancé seul (5 essais). Piste : deux requêtes simultanées qui partagent la
+transaction globale des tests. À examiner avant la fin du MVP.
 
 ## Étape 8 : protection de `content:sync`
 
