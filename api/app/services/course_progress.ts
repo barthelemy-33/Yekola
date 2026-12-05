@@ -271,3 +271,35 @@ export async function loadCourseProgress(userId: number | null, courseId: number
 
   return computeCourseProgress(input)
 }
+
+/**
+ * Première leçon passée de « verrouillée » à ouverte entre deux états
+ * (null si rien n'a été débloqué).
+ */
+export function unlockedLesson(before: CourseProgress, after: CourseProgress) {
+  for (const level of after.levels) {
+    for (const lesson of level.lessons) {
+      if (lesson.status !== 'locked' && lessonStatusIn(before, lesson.id) === 'locked') {
+        return { id: lesson.id, title: lesson.title }
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * Premier niveau passé de « verrouillé » à ouvert entre deux états
+ * (null si aucun niveau n'a été débloqué).
+ */
+export function unlockedLevel(before: CourseProgress, after: CourseProgress) {
+  const previous = new Map<number, LevelStatus>()
+  for (const level of before.levels) {
+    previous.set(level.id, level.status)
+  }
+  for (const level of after.levels) {
+    if (level.status !== 'locked' && previous.get(level.id) === 'locked') {
+      return { difficulty: level.difficulty, title: level.title }
+    }
+  }
+  return null
+}

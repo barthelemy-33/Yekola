@@ -6,6 +6,7 @@ import { checkAnswers, gradeQuiz, type GradableQuestion } from '#services/quiz_g
 import { lessonProgressOf, recordQuizAttempt, touchEnrollment } from '#services/lesson_progress'
 import { quizSubmissionValidator } from '#validators/quiz'
 import type Lesson from '#models/lesson'
+import { loadCourseProgress, unlockedLesson } from '#services/course_progress'
 
 function gradableQuestions(lesson: Lesson) {
   const questions: GradableQuestion[] = []
@@ -81,6 +82,8 @@ export default class LessonsController {
 
   /**
    * Correction du QCM, côté serveur. Tentatives illimitées.
+   * Renvoie aussi l'étape suivante (`next`) et, à la première réussite
+   * seulement, la leçon débloquée (`unlocked`).
    * 200 dans tous les cas où la correction a eu lieu (réussite ou échec).
    * 422 si les réponses ne correspondent pas exactement aux questions.
    */
@@ -107,6 +110,18 @@ export default class LessonsController {
       return recorded
     })
 
-    return { data: { ...grade, progress } }
+    // Étape suivante, et leçon débloquée (seulement à la première réussite)
+    const after = await loadCourseProgress(user.id, lesson.level.course.id)
+    const unlocked = unlockedLesson(access.progress, after)
+
+    return {
+      data: {
+        ...grade,
+        progress,
+        next: after.next,
+        courseCompleted: after.courseCompleted,
+        unlocked,
+      },
+    }
   }
 }

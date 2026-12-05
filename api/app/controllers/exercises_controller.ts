@@ -9,6 +9,7 @@ import {
 } from '#services/exercise_progress'
 import { touchEnrollment } from '#services/lesson_progress'
 import { exerciseSubmissionValidator } from '#validators/exercise'
+import { loadCourseProgress, unlockedLevel } from '#services/course_progress'
 import { exerciseAccessError, loadExerciseForUser } from '#services/exercise_access'
 
 export default class ExercisesController {
@@ -105,6 +106,19 @@ export default class ExercisesController {
       return { progress, level }
     })
 
-    return { data: { ...grade, progress: saved.progress, level: saved.level } }
+    // Étape suivante, et niveau débloqué (seulement à la première validation)
+    const after = await loadCourseProgress(user.id, exercise.level.courseId)
+    const levelUnlocked = unlockedLevel(access.progress, after)
+
+    return {
+      data: {
+        ...grade,
+        progress: saved.progress,
+        level: saved.level,
+        next: after.next,
+        courseCompleted: after.courseCompleted,
+        levelUnlocked,
+      },
+    }
   }
 }
