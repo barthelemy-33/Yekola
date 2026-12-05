@@ -5,6 +5,19 @@
 export const LANGUAGES = ['fr', 'en'] as const
 export type Language = (typeof LANGUAGES)[number]
 
+/**
+ * Yekola enseigne le numérique : chaque cours a une catégorie.
+ * Le MVP ne contient que des cours de programmation (développement web).
+ */
+export const COURSE_CATEGORIES = ['programmation', 'bureautique'] as const
+export type CourseCategory = (typeof COURSE_CATEGORIES)[number]
+
+/**
+ * Type d'exercice de fin de niveau : seulement « code » pour l'instant.
+ */
+export const EXERCISE_TYPES = ['code'] as const
+export type ExerciseType = (typeof EXERCISE_TYPES)[number]
+
 export const DIFFICULTIES = ['debutant', 'intermediaire', 'difficile'] as const
 export type Difficulty = (typeof DIFFICULTIES)[number]
 
@@ -117,6 +130,8 @@ export type LessonContent = {
 }
 
 export type ExerciseContent = {
+  /** 'code' par défaut */
+  type?: ExerciseType
   title: string
   instructions: string
   language: CodeLanguage
@@ -138,6 +153,8 @@ export type LevelContent = {
 
 export type CourseContent = {
   slug: string
+  /** 'programmation' par défaut */
+  category?: CourseCategory
   title: string
   description: string
   icon?: string

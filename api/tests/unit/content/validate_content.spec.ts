@@ -146,4 +146,16 @@ test.group('Contenu | validateContent', () => {
     const errors = errorsOf(() => validateContent('fr', content)).join('\n')
     assert.include(errors, 'previewHtml est réservé aux exercices CSS')
   })
+
+  test('catégorie de cours et type d’exercice inconnus refusés', ({ assert }) => {
+    const content = sampleContent()
+    // @ts-expect-error valeur volontairement invalide
+    content[0].category = 'cuisine'
+    // @ts-expect-error valeur volontairement invalide
+    firstLevel(content).exercise.type = 'quiz'
+
+    const errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'catégorie inconnue (attendu : programmation, bureautique)')
+    assert.include(errors, "type d'exercice inconnu (attendu : code)")
+  })
 })

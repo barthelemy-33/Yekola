@@ -41,7 +41,7 @@ export default {
       },
     },
     courses: {
-      columns: { language: typed('Language') },
+      columns: { language: typed('Language'), category: typed('CourseCategory') },
     },
     levels: {
       columns: { difficulty: typed('Difficulty') },
@@ -61,6 +61,7 @@ export default {
     level_exercises: {
       columns: {
         language: typed('CodeLanguage'),
+        type: typed('ExerciseType'),
         checks: hidden('ExerciseCheck[]', typesImport('ExerciseCheck')),
         solution: hidden('string'),
       },

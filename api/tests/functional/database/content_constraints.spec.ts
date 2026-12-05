@@ -157,4 +157,36 @@ test.group('Base | contraintes du contenu', (group) => {
       )
     )
   })
+
+  test('catégorie de cours : programmation par défaut, valeur inconnue refusée', async ({
+    assert,
+  }) => {
+    const { course } = await createCourse()
+    await course.refresh()
+    assert.equal(course.category, 'programmation')
+
+    await Course.query().where('id', course.id).update({ category: 'bureautique' })
+
+    await expectViolation(assert, 'courses_category_check', (trx) =>
+      Course.query({ client: trx }).where('id', course.id).update({ category: 'cuisine' })
+    )
+  })
+
+  test('type d’exercice : code par défaut, valeur inconnue refusée', async ({ assert }) => {
+    const { level } = await createCourse()
+    const exercise = await LevelExercise.create({
+      levelId: level.id,
+      title: 'Ex',
+      instructions: 'i',
+      language: 'html',
+      checks: [{ label: 'h1', kind: 'html_element_exists', selector: 'h1' }],
+      solution: '<h1></h1>',
+    })
+    await exercise.refresh()
+    assert.equal(exercise.type, 'code')
+
+    await expectViolation(assert, 'level_exercises_type_check', (trx) =>
+      LevelExercise.query({ client: trx }).where('id', exercise.id).update({ type: 'quiz' })
+    )
+  })
 })
