@@ -1,5 +1,10 @@
 # Feuille de route du backend (MVP)
 
+Yekola enseigne le numérique ; le MVP commence par le développement web
+(cours de programmation HTML, CSS et JavaScript). Chaque cours a une catégorie
+(`programmation` ou `bureautique`) et chaque exercice un type (`code` pour
+l'instant).
+
 Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 
 | # | Étape | État |
@@ -13,7 +18,7 @@ Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 | 5 | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau | ✅ |
 | 6 | Service de progression : règles de verrouillage | à faire |
 | 7 | Contenu réel des cours HTML, CSS et JavaScript | à faire |
-| 8 | Finitions : stats admin enrichies, messages en français, revue de sécurité | à faire |
+| 8 | Finitions : stats admin enrichies, messages en français, protection de `content:sync`, revue de sécurité | à faire |
 
 ## Étape 6 : règles imposées au service de progression
 
@@ -71,4 +76,18 @@ avec une **préférence pour 5 questions minimum par QCM**, qui pourrait alors
 - **Risque résiduel assumé** : un élève peut fausser ses propres résultats JS en
   modifiant les prototypes (`Number.prototype.toJSON`…). Il ne triche que pour
   lui-même ; aucune donnée ni aucun autre utilisateur n'est exposé.
+
+## Étape 8 : protection de `content:sync`
+
+- **Mode simulation** (par exemple `--dry-run`) : affiche ce qui va être créé,
+  modifié ou dépublié, **sans rien écrire en base**.
+- **Confirmation** : quand la commande va dépublier un cours, elle le liste et
+  demande une confirmation avant d'appliquer les changements (avec une option
+  pour l'accepter d'avance dans un script, par exemple `--force`).
+
+## Plus tard : autres catégories
+
+- Cours de bureautique (catégorie `bureautique`) : ils demanderont d'autres
+  types d'exercice que `code`, à ajouter à la contrainte de
+  `level_exercises.type` par une migration.
 
