@@ -2,10 +2,17 @@ import type { HttpContext } from '@adonisjs/core/http'
 import LevelExercise from '#models/level_exercise'
 import Enrollment from '#models/enrollment'
 import type User from '#models/user'
-import { levelStates, type LevelState } from '#services/level_progress'
+import { exerciseLevelIn, loadCourseProgress, type CourseProgress } from '#services/course_progress'
+import type { ValidationMethod } from '#types/content'
 
 export type ExerciseAccess =
-  | { status: 'ok'; exercise: LevelExercise; enrollment: Enrollment; level: LevelState }
+  | {
+      status: 'ok'
+      exercise: LevelExercise
+      enrollment: Enrollment
+      level: { validated: boolean; validationMethod: ValidationMethod | null }
+      progress: CourseProgress
+    }
   | { status: 'not_found' }
   | { status: 'not_enrolled' }
   | { status: 'locked' }
@@ -40,13 +47,22 @@ export async function loadExerciseForUser(user: User, exerciseId: number): Promi
     return { status: 'not_enrolled' }
   }
 
-  const states = await levelStates(user.id, exercise.level.courseId)
-  const level = states.get(exercise.levelId)
-  if (!level || !level.open) {
+  const progress = await loadCourseProgress(user.id, exercise.level.courseId)
+  const level = exerciseLevelIn(progress, exercise.id)
+  if (!level) {
+    return { status: 'not_found' }
+  }
+  if (level.status === 'locked') {
     return { status: 'locked' }
   }
 
-  return { status: 'ok', exercise, enrollment, level }
+  return {
+    status: 'ok',
+    exercise,
+    enrollment,
+    level: { validated: level.status === 'validated', validationMethod: level.validationMethod },
+    progress,
+  }
 }
 
 export function exerciseAccessError(response: HttpContext['response'], access: ExerciseAccess) {

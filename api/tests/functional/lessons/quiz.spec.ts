@@ -6,6 +6,7 @@ import { BrowserSession } from '#tests/helpers/browser_session'
 import { createUser, isolateEachTest, login } from '#tests/helpers/auth'
 import { enrollInDb, findLessonId } from '#tests/helpers/catalogue'
 import { buildAnswers, seedQuizCourse } from '#tests/helpers/quiz'
+import { validateLevelInDb } from '#tests/helpers/exercises'
 
 type Client = ConstructorParameters<typeof BrowserSession>[0]
 
@@ -209,7 +210,9 @@ test.group('QCM | correction', (group) => {
   })
 
   test('seuil 80 % avec 5 questions : 4/5 réussit, 3/5 échoue', async ({ client, assert }) => {
-    const { browser } = await enrolledStudent(client)
+    const { user, browser } = await enrolledStudent(client)
+    // Ce test porte sur la correction : niveau validé, toutes ses leçons ouvertes
+    await validateLevelInDb(user.id, 'debutant')
 
     const fail = await submit(browser, 'quiz-cinq', 2)
     assert.isFalse(fail.response.body().data.passed)
@@ -228,7 +231,8 @@ test.group('QCM | correction', (group) => {
   })
 
   test('seuil 80 % avec 4 questions : 3/4 (75 %) échoue', async ({ client, assert }) => {
-    const { browser } = await enrolledStudent(client)
+    const { user, browser } = await enrolledStudent(client)
+    await validateLevelInDb(user.id, 'debutant')
 
     const { response } = await submit(browser, 'quiz-quatre', 1)
     assert.isFalse(response.body().data.passed)
