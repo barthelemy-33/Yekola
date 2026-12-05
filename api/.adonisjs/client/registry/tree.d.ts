@@ -20,6 +20,7 @@ export interface ApiDefinition {
   }
   exercises: {
     show: typeof routes['exercises.show']
+    submit: typeof routes['exercises.submit']
   }
   account: {
     locale: typeof routes['account.locale']

@@ -7,7 +7,7 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
-import { authIpThrottle } from '#start/limiter'
+import { authIpThrottle, exerciseIpThrottle, exerciseUserThrottle } from '#start/limiter'
 
 router
   .group(() => {
@@ -61,6 +61,11 @@ router
       .where('id', router.matchers.number())
       .as('exercises.show')
       .use(middleware.auth())
+    router
+      .post('exercises/:id/submit', [controllers.Exercises, 'submit'])
+      .where('id', router.matchers.number())
+      .as('exercises.submit')
+      .use([middleware.auth(), exerciseIpThrottle, exerciseUserThrottle])
 
     /**
      * Compte de l'utilisateur connecté

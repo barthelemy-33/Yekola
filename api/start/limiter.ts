@@ -55,3 +55,21 @@ export function loginFailuresLimiter(ip: string, email: string) {
     },
   ])
 }
+
+/**
+ * Soumission d'un exercice (le code JS tourne dans le bac à sable) :
+ * - par utilisateur : 10 soumissions par minute ;
+ * - par IP : 100 par minute.
+ * À placer APRÈS le middleware auth (l'utilisateur doit être connu).
+ */
+export const exerciseUserThrottle = limiter.define('exercise_user', (ctx) => {
+  let key = `ip_${ctx.request.ip()}`
+  if (ctx.auth.user) {
+    key = `user_${ctx.auth.user.id}`
+  }
+  return limiter.allowRequests(10).every('1 minute').usingKey(key)
+})
+
+export const exerciseIpThrottle = limiter.define('exercise_ip', (ctx) => {
+  return limiter.allowRequests(100).every('1 minute').usingKey(`ip_${ctx.request.ip()}`)
+})

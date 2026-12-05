@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import LevelExercise from '#models/level_exercise'
 import Level from '#models/level'
 import UserProgress from '#models/user_progress'
+import Lesson from '#models/lesson'
 import ContentSync from '#services/content/content_sync'
 import { sampleContent } from '#tests/helpers/content'
 import type { Difficulty, LessonContent } from '#types/content'
@@ -110,3 +111,29 @@ export async function validateLevelInDb(
     completedAt: DateTime.now(),
   })
 }
+
+/**
+ * Marque toutes les leçons publiées d'un niveau comme réussies, en base.
+ */
+export async function completeLessonsInDb(userId: number, difficulty: Difficulty) {
+  const lessons = await Lesson.query()
+    .where('is_published', true)
+    .whereHas('level', (level) => {
+      level.where('difficulty', difficulty).whereHas('course', (course) => {
+        course.where({ slug: 'html', language: 'fr' })
+      })
+    })
+  for (const published of lessons) {
+    await UserProgress.create({
+      userId,
+      lessonId: published.id,
+      attempts: 1,
+      bestScore: 100,
+      completedAt: DateTime.now(),
+    })
+  }
+}
+
+export const HTML_SOLUTION = '<h1>Bonjour Yekola</h1>\n<p>Je m’appelle Awa.</p>'
+export const JS_SOLUTION =
+  'function add(a, b) { return a + b }\nconst total = add(2, 3)\nconsole.log("Total : " + total)'

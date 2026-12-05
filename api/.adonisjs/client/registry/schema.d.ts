@@ -151,6 +151,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/exercises_controller').default['show']>>>
     }
   }
+  'exercises.submit': {
+    methods: ["POST"]
+    pattern: '/api/exercises/:id/submit'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/exercise').exerciseSubmissionValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/exercise').exerciseSubmissionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/exercises_controller').default['submit']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/exercises_controller').default['submit']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/exercises_controller').default['submit']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'account.locale': {
     methods: ["PUT"]
     pattern: '/api/account/locale'
