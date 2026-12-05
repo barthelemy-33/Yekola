@@ -1,55 +1,42 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import Lesson from '#models/lesson'
-import Enrollment from '#models/enrollment'
+import db from '@adonisjs/lucid/services/db'
 import { shuffle } from '#services/shuffle'
+import { lessonAccessError, loadLessonForUser } from '#services/lesson_access'
+import { checkAnswers, gradeQuiz, type GradableQuestion } from '#services/quiz_grader'
+import { lessonProgressOf, recordQuizAttempt, touchEnrollment } from '#services/lesson_progress'
+import { quizSubmissionValidator } from '#validators/quiz'
+import type Lesson from '#models/lesson'
+
+function gradableQuestions(lesson: Lesson) {
+  const questions: GradableQuestion[] = []
+  for (const question of lesson.questions) {
+    const options = []
+    for (const option of question.options) {
+      options.push({ id: option.id, isCorrect: option.isCorrect })
+    }
+    questions.push({ id: question.id, explanation: question.explanation, options })
+  }
+  return questions
+}
 
 export default class LessonsController {
   /**
    * Contenu d'une leçon (lecture seule) : étapes, puis questions du QCM
    * avec leurs réponses possibles, SANS bonne réponse ni explication
-   * (révélées après la correction).
+   * (révélées après la correction), et la progression de l'élève.
    * L'ordre des réponses est mélangé à chaque affichage : l'élève répond
    * avec l'identifiant de la réponse, jamais avec sa position.
    *
-   * 401 : visiteur (middleware auth)
-   * 404 : leçon inconnue, ou chaîne cours → niveau → leçon non publiée,
-   *       ou cours dans l'autre langue
-   * 403 E_NOT_ENROLLED : connecté mais pas inscrit au cours
+   * 401 : visiteur (middleware auth) ; 404 / 403 : voir loadLessonForUser.
    */
   async show({ auth, params, response }: HttpContext) {
     const user = auth.getUserOrFail()
-
-    const lesson = await Lesson.query()
-      .where('id', params.id)
-      .where('is_published', true)
-      .whereHas('level', (level) => {
-        level.where('is_published', true).whereHas('course', (course) => {
-          course.where('is_published', true).where('language', user.locale)
-        })
-      })
-      .preload('level', (level) => level.preload('course'))
-      .preload('steps', (steps) => steps.orderBy('position'))
-      .preload('questions', (questions) => {
-        questions.orderBy('position').preload('options', (options) => options.orderBy('position'))
-      })
-      .first()
-    if (!lesson) {
-      return response.notFound({ errors: [{ message: 'Lesson not found', code: 'E_NOT_FOUND' }] })
+    const access = await loadLessonForUser(user, params.id)
+    if (access.status !== 'ok') {
+      return lessonAccessError(response, access)
     }
-
+    const lesson = access.lesson
     const course = lesson.level.course
-    const enrollment = await Enrollment.query()
-      .where('user_id', user.id)
-      .where('course_id', course.id)
-      .first()
-    if (!enrollment) {
-      return response.forbidden({
-        errors: [{ message: 'Enroll in the course first', code: 'E_NOT_ENROLLED' }],
-      })
-    }
-
-    // Étape 6 (service de progression) : refuser ici une leçon verrouillée
-    // avec 403 E_LOCKED. Règles détaillées dans ROADMAP.md.
 
     const steps = []
     for (const step of lesson.steps) {
@@ -87,7 +74,39 @@ export default class LessonsController {
         level: { difficulty: lesson.level.difficulty, title: lesson.level.title },
         steps,
         quiz,
+        progress: await lessonProgressOf(user.id, lesson.id),
       },
     }
+  }
+
+  /**
+   * Correction du QCM, côté serveur. Tentatives illimitées.
+   * 200 dans tous les cas où la correction a eu lieu (réussite ou échec).
+   * 422 si les réponses ne correspondent pas exactement aux questions.
+   */
+  async submitQuiz({ auth, params, request, response }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const access = await loadLessonForUser(user, params.id)
+    if (access.status !== 'ok') {
+      return lessonAccessError(response, access)
+    }
+    const lesson = access.lesson
+
+    const { answers } = await request.validateUsing(quizSubmissionValidator)
+    const questions = gradableQuestions(lesson)
+    const errors = checkAnswers(questions, answers)
+    if (errors.length > 0) {
+      return response.unprocessableEntity({ errors })
+    }
+
+    const grade = gradeQuiz(questions, answers, lesson.quizPassScore)
+
+    const progress = await db.transaction(async (trx) => {
+      const recorded = await recordQuizAttempt(trx, user.id, lesson.id, grade.score, grade.passed)
+      await touchEnrollment(trx, access.enrollment.id)
+      return recorded
+    })
+
+    return { data: { ...grade, progress } }
   }
 }

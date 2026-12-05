@@ -62,6 +62,12 @@ const routes = {
     tokens: [[0,"api"],[0,"lessons"],[1,"id"]],
     types: placeholder as Registry['lessons.show']['types'],
   },
+  'lessons.quiz': {
+    methods: ["POST"],
+    pattern: '/api/lessons/:id/quiz',
+    tokens: [[0,"api"],[0,"lessons"],[1,"id"],[0,"quiz"]],
+    types: placeholder as Registry['lessons.quiz']['types'],
+  },
   'account.locale': {
     methods: ["PUT"],
     pattern: '/api/account/locale',

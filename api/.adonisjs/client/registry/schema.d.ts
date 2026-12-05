@@ -125,6 +125,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['show']>>>
     }
   }
+  'lessons.quiz': {
+    methods: ["POST"]
+    pattern: '/api/lessons/:id/quiz'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/quiz').quizSubmissionValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/quiz').quizSubmissionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['submitQuiz']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['submitQuiz']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['submitQuiz']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'account.locale': {
     methods: ["PUT"]
     pattern: '/api/account/locale'
