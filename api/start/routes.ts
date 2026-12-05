@@ -54,6 +54,15 @@ router
       .use(middleware.auth())
 
     /**
+     * Exercice de fin de niveau : connecté, inscrit, niveau ouvert
+     */
+    router
+      .get('exercises/:id', [controllers.Exercises, 'show'])
+      .where('id', router.matchers.number())
+      .as('exercises.show')
+      .use(middleware.auth())
+
+    /**
      * Compte de l'utilisateur connecté
      */
     router

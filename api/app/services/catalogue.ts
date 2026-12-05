@@ -110,9 +110,9 @@ export function coursePlan(course: Course, enrollment: Enrollment | undefined) {
       })
     }
 
-    let exercise: { title: string } | null = null
+    let exercise: { id: number; title: string } | null = null
     if (level.exercise) {
-      exercise = { title: level.exercise.title }
+      exercise = { id: level.exercise.id, title: level.exercise.title }
     }
 
     levels.push({
