@@ -50,6 +50,7 @@ test.group('Catalogue | GET /api/courses', (group) => {
       'icon',
       'lessonsCount',
       'enrolled',
+      'percent',
     ])
   })
 
@@ -125,8 +126,14 @@ test.group('Catalogue | GET /api/courses/:slug', (group) => {
     assert.isNull(plan.startedAt)
     assert.lengthOf(plan.levels, 1)
     assert.equal(plan.levels[0].difficulty, 'debutant')
-    assert.deepEqual(Object.keys(plan.levels[0].lessons[0]), ['id', 'title', 'kind', 'position'])
-    assert.deepEqual(Object.keys(plan.levels[0].exercise), ['id', 'title'])
+    assert.deepEqual(Object.keys(plan.levels[0].lessons[0]), [
+      'id',
+      'title',
+      'kind',
+      'position',
+      'status',
+    ])
+    assert.deepEqual(Object.keys(plan.levels[0].exercise), ['id', 'title', 'status'])
     assert.equal(plan.levels[0].exercise.title, 'Ta première page')
 
     const raw = JSON.stringify(response.body())
