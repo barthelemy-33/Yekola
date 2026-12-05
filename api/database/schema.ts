@@ -5,13 +5,15 @@
  */
 
 import { BaseModel, column } from '@adonisjs/lucid/orm'
+import type { CourseCategory, Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, ExerciseType, Difficulty, ValidationMethod } from '#types/content'
 import { DateTime } from 'luxon'
-import type { Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, Difficulty, ValidationMethod } from '#types/content'
 import type { OnboardingDailyMinutes, OnboardingExperience, OnboardingGoal, OnboardingSource } from '#types/onboarding'
 
 export class CourseSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'icon', 'id', 'isPublished', 'language', 'position', 'slug', 'title', 'updatedAt'] as const
+  static $columns = ['category', 'createdAt', 'description', 'icon', 'id', 'isPublished', 'language', 'position', 'slug', 'title', 'updatedAt'] as const
   $columns = CourseSchema.$columns
+  @column()
+  declare category: CourseCategory
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
@@ -98,7 +100,7 @@ export class LessonSchema extends BaseModel {
 }
 
 export class LevelExerciseSchema extends BaseModel {
-  static $columns = ['checks', 'createdAt', 'id', 'instructions', 'language', 'levelId', 'passScore', 'previewHtml', 'solution', 'starterCode', 'title', 'updatedAt'] as const
+  static $columns = ['checks', 'createdAt', 'id', 'instructions', 'language', 'levelId', 'passScore', 'previewHtml', 'solution', 'starterCode', 'title', 'type', 'updatedAt'] as const
   $columns = LevelExerciseSchema.$columns
   @column({ serializeAs: null })
   declare checks: ExerciseCheck[]
@@ -122,6 +124,8 @@ export class LevelExerciseSchema extends BaseModel {
   declare starterCode: string
   @column()
   declare title: string
+  @column()
+  declare type: ExerciseType
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

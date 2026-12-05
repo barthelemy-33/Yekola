@@ -203,4 +203,19 @@ test.group('Contenu | synchronisation', (group) => {
     const courses = await db.from('courses').count('* as total')
     assert.equal(Number(courses[0].total), 0)
   })
+
+  test('catégorie et type : valeurs par défaut puis valeurs des fichiers', async ({ assert }) => {
+    await syncSample()
+    const course = await Course.query().where({ slug: 'html', language: 'fr' }).firstOrFail()
+    assert.equal(course.category, 'programmation')
+    const exercise = await db.from('level_exercises').first()
+    assert.equal(exercise.type, 'code')
+
+    const content = sampleContent()
+    content[0].category = 'bureautique'
+    const report = await ContentSync.run('fr', content)
+    assert.equal(report.updated, 1)
+    await course.refresh()
+    assert.equal(course.category, 'bureautique')
+  })
 })

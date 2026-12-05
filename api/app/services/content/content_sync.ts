@@ -120,6 +120,7 @@ export default class ContentSync {
         course.language = language
       }
       course.merge({
+        category: content.category ?? 'programmation',
         title: content.title,
         description: content.description,
         icon: content.icon ?? null,
@@ -348,6 +349,7 @@ export default class ContentSync {
       exercise.levelId = level.id
     }
     exercise.merge({
+      type: content.type ?? 'code',
       title: content.title,
       instructions: content.instructions,
       language: content.language,

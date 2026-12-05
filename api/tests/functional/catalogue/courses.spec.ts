@@ -32,10 +32,19 @@ test.group('Catalogue | GET /api/courses', (group) => {
     response.assertStatus(200)
     assert.deepEqual(slugsOf(response.body()), ['html', 'css'], 'js (non publié) est absent')
     response.assertBodyContains({
-      data: [{ slug: 'html', title: 'HTML', lessonsCount: 3, enrolled: false }],
+      data: [
+        {
+          slug: 'html',
+          category: 'programmation',
+          title: 'HTML',
+          lessonsCount: 3,
+          enrolled: false,
+        },
+      ],
     })
     assert.deepEqual(Object.keys(response.body().data[0]), [
       'slug',
+      'category',
       'title',
       'description',
       'icon',
@@ -111,6 +120,7 @@ test.group('Catalogue | GET /api/courses/:slug', (group) => {
     response.assertStatus(200)
     const plan = response.body().data
     assert.equal(plan.slug, 'html')
+    assert.equal(plan.category, 'programmation')
     assert.isFalse(plan.enrolled)
     assert.isNull(plan.startedAt)
     assert.lengthOf(plan.levels, 1)

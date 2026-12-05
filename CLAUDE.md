@@ -1,6 +1,6 @@
 # Yekola
 
-Application d'apprentissage du développement web, par étapes, façon Duolingo.
+Application d'apprentissage du numérique, par étapes, façon Duolingo. Le MVP commence par le développement web.
 Public : étudiants et débutants francophones (RDC / Afrique francophone).
 L'interface et les cours sont disponibles en français et en anglais. Le MVP ne contient que du contenu en français, mais la structure est prête pour l'anglais : chaque cours a une langue (un cours par langue), et chaque utilisateur a une langue d'interface (fr par défaut).
 
@@ -13,11 +13,12 @@ L'interface et les cours sont disponibles en français et en anglais. Le MVP ne 
 ## Structure des cours
 
 - Pas de notion de parcours. Chaque cours (HTML, CSS, JavaScript...) est indépendant : l'utilisateur choisit librement les cours qu'il veut suivre, dans l'ordre qu'il veut.
+- Chaque cours a une catégorie : programmation ou bureautique (programmation par défaut). Le MVP ne contient que des cours de programmation.
 - Chaque cours a 3 niveaux : débutant, intermédiaire, difficile.
 - Chaque niveau compte environ 15 à 20 leçons, selon le niveau.
 - Le premier niveau d'un cours commence par une courte introduction et des définitions, puis les leçons (variables, etc.). Les niveaux suivants commencent par un rappel.
 - Chaque leçon, y compris l'introduction et le rappel, se termine par un petit QCM (quelques questions à choix multiple). Le QCM est réussi à partir de 80 % de bonnes réponses.
-- Fin de niveau : un petit exercice de code pratique, simple et adapté au niveau (pas long). Il est réussi à partir de 70 % des vérifications automatiques passées.
+- Fin de niveau : un petit exercice pratique, simple et adapté au niveau (pas long). Pour l'instant, le seul type d'exercice est « code » ; d'autres types viendront avec les cours de bureautique. Il est réussi à partir de 70 % des vérifications automatiques passées.
 - Verrouillage uniquement à l'intérieur d'un cours :
   - la leçon suivante s'ouvre quand le QCM de la leçon précédente est réussi
   - l'exercice de fin de niveau est accessible dès que le niveau est ouvert (voir « Saut de niveau » ci-dessous) ; il compte comme « terminé normalement » si toutes les leçons du niveau sont finies

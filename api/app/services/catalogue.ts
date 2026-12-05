@@ -85,6 +85,7 @@ export async function enrollmentsByCourse(userId: number | undefined, courseIds:
 export function courseSummary(course: Course, enrolled: boolean) {
   return {
     slug: course.slug,
+    category: course.category,
     title: course.title,
     description: course.description,
     icon: course.icon,
@@ -131,6 +132,7 @@ export function coursePlan(course: Course, enrollment: Enrollment | undefined) {
 
   return {
     slug: course.slug,
+    category: course.category,
     title: course.title,
     description: course.description,
     icon: course.icon,

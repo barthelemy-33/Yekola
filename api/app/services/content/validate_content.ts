@@ -1,5 +1,7 @@
 import {
   CODE_LANGUAGES,
+  COURSE_CATEGORIES,
+  EXERCISE_TYPES,
   DIFFICULTIES,
   LANGUAGES,
   LESSON_KINDS,
@@ -65,6 +67,9 @@ export function validateContent(language: string, courses: CourseContent[]) {
     if (isBlank(course.title)) {
       errors.push(`${where} : titre manquant`)
     }
+    if (course.category !== undefined && !isOneOf(COURSE_CATEGORIES, course.category)) {
+      errors.push(`${where} : catégorie inconnue (attendu : ${COURSE_CATEGORIES.join(', ')})`)
+    }
     if (course.levels.length === 0) {
       errors.push(`${where} : le cours n'a aucun niveau`)
     }
@@ -119,6 +124,11 @@ function validateLevel(errors: string[], where: string, level: LevelContent) {
   if (!exercise) {
     errors.push(`${where} : exercice de fin de niveau manquant`)
     return
+  }
+  if (exercise.type !== undefined && !isOneOf(EXERCISE_TYPES, exercise.type)) {
+    errors.push(
+      `${exerciseWhere} : type d'exercice inconnu (attendu : ${EXERCISE_TYPES.join(', ')})`
+    )
   }
   if (isBlank(exercise.title) || isBlank(exercise.instructions)) {
     errors.push(`${exerciseWhere} : titre ou consigne manquant`)
