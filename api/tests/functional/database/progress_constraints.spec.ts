@@ -69,7 +69,7 @@ test.group('Base | contraintes de la progression', (group) => {
       title: 'Ex',
       instructions: 'i',
       language: 'html',
-      checks: [{ label: 'h1', kind: 'element_exists' }],
+      checks: [{ label: 'h1', kind: 'html_element_exists', selector: 'h1' }],
       solution: '<h1></h1>',
     })
     await UserProgress.create({ userId: user.id, lessonId: lesson.id })

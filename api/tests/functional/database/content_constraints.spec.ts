@@ -6,6 +6,7 @@ import Lesson from '#models/lesson'
 import LessonStep from '#models/lesson_step'
 import QuizQuestion from '#models/quiz_question'
 import QuizOption from '#models/quiz_option'
+import LevelExercise from '#models/level_exercise'
 import { isolateEachTest } from '#tests/helpers/auth'
 import { checkDeferredConstraints, createCourse, expectViolation } from '#tests/helpers/content'
 
@@ -136,5 +137,24 @@ test.group('Base | contraintes du contenu', (group) => {
     const options = await db.from('quiz_options').count('* as total')
     assert.equal(Number(steps[0].total), 0)
     assert.equal(Number(options[0].total), 0)
+  })
+
+  test('preview_html réservé aux exercices CSS', async ({ assert }) => {
+    const { level } = await createCourse()
+
+    await expectViolation(assert, 'level_exercises_preview_html_check', (trx) =>
+      LevelExercise.create(
+        {
+          levelId: level.id,
+          title: 'Ex',
+          instructions: 'i',
+          language: 'html',
+          previewHtml: '<h1>x</h1>',
+          checks: [{ label: 'h1', kind: 'html_element_exists', selector: 'h1' }],
+          solution: '<h1></h1>',
+        },
+        { client: trx }
+      )
+    )
   })
 })

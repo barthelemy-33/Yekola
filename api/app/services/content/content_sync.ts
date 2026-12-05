@@ -343,6 +343,7 @@ export default class ContentSync {
       instructions: content.instructions,
       language: content.language,
       starterCode: content.starterCode ?? '',
+      previewHtml: content.previewHtml ?? null,
       checks: content.checks,
       solution: content.solution,
       passScore: content.passScore ?? 70,

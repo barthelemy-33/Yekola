@@ -21,7 +21,15 @@ export default defineLevel({
     title: 'Un titre rouge',
     instructions: 'Colore le titre h1 en rouge.',
     language: 'css',
-    checks: [{ label: 'h1 est rouge', kind: 'css_property', selector: 'h1', property: 'color' }],
+    checks: [
+      {
+        label: 'h1 est rouge',
+        kind: 'css_property',
+        selector: 'h1',
+        property: 'color',
+        values: ['red', '#ff0000', '#f00'],
+      },
+    ],
     solution: 'h1 { color: red; }',
   },
 })

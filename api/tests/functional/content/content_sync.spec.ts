@@ -172,6 +172,7 @@ test.group('Contenu | synchronisation', (group) => {
     assert.equal(course.levels[0].difficulty, 'debutant')
     assert.lengthOf(course.levels[0].lessons, 1)
     assert.equal(course.levels[0].exercise.language, 'css')
+    assert.equal(course.levels[0].exercise.previewHtml, '<h1>Mon titre</h1>')
 
     const before = await snapshotIds()
     const second = await runCommand(['--dir=tests/fixtures/content', '--language=fr'])

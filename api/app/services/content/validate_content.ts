@@ -9,6 +9,8 @@ import {
   type LevelContent,
 } from '#types/content'
 
+import { validateCheck } from '#services/content/validate_checks'
+
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 export class ContentValidationError extends Error {
@@ -131,12 +133,21 @@ function validateLevel(errors: string[], where: string, level: LevelContent) {
   if (exercise.checks.length === 0) {
     errors.push(`${exerciseWhere} : aucune vérification automatique`)
   }
+  if (exercise.previewHtml !== undefined && exercise.language !== 'css') {
+    errors.push(`${exerciseWhere} : previewHtml est réservé aux exercices CSS`)
+  }
+  if (!isOneOf(CODE_LANGUAGES, exercise.language)) {
+    return
+  }
   let checkIndex = 0
   for (const check of exercise.checks) {
     checkIndex++
-    if (isBlank(check.label) || isBlank(check.kind)) {
-      errors.push(`${exerciseWhere} : la vérification ${checkIndex} doit avoir un label et un kind`)
-    }
+    validateCheck(
+      errors,
+      `${exerciseWhere} : vérification ${checkIndex}`,
+      exercise.language,
+      check as unknown as Record<string, unknown>
+    )
   }
 }
 
