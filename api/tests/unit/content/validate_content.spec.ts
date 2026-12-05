@@ -96,4 +96,54 @@ test.group('Contenu | validateContent', () => {
     const errors = errorsOf(() => validateContent('fr', content))
     assert.lengthOf(errors, 3)
   })
+
+  test('vérifications : kind inconnu ou étranger au langage refusé', ({ assert }) => {
+    const content = sampleContent()
+    const checks = firstLevel(content).exercise.checks as unknown as Record<string, unknown>[]
+    checks.push({ label: 'x', kind: 'html_magic', selector: 'h1' })
+    checks.push({ label: 'x', kind: 'css_rule_exists', selector: 'h1' })
+
+    const errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'vérification « html_magic » impossible pour un exercice html')
+    assert.include(errors, 'vérification « css_rule_exists » impossible pour un exercice html')
+  })
+
+  test('vérifications : paramètres invalides refusés', ({ assert }) => {
+    const content = sampleContent()
+    const checks = firstLevel(content).exercise.checks as unknown as Record<string, unknown>[]
+    checks.push({ label: 'x', kind: 'html_element_exists', selector: 'h1[' })
+    checks.push({ label: 'x', kind: 'html_element_count', selector: 'p' })
+    checks.push({ label: 'x', kind: 'html_element_text', selector: 'p', text: ' ', match: 'like' })
+
+    const errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'sélecteur invalide')
+    assert.include(errors, 'min ou max obligatoire')
+    assert.include(errors, 'texte attendu manquant')
+    assert.include(errors, "match doit valoir 'contains' ou 'equals'")
+  })
+
+  test('vérifications JS : valeurs non JSON refusées', ({ assert }) => {
+    const content = sampleContent()
+    const exercise = firstLevel(content).exercise
+    exercise.language = 'js'
+    exercise.checks = [
+      // @ts-expect-error valeur volontairement invalide (fonction)
+      { label: 'x', kind: 'js_function_returns', function: 'add', args: [() => 1], expected: 3 },
+      { label: 'x', kind: 'js_variable_equals', variable: '1abc', expected: 1 },
+      { label: 'x', kind: 'js_console_output', lines: [] },
+    ]
+
+    const errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'args doit être une liste de valeurs JSON')
+    assert.include(errors, 'nom de variable invalide')
+    assert.include(errors, 'lines doit être une liste de textes')
+  })
+
+  test('previewHtml réservé aux exercices CSS', ({ assert }) => {
+    const content = sampleContent()
+    firstLevel(content).exercise.previewHtml = '<h1>x</h1>'
+
+    const errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'previewHtml est réservé aux exercices CSS')
+  })
 })

@@ -117,11 +117,17 @@ export const sampleContentFr: CourseContent[] = [
           checks: [
             {
               label: 'Un titre <h1> contient « Bonjour Yekola »',
-              kind: 'element_text',
+              kind: 'html_element_text',
               selector: 'h1',
               text: 'Bonjour Yekola',
+              hint: 'Le titre principal s’écrit avec la balise <h1>.',
             },
-            { label: 'Un paragraphe <p> existe', kind: 'element_exists', selector: 'p' },
+            {
+              label: 'Un paragraphe <p> existe',
+              kind: 'html_element_exists',
+              selector: 'p',
+              hint: 'Un paragraphe s’écrit avec <p>…</p>.',
+            },
           ],
           solution: '<h1>Bonjour Yekola</h1>\n<p>Je m’appelle Awa et j’apprends le web.</p>',
         },

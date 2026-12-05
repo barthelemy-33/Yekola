@@ -52,4 +52,48 @@ test.group('Contenu | seeder', (group) => {
     assert.equal(await count('courses'), 0)
     assert.equal(await count('quiz_options'), 0)
   })
+
+  test('solution qui ne passe pas ses vérifications : refusée, rien en base', async ({
+    assert,
+  }) => {
+    const content = sampleContent()
+    content[0].levels[0].exercise.solution = '<h1>Bonjour Yekola</h1>'
+
+    let error: unknown = null
+    try {
+      await ContentSync.run('fr', content)
+    } catch (caught) {
+      error = caught
+    }
+    assert.instanceOf(error, ContentValidationError)
+    assert.deepEqual((error as ContentValidationError).errors, [
+      'fr/html/debutant/exercice : la solution ne passe pas la vérification « Un paragraphe <p> existe »',
+    ])
+    assert.equal(await count('courses'), 0)
+  })
+
+  test('solution JS fausse ou en erreur : refusée', async ({ assert }) => {
+    const content = sampleContent()
+    const exercise = content[0].levels[0].exercise
+    exercise.language = 'js'
+    exercise.checks = [
+      {
+        label: 'add(2, 3) renvoie 5',
+        kind: 'js_function_returns',
+        function: 'add',
+        args: [2, 3],
+        expected: 5,
+      },
+    ]
+
+    exercise.solution = 'function add(a, b) { return a - b }'
+    await assert.rejects(() => ContentSync.run('fr', content), /« add\(2, 3\) renvoie 5 »/)
+
+    exercise.solution = 'function add(a, b) {'
+    await assert.rejects(() => ContentSync.run('fr', content), /la solution provoque une erreur/)
+
+    exercise.solution = 'function add(a, b) { return a + b }'
+    const report = await ContentSync.run('fr', content)
+    assert.isAbove(report.created, 0)
+  })
 })

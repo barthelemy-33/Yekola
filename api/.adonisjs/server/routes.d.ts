@@ -14,6 +14,8 @@ export type ScannedRoutes = {
     'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'lessons.quiz': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.locale': { paramsTuple?: []; params?: {} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'onboarding.update': { paramsTuple?: []; params?: {} }
@@ -25,6 +27,7 @@ export type ScannedRoutes = {
     'courses.index': { paramsTuple?: []; params?: {} }
     'courses.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'admin.stats': { paramsTuple?: []; params?: {} }
   }
@@ -34,6 +37,7 @@ export type ScannedRoutes = {
     'courses.index': { paramsTuple?: []; params?: {} }
     'courses.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'admin.stats': { paramsTuple?: []; params?: {} }
   }
@@ -43,6 +47,7 @@ export type ScannedRoutes = {
     'auth.logout': { paramsTuple?: []; params?: {} }
     'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.quiz': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PUT: {
     'account.locale': { paramsTuple?: []; params?: {} }

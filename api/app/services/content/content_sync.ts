@@ -8,7 +8,8 @@ import LessonStep from '#models/lesson_step'
 import QuizQuestion from '#models/quiz_question'
 import QuizOption from '#models/quiz_option'
 import LevelExercise from '#models/level_exercise'
-import { validateContent } from '#services/content/validate_content'
+import { ContentValidationError, validateContent } from '#services/content/validate_content'
+import { checkSolutions } from '#services/content/check_solutions'
 import type {
   CourseContent,
   Difficulty,
@@ -45,6 +46,8 @@ export type SyncReport = {
  *   ne change rien.
  * - Un cours, niveau ou leçon absent des fichiers est dépublié
  *   (is_published = false), jamais supprimé.
+ * - Le contenu est d'abord validé (validateContent), puis la solution de
+ *   chaque exercice doit réussir 100 % de ses vérifications.
  * - Tout se fait dans une transaction : en cas d'erreur, rien n'est modifié.
  *
  * Utilisée par le seeder et par la commande content:sync.
@@ -59,6 +62,12 @@ export default class ContentSync {
 
   static async run(language: Language, courses: CourseContent[]) {
     validateContent(language, courses)
+
+    // La solution de chaque exercice doit réussir 100 % de ses vérifications
+    const solutionErrors = await checkSolutions(language, courses)
+    if (solutionErrors.length > 0) {
+      throw new ContentValidationError(solutionErrors)
+    }
 
     return db.transaction(async (trx) => {
       const sync = new ContentSync(trx)
@@ -343,6 +352,7 @@ export default class ContentSync {
       instructions: content.instructions,
       language: content.language,
       starterCode: content.starterCode ?? '',
+      previewHtml: content.previewHtml ?? null,
       checks: content.checks,
       solution: content.solution,
       passScore: content.passScore ?? 70,

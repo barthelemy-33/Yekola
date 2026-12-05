@@ -98,7 +98,7 @@ export class LessonSchema extends BaseModel {
 }
 
 export class LevelExerciseSchema extends BaseModel {
-  static $columns = ['checks', 'createdAt', 'id', 'instructions', 'language', 'levelId', 'passScore', 'solution', 'starterCode', 'title', 'updatedAt'] as const
+  static $columns = ['checks', 'createdAt', 'id', 'instructions', 'language', 'levelId', 'passScore', 'previewHtml', 'solution', 'starterCode', 'title', 'updatedAt'] as const
   $columns = LevelExerciseSchema.$columns
   @column({ serializeAs: null })
   declare checks: ExerciseCheck[]
@@ -114,6 +114,8 @@ export class LevelExerciseSchema extends BaseModel {
   declare levelId: number
   @column()
   declare passScore: number
+  @column()
+  declare previewHtml: string | null
   @column({ serializeAs: null })
   declare solution: string
   @column()

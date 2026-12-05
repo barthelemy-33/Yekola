@@ -1,6 +1,7 @@
 import app from '@adonisjs/core/services/app'
 import { errors as shieldErrors } from '@adonisjs/shield'
 import { errors as limiterErrors } from '@adonisjs/limiter'
+import { SandboxBusyError } from '#services/exercises/js_sandbox'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
@@ -43,6 +44,16 @@ export default class HttpExceptionHandler extends ExceptionHandler {
             retryAfter: error.response.availableIn,
           },
         ],
+      })
+    }
+
+    /**
+     * Trop d'exécutions de code en attente : 503, l'élève peut réessayer.
+     */
+    if (error instanceof SandboxBusyError) {
+      ctx.response.header('Retry-After', 5)
+      return ctx.response.status(503).send({
+        errors: [{ message: error.message, code: error.code }],
       })
     }
 
