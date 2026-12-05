@@ -29,6 +29,14 @@ format par TypeScript pendant l'écriture.
   la progression des apprenants resterait sur l'ancienne (dépubliée).
 - **L'ordre des tableaux donne les positions** (leçons, étapes, questions, réponses).
 - **Chaque question a exactement une bonne réponse** (`correct: true`).
+  L'ordre des réponses est mélangé à l'affichage : la bonne réponse peut
+  être à n'importe quelle place dans le fichier.
+- **L'explication ne doit jamais donner la bonne réponse.** Elle est montrée
+  même quand l'élève a raté le QCM (avec bon/faux par question, mais sans la
+  bonne réponse), pour qu'il comprenne et réessaie. Elle explique la notion,
+  pas la solution.
+  - À éviter : « Correct : c'est `</p>` qui ferme le paragraphe. »
+  - Mieux : « Une balise fermante reprend le nom de la balise, précédé d'une barre oblique. »
 - **Le niveau débutant commence par une leçon `intro`**, les autres par un `rappel`.
 - **Chaque leçon a au moins une étape et un QCM ; chaque niveau, un exercice.**
 - **Rien n'est jamais supprimé :** un cours, un niveau ou une leçon retiré des
