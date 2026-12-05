@@ -1,12 +1,15 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Lesson from '#models/lesson'
 import Enrollment from '#models/enrollment'
+import { shuffle } from '#services/shuffle'
 
 export default class LessonsController {
   /**
    * Contenu d'une leçon (lecture seule) : étapes, puis questions du QCM
    * avec leurs réponses possibles, SANS bonne réponse ni explication
-   * (révélées après la correction, à l'étape 4).
+   * (révélées après la correction).
+   * L'ordre des réponses est mélangé à chaque affichage : l'élève répond
+   * avec l'identifiant de la réponse, jamais avec sa position.
    *
    * 401 : visiteur (middleware auth)
    * 404 : leçon inconnue, ou chaîne cours → niveau → leçon non publiée,
@@ -62,8 +65,8 @@ export default class LessonsController {
     const quiz = []
     for (const question of lesson.questions) {
       const options = []
-      for (const option of question.options) {
-        options.push({ id: option.id, label: option.label, position: option.position })
+      for (const option of shuffle(question.options)) {
+        options.push({ id: option.id, label: option.label })
       }
       quiz.push({
         id: question.id,
