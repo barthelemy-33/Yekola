@@ -16,6 +16,7 @@ export interface ApiDefinition {
   }
   lessons: {
     show: typeof routes['lessons.show']
+    quiz: typeof routes['lessons.quiz']
   }
   account: {
     locale: typeof routes['account.locale']

@@ -47,6 +47,11 @@ router
       .where('id', router.matchers.number())
       .as('lessons.show')
       .use(middleware.auth())
+    router
+      .post('lessons/:id/quiz', [controllers.Lessons, 'submitQuiz'])
+      .where('id', router.matchers.number())
+      .as('lessons.quiz')
+      .use(middleware.auth())
 
     /**
      * Compte de l'utilisateur connecté

@@ -54,7 +54,7 @@ test.group('Leçons | GET /api/lessons/:id', (group) => {
     assert.equal(lesson.steps[1].codeLanguage, 'html')
     assert.lengthOf(lesson.quiz, 2)
     assert.lengthOf(lesson.quiz[0].options, 3)
-    assert.deepEqual(Object.keys(lesson.quiz[0].options[0]), ['id', 'label', 'position'])
+    assert.deepEqual(Object.keys(lesson.quiz[0].options[0]), ['id', 'label'])
 
     const raw = JSON.stringify(response.body())
     for (const forbidden of ['explanation', ...SECRET_KEYS]) {
@@ -118,5 +118,34 @@ test.group('Leçons | GET /api/lessons/:id', (group) => {
     unknown.assertStatus(404)
     const notANumber = await browser.get('/api/lessons/abc')
     notANumber.assertStatus(404)
+  })
+
+  test('l’ordre des réponses est mélangé, avec toujours les mêmes réponses', async ({
+    client,
+    assert,
+  }) => {
+    const user = await createUser()
+    await enrollInDb(user, 'html')
+    const id = await findLessonId('html', 'introduction')
+    const browser = new BrowserSession(client)
+    await login(browser)
+
+    // Question à 3 réponses : 6 ordres possibles. Sur 30 lectures, la
+    // probabilité de toujours tomber sur le même ordre est infime (6^-29).
+    const orders = new Set<string>()
+    let firstIds: number[] = []
+    for (let i = 0; i < 30; i++) {
+      const response = await browser.get(`/api/lessons/${id}`)
+      const ids: number[] = []
+      for (const option of response.body().data.quiz[0].options) {
+        ids.push(option.id)
+      }
+      orders.add(ids.join(','))
+      if (i === 0) {
+        firstIds = ids
+      }
+      assert.sameMembers(ids, firstIds)
+    }
+    assert.isAbove(orders.size, 1)
   })
 })
