@@ -188,8 +188,8 @@ test.group('Contenu | synchronisation', (group) => {
   }) => {
     await syncSample()
 
-    // Le vrai dossier content/ a des listes vides pour l'instant
-    const command = await runCommand([])
+    // Le dossier de test a une liste de cours vide en français
+    const command = await runCommand(['--dir=tests/fixtures/content_empty'])
     command.assertSucceeded()
 
     const html = await Course.query().where({ language: 'fr', slug: 'html' }).firstOrFail()
