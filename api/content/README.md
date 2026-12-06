@@ -22,7 +22,36 @@ Le format exact (types `CourseFile`, `LevelFile`…) est décrit dans
 `app/types/content.ts`. `defineCourse()` et `defineLevel()` font vérifier ce
 format par TypeScript pendant l'écriture.
 
-## Règles
+## Règles de rédaction
+
+Nos élèves sont des étudiants et des débutants francophones, souvent en RDC,
+qui apprennent sur téléphone avec une connexion parfois lente.
+
+- **Français simple.** Phrases courtes, un mot technique à la fois, défini la
+  première fois qu'il apparaît. On tutoie l'élève. Pas d'anglicismes inutiles
+  (« balise » plutôt que « tag »), mais on donne le mot anglais quand c'est
+  celui qu'il verra dans le code (`head`, `body`…).
+- **Leçons courtes, en petites étapes.** 3 à 6 étapes par leçon. Une étape =
+  une seule idée : une courte explication (2 à 4 phrases), ou un exemple de
+  code court (moins de 10 lignes). Une leçon se lit en 3 à 5 minutes.
+- **Un QCM de 5 questions minimum** à la fin de chaque leçon (imposé par
+  `validateContent()`). Les questions portent sur ce que la leçon vient
+  d'enseigner, rien d'autre. Les mauvaises réponses sont plausibles, pas
+  ridicules.
+- **Les explications ne donnent jamais la réponse** (détails plus bas).
+- **Des exemples proches du quotidien de nos élèves** : un marché de Kinshasa,
+  une boutique de pagnes, une équipe de football (Léopards, TP Mazembe…), un
+  menu de restaurant (pondu, fufu, liboke…), une école, une église, une
+  annonce de mariage, des prix en francs congolais (FC). Des prénoms variés :
+  Awa, Kevin, Grâce, Patient, Merveille, Christelle, Jonathan…
+- **Exercices petits et réalisables.** Un exercice de fin de niveau se fait en
+  10 à 15 minutes sur téléphone : 3 à 6 vérifications, une consigne de 2 à 4
+  phrases, un code de départ qui guide. Il ne vérifie que ce que le niveau a
+  enseigné.
+- **Léger.** Pas d'image dans les leçons (le texte et le code suffisent) ;
+  les exemples n'utilisent pas d'images externes.
+
+## Règles techniques
 
 - **Les slugs sont des identifiants stables.** Ne renomme pas le slug d'une
   leçon déjà publiée : la synchronisation y verrait une nouvelle leçon, et
@@ -38,7 +67,8 @@ format par TypeScript pendant l'écriture.
   - À éviter : « Correct : c'est `</p>` qui ferme le paragraphe. »
   - Mieux : « Une balise fermante reprend le nom de la balise, précédé d'une barre oblique. »
 - **Le niveau débutant commence par une leçon `intro`**, les autres par un `rappel`.
-- **Chaque leçon a au moins une étape et un QCM ; chaque niveau, un exercice.**
+- **Chaque leçon a au moins une étape et un QCM d'au moins 5 questions ;
+  chaque niveau, un exercice.**
 - **Vérifications des exercices** (type `ExerciseCheck` dans `app/types/content.ts`) :
   - HTML : `html_element_exists`, `html_element_count`, `html_element_text`, `html_attribute` ;
   - CSS : `css_rule_exists`, `css_property` (avec `values` : toutes les écritures
