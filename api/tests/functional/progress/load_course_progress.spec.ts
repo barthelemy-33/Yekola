@@ -6,7 +6,7 @@ import { findCourse, findLessonId } from '#tests/helpers/catalogue'
 import { seedThreeLevels, validateLevelInDb } from '#tests/helpers/exercises'
 import { completeLessonInDb } from '#tests/helpers/progress'
 import ContentSync from '#services/content/content_sync'
-import { sampleContent } from '#tests/helpers/content'
+import { fiveQuestions, sampleContent } from '#tests/helpers/content'
 
 /**
  * Compte les requêtes SQL exécutées pendant `action`.
@@ -85,7 +85,7 @@ test.group('Progression | chargement depuis la base', (group) => {
         kind: 'lecon',
         title: `Extra ${i}`,
         steps: [{ type: 'explication', content: 'x' }],
-        quiz: [{ question: 'Q ?', options: [{ label: 'A', correct: true }, { label: 'B' }] }],
+        quiz: fiveQuestions(),
       })
     }
     await ContentSync.run('fr', content)

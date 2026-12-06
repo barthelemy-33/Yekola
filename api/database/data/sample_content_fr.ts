@@ -50,6 +50,27 @@ export const sampleContentFr: CourseContent[] = [
                   { label: 'Non, c’est un langage de balisage', correct: true },
                 ],
               },
+              {
+                question: 'Que signifie le « M » de HTML ?',
+                explanation: 'HTML veut dire HyperText Markup Language.',
+                options: [
+                  { label: 'Markup', correct: true },
+                  { label: 'Machine' },
+                  { label: 'Mobile' },
+                ],
+              },
+              {
+                question: 'Avec quoi ouvre-t-on une page HTML pour la voir ?',
+                options: [
+                  { label: 'Un navigateur web', correct: true },
+                  { label: 'Une calculatrice' },
+                  { label: 'Un lecteur de musique' },
+                ],
+              },
+              {
+                question: 'Quelle extension a un fichier HTML ?',
+                options: [{ label: '.html', correct: true }, { label: '.exe' }, { label: '.mp3' }],
+              },
             ],
           },
           {
@@ -78,6 +99,38 @@ export const sampleContentFr: CourseContent[] = [
                   { label: '<end p>' },
                 ],
               },
+              {
+                question: 'Où se place le texte d’un paragraphe ?',
+                options: [
+                  { label: 'Entre la balise ouvrante et la balise fermante', correct: true },
+                  { label: 'Avant la balise ouvrante' },
+                  { label: 'Après la balise fermante' },
+                ],
+              },
+              {
+                question: 'Quels caractères entourent le nom d’une balise ?',
+                options: [
+                  { label: '< et >', correct: true },
+                  { label: '( et )' },
+                  { label: '[ et ]' },
+                ],
+              },
+              {
+                question: 'Une balise fermante contient…',
+                options: [
+                  { label: 'une barre oblique /', correct: true },
+                  { label: 'un point-virgule ;' },
+                  { label: 'un dièse #' },
+                ],
+              },
+              {
+                question: 'Quelle balise sert à écrire un paragraphe ?',
+                options: [
+                  { label: '<p>', correct: true },
+                  { label: '<para>' },
+                  { label: '<text>' },
+                ],
+              },
             ],
           },
           {
@@ -104,6 +157,22 @@ export const sampleContentFr: CourseContent[] = [
                   { label: '<title>' },
                   { label: '<h1>', correct: true },
                 ],
+              },
+              {
+                question: 'Combien de niveaux de titres existe-t-il ?',
+                options: [{ label: '6', correct: true }, { label: '3' }, { label: '10' }],
+              },
+              {
+                question: 'Quelle balise est la moins importante ?',
+                options: [{ label: '<h6>', correct: true }, { label: '<h1>' }, { label: '<h3>' }],
+              },
+              {
+                question: 'Un sous-titre juste sous un <h1> s’écrit plutôt avec…',
+                options: [{ label: '<h2>', correct: true }, { label: '<h6>' }, { label: '<p>' }],
+              },
+              {
+                question: 'Comment ferme-t-on un titre <h1> ?',
+                options: [{ label: '</h1>', correct: true }, { label: '<h1/>' }, { label: '</h>' }],
               },
             ],
           },

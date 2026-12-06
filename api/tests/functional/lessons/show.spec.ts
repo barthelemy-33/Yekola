@@ -52,7 +52,7 @@ test.group('Leçons | GET /api/lessons/:id', (group) => {
     assert.deepEqual(lesson.course, { slug: 'html', title: 'HTML' })
     assert.lengthOf(lesson.steps, 2)
     assert.equal(lesson.steps[1].codeLanguage, 'html')
-    assert.lengthOf(lesson.quiz, 2)
+    assert.lengthOf(lesson.quiz, 5)
     assert.lengthOf(lesson.quiz[0].options, 3)
     assert.deepEqual(Object.keys(lesson.quiz[0].options[0]), ['id', 'label'])
 

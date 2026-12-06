@@ -44,7 +44,8 @@ test.group('Progression | déblocages dans les réponses', (group) => {
     const { browser } = await enrolledStudent(client)
     const balises = await findLessonId('html', 'les-balises')
 
-    const failed = await passQuiz(browser, 'introduction', 1)
+    // 2 erreurs sur 5 : 60 %, QCM raté
+    const failed = await passQuiz(browser, 'introduction', 2)
     assert.isNull(failed.unlocked)
     assert.equal(failed.next.title, "C'est quoi HTML ?", 'il faut encore réussir l’introduction')
 

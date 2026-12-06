@@ -4,7 +4,7 @@ import Level from '#models/level'
 import UserProgress from '#models/user_progress'
 import Lesson from '#models/lesson'
 import ContentSync from '#services/content/content_sync'
-import { sampleContent } from '#tests/helpers/content'
+import { fiveQuestions, sampleContent } from '#tests/helpers/content'
 import type { Difficulty, LessonContent } from '#types/content'
 
 function lesson(slug: string, kind: 'rappel' | 'lecon'): LessonContent {
@@ -13,7 +13,7 @@ function lesson(slug: string, kind: 'rappel' | 'lecon'): LessonContent {
     kind,
     title: slug,
     steps: [{ type: 'explication', content: 'Texte' }],
-    quiz: [{ question: 'Q ?', options: [{ label: 'Oui', correct: true }, { label: 'Non' }] }],
+    quiz: fiveQuestions(),
   }
 }
 

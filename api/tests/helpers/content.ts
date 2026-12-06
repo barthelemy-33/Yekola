@@ -6,7 +6,7 @@ import Level from '#models/level'
 import Lesson from '#models/lesson'
 import ContentSync from '#services/content/content_sync'
 import { sampleContentFr } from '#database/data/sample_content_fr'
-import type { CourseContent } from '#types/content'
+import type { CourseContent, QuestionContent } from '#types/content'
 
 /**
  * Copie modifiable du contenu d'exemple.
@@ -76,4 +76,19 @@ export async function createCourse(slug = 'html', language: 'fr' | 'en' = 'fr') 
     position: 1,
   })
   return { course, level, lesson }
+}
+
+/**
+ * QCM minimal valide : 5 questions (minimum imposé par validateContent),
+ * la première réponse est la bonne.
+ */
+export function fiveQuestions(): QuestionContent[] {
+  const questions: QuestionContent[] = []
+  for (let i = 1; i <= 5; i++) {
+    questions.push({
+      question: `Question ${i} ?`,
+      options: [{ label: 'Bonne', correct: true }, { label: 'Fausse' }],
+    })
+  }
+  return questions
 }

@@ -14,6 +14,22 @@ export default defineLevel({
           question: 'À quoi sert CSS ?',
           options: [{ label: 'À la mise en forme' }, { label: 'À la structure' }],
         },
+        {
+          question: 'CSS s’écrit dans un fichier…',
+          options: [{ label: '.css', correct: true }, { label: '.doc' }],
+        },
+        {
+          question: 'Une règle CSS commence par…',
+          options: [{ label: 'un sélecteur', correct: true }, { label: 'un nombre' }],
+        },
+        {
+          question: 'Les déclarations sont entre…',
+          options: [{ label: '{ et }', correct: true }, { label: '( et )' }],
+        },
+        {
+          question: 'Une déclaration se termine par…',
+          options: [{ label: ';', correct: true }, { label: ',' }],
+        },
       ],
     },
   ],

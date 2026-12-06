@@ -158,4 +158,14 @@ test.group('Contenu | validateContent', () => {
     assert.include(errors, 'catégorie inconnue (attendu : programmation, bureautique)')
     assert.include(errors, "type d'exercice inconnu (attendu : code)")
   })
+
+  test('QCM de moins de 5 questions refusé', ({ assert }) => {
+    const content = sampleContent()
+    firstLevel(content).lessons[1].quiz.splice(4, 1)
+
+    const errors = errorsOf(() => validateContent('fr', content))
+    assert.deepEqual(errors, [
+      'fr/html/debutant/les-balises : le QCM a 4 question(s), il en faut au moins 5',
+    ])
+  })
 })
