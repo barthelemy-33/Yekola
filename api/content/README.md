@@ -90,7 +90,11 @@ qui apprennent sur téléphone avec une connexion parfois lente.
 - **Vérifications des exercices** (type `ExerciseCheck` dans `app/types/content.ts`) :
   - HTML : `html_element_exists`, `html_element_count`, `html_element_text`, `html_attribute` ;
   - CSS : `css_rule_exists`, `css_property` (avec `values` : toutes les écritures
-    acceptées, par exemple `['red', '#ff0000', '#f00']`) ;
+    acceptées, par exemple `['red', '#ff0000', '#f00']`). Le champ facultatif
+    `media` (par exemple `'(min-width: 768px)'`) limite la vérification aux
+    règles écrites dans ce `@media` ; sans `media`, seules comptent les règles
+    écrites hors de tout `@media`. Un sélecteur vérifié s'écrit seul (`th`,
+    pas `th, td`) ;
   - JS (logique uniquement, pas de DOM) : `js_function_returns`,
     `js_variable_equals`, `js_console_output`.
 

@@ -96,9 +96,7 @@ test.group('Contenu | seeder', (group) => {
     const report = await ContentSync.run('fr', content)
     assert.isAbove(report.created, 0)
   })
-  test('code de départ qui réussit déjà l\'exercice : refusé, rien en base', async ({
-    assert,
-  }) => {
+  test("code de départ qui réussit déjà l'exercice : refusé, rien en base", async ({ assert }) => {
     const content = sampleContent()
     const exercise = content[0].levels[0].exercise
     exercise.starterCode = exercise.solution
@@ -155,9 +153,11 @@ test.group('Contenu | seeder', (group) => {
     ]
     exercise.solution = 'function add(a, b) { return a + b }'
     exercise.starterCode = 'function add(a, b) {'
-    assert.isAbove((await ContentSync.run('fr', content)).created, 0)
+    const first = await ContentSync.run('fr', content)
+    assert.isAbove(first.created, 0)
 
     delete exercise.starterCode
-    assert.equal((await ContentSync.run('fr', content)).created, 0)
+    const second = await ContentSync.run('fr', content)
+    assert.equal(second.created, 0)
   })
 })
