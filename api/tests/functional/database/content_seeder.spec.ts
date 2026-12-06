@@ -96,4 +96,68 @@ test.group('Contenu | seeder', (group) => {
     const report = await ContentSync.run('fr', content)
     assert.isAbove(report.created, 0)
   })
+  test('code de départ qui réussit déjà l\'exercice : refusé, rien en base', async ({
+    assert,
+  }) => {
+    const content = sampleContent()
+    const exercise = content[0].levels[0].exercise
+    exercise.starterCode = exercise.solution
+
+    let error: unknown = null
+    try {
+      await ContentSync.run('fr', content)
+    } catch (caught) {
+      error = caught
+    }
+    assert.instanceOf(error, ContentValidationError)
+    assert.deepEqual((error as ContentValidationError).errors, [
+      "fr/html/debutant/exercice : le code de départ réussit déjà l'exercice (100 %, seuil 70 %)",
+    ])
+    assert.equal(await count('courses'), 0)
+  })
+
+  test('code de départ : refusé dès le seuil atteint, accepté juste en dessous', async ({
+    assert,
+  }) => {
+    const content = sampleContent()
+    const exercise = content[0].levels[0].exercise
+    exercise.passScore = 50
+    exercise.checks = [
+      { label: 'Un titre <h1> existe', kind: 'html_element_exists', selector: 'h1' },
+      { label: 'Un paragraphe <p> existe', kind: 'html_element_exists', selector: 'p' },
+      { label: 'Une liste <ul> existe', kind: 'html_element_exists', selector: 'ul' },
+      { label: 'Un lien <a> existe', kind: 'html_element_exists', selector: 'a' },
+    ]
+    exercise.solution = '<h1>A</h1><p>B</p><ul><li>C</li></ul><a href="#">D</a>'
+
+    // 2 vérifications sur 4 = 50 % : atteint le seuil, refusé
+    exercise.starterCode = '<h1>A</h1><p>B</p>'
+    await assert.rejects(() => ContentSync.run('fr', content), /le code de départ réussit déjà/)
+
+    // 1 sur 4 = 25 % : accepté
+    exercise.starterCode = '<h1>A</h1>'
+    const report = await ContentSync.run('fr', content)
+    assert.isAbove(report.created, 0)
+  })
+
+  test('code de départ absent ou JS en erreur : accepté (score nul)', async ({ assert }) => {
+    const content = sampleContent()
+    const exercise = content[0].levels[0].exercise
+    exercise.language = 'js'
+    exercise.checks = [
+      {
+        label: 'add(2, 3) renvoie 5',
+        kind: 'js_function_returns',
+        function: 'add',
+        args: [2, 3],
+        expected: 5,
+      },
+    ]
+    exercise.solution = 'function add(a, b) { return a + b }'
+    exercise.starterCode = 'function add(a, b) {'
+    assert.isAbove((await ContentSync.run('fr', content)).created, 0)
+
+    delete exercise.starterCode
+    assert.equal((await ContentSync.run('fr', content)).created, 0)
+  })
 })

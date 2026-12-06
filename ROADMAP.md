@@ -68,6 +68,9 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
 - Règles de rédaction : `api/content/README.md`.
 - Méthode : plan du cours validé d'abord, puis un niveau à la fois, avec un
   commit par niveau. Ordre : HTML, puis CSS, puis JavaScript.
+- **Exercices** : 8 à 10 vérifications précises, un code de départ à compléter.
+  `content:sync` refuse un exercice dont la solution ne réussit pas 100 % des
+  vérifications, ou dont le code de départ réussit déjà l'exercice.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 
@@ -104,6 +107,13 @@ suite complète (2026-12-06), et il détecte bien une version naïve
 - **Confirmation** : quand la commande va dépublier un cours, elle le liste et
   demande une confirmation avant d'appliquer les changements (avec une option
   pour l'accepter d'avance dans un script, par exemple `--force`).
+
+## Pour le frontend (`web/`)
+
+- **Éditeur de code sur téléphone** : sous CodeMirror, une barre d'aide avec les
+  symboles fréquents, difficiles à trouver sur un clavier de téléphone
+  (`<`, `>`, `/`, `"`, `=`, puis `{`, `}`, `;`, `(`, `)` pour CSS et JS).
+  Un appui insère le symbole à la position du curseur.
 
 ## Plus tard : autres catégories
 

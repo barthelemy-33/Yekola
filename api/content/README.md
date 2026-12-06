@@ -45,9 +45,14 @@ qui apprennent sur téléphone avec une connexion parfois lente.
   annonce de mariage, des prix en francs congolais (FC). Des prénoms variés :
   Awa, Kevin, Grâce, Patient, Merveille, Christelle, Jonathan…
 - **Exercices petits et réalisables.** Un exercice de fin de niveau se fait en
-  10 à 15 minutes sur téléphone : 3 à 6 vérifications, une consigne de 2 à 4
-  phrases, un code de départ qui guide. Il ne vérifie que ce que le niveau a
-  enseigné.
+  10 à 15 minutes sur téléphone. Il ne vérifie que ce que le niveau a enseigné.
+  - **8 à 10 vérifications**, qui couvrent les notions principales du niveau.
+  - **Des vérifications précises**, annoncées dans la consigne : par exemple
+    « un lien vers `contact.html` », pas seulement « un lien ».
+  - **Une consigne courte** (2 à 4 phrases, ou une petite liste).
+  - **Un code de départ à compléter** : le squelette est déjà écrit (et des
+    commentaires montrent où écrire), pour éviter de taper beaucoup de code
+    sur un clavier de téléphone.
 - **Léger.** Pas d'image dans les leçons (le texte et le code suffisent) ;
   les exemples n'utilisent pas d'images externes.
 
@@ -82,6 +87,9 @@ qui apprennent sur téléphone avec une connexion parfois lente.
   CSS de l'élève (aperçu).
 - **La solution doit réussir 100 % des vérifications**, sinon la synchronisation
   est refusée : c'est la garantie que les vérifications sont bien écrites.
+- **Le code de départ ne doit pas réussir l'exercice** (score sous le seuil,
+  70 % par défaut), sinon la synchronisation est refusée : l'élève ne doit pas
+  pouvoir valider sans rien écrire.
 - **Rien n'est jamais supprimé :** un cours, un niveau ou une leçon retiré des
   fichiers est dépublié. Une langue sans contenu (ou avec une liste vide)
   est ignorée.
