@@ -75,7 +75,7 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
   renvoient à la leçon sans définir ni traduire la réponse ; code entre
   accents graves. `tests/functional/content/real_content.spec.ts` contrôle
   le vrai contenu (règles qui se comptent).
-- Avancement HTML : débutant (18 leçons) ✅, intermédiaire, difficile.
+- Avancement HTML : débutant (18 leçons) ✅, intermédiaire (17 leçons) ✅, difficile (16 leçons) ✅ ; relecture d’exactitude (MDN) appliquée.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 
@@ -125,6 +125,10 @@ suite complète (2026-12-06), et il détecte bien une version naïve
   symboles fréquents, difficiles à trouver sur un clavier de téléphone
   (`<`, `>`, `/`, `"`, `=`, puis `{`, `}`, `;`, `(`, `)` pour CSS et JS).
   Un appui insère le symbole à la position du curseur.
+
+- **Numéro des étapes** : le front affiche le numéro de chaque étape d'une
+  leçon (« Étape 4 sur 5 »), car les explications des QCM y renvoient
+  (« Relis la quatrième étape… »).
 
 ## Plus tard : étape « à toi d'essayer »
 
