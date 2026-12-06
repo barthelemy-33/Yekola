@@ -75,7 +75,7 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
   renvoient à la leçon sans définir ni traduire la réponse ; code entre
   accents graves. `tests/functional/content/real_content.spec.ts` contrôle
   le vrai contenu (règles qui se comptent).
-- Avancement HTML : débutant (18 leçons) ✅, intermédiaire (17 leçons) ✅, difficile (16 leçons) ✅ ; corrections d’exactitude (relecture MDN) en attente.
+- Avancement HTML : débutant (18 leçons) ✅, intermédiaire (17 leçons) ✅, difficile (16 leçons) ✅ ; relecture d’exactitude (MDN) appliquée.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 

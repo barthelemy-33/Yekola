@@ -195,7 +195,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            'La première ligne d’un tableau donne souvent le **nom de chaque colonne** : « Produit », « Prix ». Ces cases d’en-tête s’écrivent avec `<th>`, de *table header*, au lieu de `<td>`. Le navigateur les met en gras et les centre.',
+            'La première ligne d’un tableau donne souvent le **nom de chaque colonne** : « Produit », « Prix ». Ces cases d’en-tête s’écrivent avec `<th>`, de *table header*, au lieu de `<td>`. En général, le navigateur les met en gras et les centre.',
         },
         {
           type: 'exemple',
@@ -590,7 +590,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            'L’attribut `type` adapte le champ à ce qu’on attend. Sur téléphone, il affiche aussi le **bon clavier** : chiffres, arobase…',
+            'L’attribut `type` adapte le champ à ce qu’on attend. Sur téléphone, il affiche souvent un **clavier adapté** : chiffres, arobase…',
         },
         {
           type: 'exemple',
@@ -603,7 +603,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            '`email` vérifie qu’il y a bien un `@` et affiche un clavier avec `@`. `tel` affiche un pavé de chiffres, pour écrire un numéro comme `+243 81 000 00 00`. `number` n’accepte que des nombres.',
+            '`email` vérifie que l’adresse a une forme valide (avec un `@`) ; sur téléphone, le clavier est souvent adapté. Sur beaucoup de téléphones, `tel` affiche un pavé pour écrire un numéro comme `+243 81 000 00 00`, mais il ne vérifie pas le numéro : le niveau difficile y reviendra. `number` refuse d’envoyer ce qui n’est pas un nombre.',
         },
         {
           type: 'exemple',
@@ -615,7 +615,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            '`password` cache les caractères tapés derrière des points. `date` ouvre un petit calendrier pour choisir le jour. Si un type n’est pas reconnu, le navigateur affiche un simple champ texte.',
+            '`password` cache les caractères tapés derrière des points. `date` ouvre en général un petit calendrier pour choisir le jour. Si un type n’est pas reconnu, le navigateur affiche un simple champ texte.',
         },
       ],
       quiz: [
@@ -887,7 +887,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            'Sur téléphone, la liste s’ouvre en grand et se touche facilement. Relie toujours un label au `<select>`, comme pour un champ.',
+            'Sur téléphone, la liste s’ouvre souvent en grand et se touche facilement. Relie toujours un label au `<select>`, comme pour un champ.',
         },
       ],
       quiz: [
@@ -1156,7 +1156,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            'Un `<span>` est un élément **en ligne** : il reste dans le texte, sans aller à la ligne, comme `<strong>` ou `<a>`. Seuls, ni `<div>` ni `<span>` ne changent l’apparence : ils prendront leur sens avec CSS.',
+            'Un `<span>` est un élément **en ligne** : il reste dans le texte, sans aller à la ligne, comme `<strong>` ou `<a>`. `<div>` et `<span>` n’ont aucun sens particulier. À part le passage à la ligne du `<div>`, ils ne changent rien à l’affichage : ils servent de repères pour CSS.',
         },
         {
           type: 'explication',
@@ -1247,7 +1247,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            'Choisis des noms **clairs**, qui disent ce qu’est l’élément : `prix`, `menu`, `joueur`. Pas d’espace ni d’accent dans un nom : utilise des tirets, comme `fiche-joueur`.',
+            'Choisis des noms **clairs**, qui disent ce qu’est l’élément : `prix`, `menu`, `joueur`. Pas d’espace dans un nom (il sépare deux classes), et évite les accents : utilise des tirets, comme `fiche-joueur`.',
         },
       ],
       quiz: [

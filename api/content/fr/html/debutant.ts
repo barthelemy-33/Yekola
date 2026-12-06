@@ -129,7 +129,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            '`<!DOCTYPE html>` est la toute première ligne. Elle dit au navigateur : « ceci est une page HTML moderne ». Ce n’est pas une balise comme les autres : elle ne se ferme pas.',
+            '`<!DOCTYPE html>` est la toute première ligne. Ce n’est pas une balise mais une **déclaration** : elle demande au navigateur d’appliquer les règles actuelles de HTML. Elle ne se ferme pas.',
         },
         {
           type: 'explication',
@@ -229,12 +229,12 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            '`<title>` donne le texte affiché dans l’**onglet** du navigateur, dans l’historique et dans les résultats de Google. Il ne s’affiche pas dans la page elle-même.',
+            '`<title>` donne le texte affiché dans l’**onglet** du navigateur, dans les favoris et dans les résultats des moteurs de recherche. Il ne s’affiche pas dans la page elle-même.',
         },
         {
           type: 'explication',
           content:
-            '`<meta charset="utf-8">` dit au navigateur comment lire les lettres. Sans cette ligne, les accents peuvent mal s’afficher : « Ã© » au lieu de « é ». En français, avec é, è, à et ç, elle est indispensable. Écris-la en premier dans le `<head>`.',
+            '`<meta charset="utf-8">` dit au navigateur comment lire les lettres. Sans cette ligne, les accents peuvent mal s’afficher : « Ã© » au lieu de « é ». En français, avec é, è, à et ç, elle est indispensable. Écris-la tout au début du `<head>` : le navigateur doit la lire avant le reste.',
         },
         {
           type: 'explication',
@@ -603,7 +603,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'explication',
           content:
-            'Ces balises donnent du **sens**, pas seulement un style. Un **lecteur d’écran** (un logiciel qui lit la page à voix haute pour les personnes aveugles) peut changer de ton sur ces mots. Si tu veux du gras juste pour la décoration, ce sera le travail de CSS.',
+            'Ces balises donnent du **sens**, pas seulement un style : elles disent que le mot est important ou accentué, pour le navigateur, les moteurs de recherche et les outils de lecture, comme les **lecteurs d’écran** (des logiciels qui lisent la page à voix haute pour les personnes aveugles). Si tu veux du gras juste pour la décoration, ce sera le travail de CSS.',
         },
       ],
       quiz: [
@@ -650,7 +650,7 @@ Tél. : +243 81 000 00 00</p>`,
         },
         {
           question: 'Pourquoi utiliser `<strong>` plutôt que de chercher seulement du gras ?',
-          explanation: 'La dernière étape parle des personnes qui écoutent la page.',
+          explanation: 'La dernière étape explique ce que ces balises ajoutent au simple style.',
           options: [
             { label: 'Parce qu’il dit que le mot est important', correct: true },
             { label: 'Parce qu’il rend la page plus rapide' },
@@ -943,12 +943,12 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'explication',
           content:
-            '`href` indique **où** mène le lien. Il s’écrit dans la balise ouvrante, sous la forme `href="adresse"`. Sans `href`, le lien ne mène nulle part.',
+            '`href` indique **où** mène le lien. Il s’écrit dans la balise ouvrante, sous la forme `href="adresse"`. Sans `href`, ce n’est plus un vrai lien : il ne mène nulle part.',
         },
         {
           type: 'explication',
           content:
-            'Une adresse complète, qui commence par `https://`, mène vers **un autre site**. On l’appelle une adresse **absolue**.',
+            'Une adresse complète, qui commence par `https://`, donne le site et la page. On l’appelle une adresse **absolue**. On s’en sert surtout pour aller vers **un autre site**.',
         },
         {
           type: 'explication',
@@ -1051,7 +1051,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'explication',
           content:
-            'Utilise `target="_blank"` surtout pour les liens vers **d’autres sites** : ton visiteur garde ta page ouverte. Pour tes propres pages, reste dans le même onglet.',
+            'Utilise `target="_blank"` surtout pour les liens vers **d’autres sites** : ton visiteur garde ta page ouverte. Préviens-le dans le texte du lien, par exemple « (nouvel onglet) ». Pour tes propres pages, reste dans le même onglet.',
         },
       ],
       quiz: [
@@ -1129,7 +1129,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'explication',
           content:
-            'Les règles : un **espace** entre le nom de la balise et chaque attribut, un signe **égal**, et la valeur **entre guillemets** `"…"`. Une balise peut avoir plusieurs attributs, séparés par des espaces, dans n’importe quel ordre.',
+            'Les règles : un **espace** entre le nom de la balise et chaque attribut, un signe **égal**, et la valeur **entre guillemets** `"…"`. Mets toujours les guillemets : HTML les tolère parfois absents, mais c’est une source d’erreurs. Une balise peut avoir plusieurs attributs, séparés par des espaces, dans n’importe quel ordre.',
         },
         {
           type: 'explication',
@@ -1237,7 +1237,7 @@ Tél. : +243 81 000 00 00</p>`,
           options: [
             { label: '`<img src="pagne.jpg" alt="Pagne wax jaune">`', correct: true },
             { label: '`<img href="pagne.jpg" alt="Pagne wax jaune">`' },
-            { label: '`<image src="pagne.jpg">`' },
+            { label: '`<photo src="pagne.jpg">`' },
             { label: '`<img>pagne.jpg</img>`' },
           ],
         },
@@ -1294,7 +1294,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'explication',
           content:
-            'Certains caractères ont un sens spécial en HTML. Par exemple, `<` annonce une balise. Si tu écris `3 < 5` dans un paragraphe, le navigateur peut croire qu’une balise commence.',
+            'Certains caractères ont un sens spécial en HTML. Par exemple, `<` annonce une balise. Si tu écris « la balise `<p>` » dans un paragraphe, le navigateur croit qu’un nouveau paragraphe commence.',
         },
         {
           type: 'explication',
@@ -1322,8 +1322,7 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question:
-            'Complète pour afficher « 3 plus petit que 5 » avec le signe : `<p>3 ___ 5</p>`',
+          question: 'Complète pour afficher le texte « `<h1>` » : `<p>___h1&gt;</p>`',
           explanation: 'Relis la deuxième étape, qui présente les entités les plus utiles.',
           options: [
             { label: '`&lt;`', correct: true },
@@ -1381,7 +1380,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'explication',
           content:
-            '`<hr>` trace une **ligne horizontale**, de *horizontal rule*. Elle marque un changement de sujet dans la page. C’est une balise orpheline : pas de `</hr>`.',
+            '`<hr>`, de *horizontal rule*, marque un **changement de sujet** dans la page. Le navigateur l’affiche en général comme une **ligne horizontale**. C’est une balise orpheline : pas de `</hr>`.',
         },
         {
           type: 'exemple',
