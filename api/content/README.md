@@ -96,8 +96,10 @@ qui apprennent sur téléphone avec une connexion parfois lente.
 
   Le `label` est montré à l'élève : il décrit l'objectif sans donner la solution.
   Le `hint` facultatif n'apparaît que si la vérification échoue.
-- **Exercices CSS** : `previewHtml` donne le HTML fixe sur lequel s'applique le
-  CSS de l'élève (aperçu).
+- **Exercices CSS** : `previewHtml` (obligatoire) donne le HTML fixe sur lequel
+  s'applique le CSS de l'élève (aperçu). Chaque sélecteur vérifié doit viser au
+  moins un élément de cette page (les pseudo-classes d'état comme `:hover`, et
+  les pseudo-éléments comme `::before`, sont ignorés pour cette recherche).
 - **La solution doit réussir 100 % des vérifications**, sinon la synchronisation
   est refusée : c'est la garantie que les vérifications sont bien écrites.
 - **Le code de départ ne doit pas réussir l'exercice** (score sous le seuil,

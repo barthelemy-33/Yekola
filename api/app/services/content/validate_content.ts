@@ -12,6 +12,7 @@ import {
 } from '#types/content'
 
 import { validateCheck } from '#services/content/validate_checks'
+import { countPreviewMatches } from '#services/exercises/html_checker'
 
 /**
  * Avec le seuil de 80 %, il faut au moins 5 questions pour tolérer une erreur
@@ -164,6 +165,31 @@ function validateLevel(errors: string[], where: string, level: LevelContent) {
       exercise.language,
       check as unknown as Record<string, unknown>
     )
+  }
+
+  // Exercice CSS : chaque sélecteur vérifié vise au moins un élément de l'aperçu
+  if (exercise.language === 'css') {
+    if (isBlank(exercise.previewHtml)) {
+      errors.push(`${exerciseWhere} : previewHtml manquant (page d'aperçu d'un exercice CSS)`)
+      return
+    }
+    checkIndex = 0
+    for (const check of exercise.checks) {
+      checkIndex++
+      if (!('selector' in check) || isBlank(check.selector)) {
+        continue
+      }
+      const matches = countPreviewMatches(String(exercise.previewHtml), check.selector)
+      if (matches === null) {
+        errors.push(
+          `${exerciseWhere} : vérification ${checkIndex} : sélecteur « ${check.selector} » impossible à chercher dans la page d'aperçu`
+        )
+      } else if (matches === 0) {
+        errors.push(
+          `${exerciseWhere} : vérification ${checkIndex} : le sélecteur « ${check.selector} » ne vise aucun élément de la page d'aperçu`
+        )
+      }
+    }
   }
 }
 

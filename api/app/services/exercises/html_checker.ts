@@ -73,3 +73,28 @@ export function isValidSelector(selector: string) {
     return false
   }
 }
+
+/**
+ * Pseudo-classes d'état (survol, focus…) et pseudo-éléments : ils ne
+ * dépendent pas de la structure de la page. On les retire avant de chercher
+ * les éléments visés (`a:hover` vise les `a`).
+ */
+const STATE_PSEUDOS =
+  /::?(hover|focus-visible|focus-within|focus|active|visited|link|target|before|after|placeholder|marker|selection|first-line|first-letter|backdrop)\b/gi
+
+/**
+ * Nombre d'éléments de la page d'aperçu visés par un sélecteur CSS
+ * (utilisé par validateContent). Renvoie null si le sélecteur ne peut pas
+ * être cherché dans la page.
+ */
+export function countPreviewMatches(html: string, selector: string) {
+  let structural = selector.replace(STATE_PSEUDOS, '').trim()
+  if (structural === '' || /[>+~]$/.test(structural)) {
+    structural = `${structural} *`.trim()
+  }
+  try {
+    return selectAll<AnyNode, Element>(structural, parseDocument(html)).length
+  } catch {
+    return null
+  }
+}
