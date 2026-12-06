@@ -3,7 +3,8 @@ import db from '@adonisjs/lucid/services/db'
 import Course from '#models/course'
 import Enrollment from '#models/enrollment'
 import { catalogueQueryValidator } from '#validators/catalogue'
-import type { Language } from '#types/content'
+import type { Language, ValidationMethod } from '#types/content'
+import type { CourseProgress, ItemStatus, LevelStatus } from '#services/course_progress'
 
 /**
  * Langue du catalogue :
@@ -81,8 +82,9 @@ export async function enrollmentsByCourse(userId: number | undefined, courseIds:
 
 /**
  * Résumé d'un cours pour le catalogue : aucun contenu de leçon.
+ * `percent` : progression pour un cours suivi, null sinon.
  */
-export function courseSummary(course: Course, enrolled: boolean) {
+export function courseSummary(course: Course, enrolled: boolean, percent: number | null) {
   return {
     slug: course.slug,
     category: course.category,
@@ -91,16 +93,35 @@ export function courseSummary(course: Course, enrolled: boolean) {
     icon: course.icon,
     lessonsCount: Number(course.$extras.lessons_count),
     enrolled,
+    percent,
   }
 }
 
 /**
- * Plan d'un cours : niveaux et leçons publiés, titre de l'exercice.
+ * Plan d'un cours : niveaux et leçons publiés avec leur statut (cadenas),
+ * titre de l'exercice, pourcentage et étape suivante.
  * Aucun contenu de leçon, aucune bonne réponse, aucune solution.
+ *
+ * Pour un visiteur ou un non-inscrit, `preview` vaut true : les statuts
+ * sont ceux d'un nouvel élève (aperçu du parcours), pas les siens.
  */
-export function coursePlan(course: Course, enrollment: Enrollment | undefined) {
+export function coursePlan(
+  course: Course,
+  enrollment: Enrollment | undefined,
+  progress: CourseProgress
+) {
+  const levelStates = new Map<number, CourseProgress['levels'][number]>()
+  const lessonStatuses = new Map<number, ItemStatus>()
+  for (const level of progress.levels) {
+    levelStates.set(level.id, level)
+    for (const lesson of level.lessons) {
+      lessonStatuses.set(lesson.id, lesson.status)
+    }
+  }
+
   const levels = []
   for (const level of course.levels) {
+    const state = levelStates.get(level.id)
     const lessons = []
     for (const lesson of level.lessons) {
       lessons.push({
@@ -108,18 +129,32 @@ export function coursePlan(course: Course, enrollment: Enrollment | undefined) {
         title: lesson.title,
         kind: lesson.kind,
         position: lesson.position,
+        status: lessonStatuses.get(lesson.id) ?? 'locked',
       })
     }
 
-    let exercise: { id: number; title: string } | null = null
+    let exercise: { id: number; title: string; status: ItemStatus } | null = null
     if (level.exercise) {
-      exercise = { id: level.exercise.id, title: level.exercise.title }
+      let status: ItemStatus = 'locked'
+      if (state && state.exercise) {
+        status = state.exercise.status
+      }
+      exercise = { id: level.exercise.id, title: level.exercise.title, status }
+    }
+
+    let levelStatus: LevelStatus = 'locked'
+    let validationMethod: ValidationMethod | null = null
+    if (state) {
+      levelStatus = state.status
+      validationMethod = state.validationMethod
     }
 
     levels.push({
       difficulty: level.difficulty,
       title: level.title,
       position: level.position,
+      status: levelStatus,
+      validationMethod,
       lessons,
       exercise,
     })
@@ -138,6 +173,12 @@ export function coursePlan(course: Course, enrollment: Enrollment | undefined) {
     icon: course.icon,
     enrolled: enrollment !== undefined,
     startedAt,
+    preview: enrollment === undefined,
+    progress: {
+      percent: progress.percent,
+      next: progress.next,
+      courseCompleted: progress.courseCompleted,
+    },
     levels,
   }
 }

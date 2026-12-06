@@ -2,20 +2,22 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Lesson from '#models/lesson'
 import Enrollment from '#models/enrollment'
 import type User from '#models/user'
+import { lessonStatusIn, loadCourseProgress, type CourseProgress } from '#services/course_progress'
 
 export type LessonAccess =
-  | { status: 'ok'; lesson: Lesson; enrollment: Enrollment }
+  | { status: 'ok'; lesson: Lesson; enrollment: Enrollment; progress: CourseProgress }
   | { status: 'not_found' }
   | { status: 'not_enrolled' }
+  | { status: 'locked' }
 
 /**
  * Charge une leçon pour un utilisateur, avec les contrôles d'accès communs
  * à la lecture et à la correction du QCM :
  * - 404 : leçon inconnue, chaîne cours → niveau → leçon non publiée,
  *         ou cours dans l'autre langue ;
- * - 403 E_NOT_ENROLLED : pas inscrit au cours.
- * Étape 6 : le contrôle de verrouillage (403 E_LOCKED) s'ajoutera ici,
- * pour s'appliquer à la lecture ET à la correction (voir ROADMAP.md).
+ * - 403 E_NOT_ENROLLED : pas inscrit au cours ;
+ * - 403 E_LOCKED : leçon verrouillée (service de progression), pour la
+ *   lecture ET la correction du QCM. Une leçon déjà réussie reste accessible.
  */
 export async function loadLessonForUser(user: User, lessonId: number): Promise<LessonAccess> {
   const lesson = await Lesson.query()
@@ -44,7 +46,16 @@ export async function loadLessonForUser(user: User, lessonId: number): Promise<L
     return { status: 'not_enrolled' }
   }
 
-  return { status: 'ok', lesson, enrollment }
+  const progress = await loadCourseProgress(user.id, lesson.level.course.id)
+  const lessonStatus = lessonStatusIn(progress, lesson.id)
+  if (lessonStatus === null) {
+    return { status: 'not_found' }
+  }
+  if (lessonStatus === 'locked') {
+    return { status: 'locked' }
+  }
+
+  return { status: 'ok', lesson, enrollment, progress }
 }
 
 /**
@@ -54,6 +65,11 @@ export function lessonAccessError(response: HttpContext['response'], access: Les
   if (access.status === 'not_enrolled') {
     return response.forbidden({
       errors: [{ message: 'Enroll in the course first', code: 'E_NOT_ENROLLED' }],
+    })
+  }
+  if (access.status === 'locked') {
+    return response.forbidden({
+      errors: [{ message: 'Complete the previous lesson first', code: 'E_LOCKED' }],
     })
   }
   return response.notFound({ errors: [{ message: 'Lesson not found', code: 'E_NOT_FOUND' }] })

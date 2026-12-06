@@ -7,6 +7,7 @@ import {
   findPublishedCourse,
   publishedCourses,
 } from '#services/catalogue'
+import { loadCourseProgress } from '#services/course_progress'
 
 /**
  * Catalogue : visible sans compte. Chacun ne voit que les cours de sa langue.
@@ -27,7 +28,12 @@ export default class CoursesController {
 
     const data = []
     for (const course of courses) {
-      data.push(courseSummary(course, enrollments.has(course.id)))
+      let percent: number | null = null
+      if (ctx.auth.user && enrollments.has(course.id)) {
+        const progress = await loadCourseProgress(ctx.auth.user.id, course.id)
+        percent = progress.percent
+      }
+      data.push(courseSummary(course, enrollments.has(course.id), percent))
     }
     return { data }
   }
@@ -46,6 +52,15 @@ export default class CoursesController {
     }
 
     const enrollments = await enrollmentsByCourse(ctx.auth.user?.id, [course.id])
-    return { data: coursePlan(course, enrollments.get(course.id)) }
+    const enrollment = enrollments.get(course.id)
+
+    // Inscrit : sa progression. Sinon : aperçu, état d'un nouvel élève.
+    let userId: number | null = null
+    if (ctx.auth.user && enrollment) {
+      userId = ctx.auth.user.id
+    }
+    const progress = await loadCourseProgress(userId, course.id)
+
+    return { data: coursePlan(course, enrollment, progress) }
   }
 }

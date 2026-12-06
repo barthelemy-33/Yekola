@@ -91,7 +91,7 @@ test.group('Leçons | GET /api/lessons/:id', (group) => {
   }) => {
     const user = await createUser()
     await enrollInDb(user, 'html')
-    const id = await findLessonId('html', 'les-balises')
+    const id = await findLessonId('html', 'introduction')
     const browser = new BrowserSession(client)
     await login(browser)
 
