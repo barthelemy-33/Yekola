@@ -13,6 +13,12 @@ import {
 
 import { validateCheck } from '#services/content/validate_checks'
 
+/**
+ * Avec le seuil de 80 %, il faut au moins 5 questions pour tolérer une erreur
+ * (2 à 4 questions exigeraient un sans-faute).
+ */
+export const MIN_QUIZ_QUESTIONS = 5
+
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 export class ContentValidationError extends Error {
@@ -195,6 +201,10 @@ function validateLesson(errors: string[], where: string, lesson: LessonContent) 
   // Chaque leçon (intro et rappel compris) se termine par un QCM
   if (lesson.quiz.length === 0) {
     errors.push(`${where} : la leçon n'a pas de QCM`)
+  } else if (lesson.quiz.length < MIN_QUIZ_QUESTIONS) {
+    errors.push(
+      `${where} : le QCM a ${lesson.quiz.length} question(s), il en faut au moins ${MIN_QUIZ_QUESTIONS}`
+    )
   }
   let questionIndex = 0
   for (const question of lesson.quiz) {

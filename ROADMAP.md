@@ -17,8 +17,8 @@ Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 | 4 | Correction du QCM côté serveur (80 %), explications après correction | ✅ |
 | 5 | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau | ✅ |
 | 6 | Service de progression : verrouillage, cadenas, étape suivante, pourcentage | ✅ |
-| 7 | Contenu réel des cours HTML, CSS et JavaScript | à faire |
-| 8 | Finitions : stats admin enrichies, messages en français, protection de `content:sync`, test instable, revue de sécurité | à faire |
+| 7 | Contenu réel des cours HTML, CSS et JavaScript | en cours |
+| 8 | Finitions : stats admin enrichies, messages en français, protection de `content:sync`, revue de sécurité | à faire |
 
 ## Étape 6 : service de progression (fait)
 
@@ -60,13 +60,14 @@ traité comme inexistant (`404`), même si lui-même est publié.
 Seules les leçons publiées comptent pour calculer « la leçon suivante » et
 « toutes les leçons du niveau sont terminées ».
 
-## Étape 7 : décision à prendre sur la taille des QCM
+## Étape 7 : contenu réel
 
-Avec le seuil de 80 %, un QCM de 2 à 4 questions exige un sans-faute
-(une erreur donne 50 %, 67 % ou 75 %). Il faut au moins 5 questions pour
-tolérer une erreur. La décision est reportée à l'écriture du contenu réel,
-avec une **préférence pour 5 questions minimum par QCM**, qui pourrait alors
-être imposée par `validateContent()`.
+- **Décision : 5 questions minimum par QCM**, imposé par `validateContent()`.
+  Avec le seuil de 80 %, c'est le minimum pour tolérer une erreur (2 à 4
+  questions exigeraient un sans-faute).
+- Règles de rédaction : `api/content/README.md`.
+- Méthode : plan du cours validé d'abord, puis un niveau à la fois, avec un
+  commit par niveau. Ordre : HTML, puis CSS, puis JavaScript.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 
@@ -86,13 +87,15 @@ avec une **préférence pour 5 questions minimum par QCM**, qui pourrait alors
   modifiant les prototypes (`Number.prototype.toJSON`…). Il ne triche que pour
   lui-même ; aucune donnée ni aucun autre utilisateur n'est exposé.
 
-## Étape 8 : test instable à examiner
+## Test du double clic (corrigé)
 
-Le test « double clic : deux requêtes simultanées, une seule inscription »
-(`api/tests/functional/catalogue/enroll.spec.ts`) a dépassé son délai une
-fois sur trois lancements de la suite complète (le 2026-12-05), et jamais
-lancé seul (5 essais). Piste : deux requêtes simultanées qui partagent la
-transaction globale des tests. À examiner avant la fin du MVP.
+Le test « double clic » de l'inscription à un cours dépassait parfois son
+délai : toutes ses requêtes simultanées partageaient la connexion de la
+transaction globale des tests. Il tourne désormais sans transaction partagée
+(données réellement écrites, base vidée après le test), avec 5 clics
+simultanés pour 3 élèves. Stable sur 10 lancements du fichier et 5 de la
+suite complète (2026-12-06), et il détecte bien une version naïve
+« chercher puis créer ».
 
 ## Étape 8 : protection de `content:sync`
 

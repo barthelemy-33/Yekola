@@ -45,7 +45,8 @@ test.group('Progression | verrouillage des leçons (E_LOCKED)', (group) => {
     const { browser } = await enrolledStudent(client)
     const balises = await findLessonId('html', 'les-balises')
 
-    await passQuiz(browser, 'introduction', 1)
+    // 2 erreurs sur 5 : 60 %, QCM raté
+    await passQuiz(browser, 'introduction', 2)
     const stillLocked = await browser.get(`/api/lessons/${balises}`)
     stillLocked.assertStatus(403)
 

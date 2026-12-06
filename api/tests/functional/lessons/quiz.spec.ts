@@ -161,8 +161,8 @@ test.group('QCM | correction', (group) => {
     assert.isTrue(result.passed)
     assert.equal(result.score, 100)
     assert.equal(result.passScore, 80)
-    assert.equal(result.correctCount, 2)
-    assert.equal(result.total, 2)
+    assert.equal(result.correctCount, 5)
+    assert.equal(result.total, 5)
     assert.equal(
       result.results[0].explanation,
       'HTML structure le contenu ; le style vient de CSS.'
@@ -188,14 +188,16 @@ test.group('QCM | correction', (group) => {
     assert,
   }) => {
     const { user, browser } = await enrolledStudent(client)
-    const { response, lessonId } = await submit(browser, 'introduction', 1)
+    // 2 erreurs sur 5 : 60 %, sous le seuil de 80 %
+    const { response, lessonId } = await submit(browser, 'introduction', 2)
 
     response.assertStatus(200)
     const result = response.body().data
     assert.isFalse(result.passed)
-    assert.equal(result.score, 50)
+    assert.equal(result.score, 60)
     assert.isFalse(result.results[0].correct)
-    assert.isTrue(result.results[1].correct)
+    assert.isFalse(result.results[1].correct)
+    assert.isTrue(result.results[2].correct)
     assert.equal(
       result.results[0].explanation,
       'HTML structure le contenu ; le style vient de CSS.'
@@ -205,7 +207,7 @@ test.group('QCM | correction', (group) => {
 
     const progress = await progressOf(user.id, lessonId)
     assert.equal(progress.attempts, 1)
-    assert.equal(progress.bestScore, 50)
+    assert.equal(progress.bestScore, 60)
     assert.isNull(progress.completedAt)
   })
 
@@ -230,25 +232,16 @@ test.group('QCM | correction', (group) => {
     )
   })
 
-  test('seuil 80 % avec 4 questions : 3/4 (75 %) échoue', async ({ client, assert }) => {
-    const { user, browser } = await enrolledStudent(client)
-    await validateLevelInDb(user.id, 'debutant')
-
-    const { response } = await submit(browser, 'quiz-quatre', 1)
-    assert.isFalse(response.body().data.passed)
-    assert.equal(response.body().data.score, 75)
-  })
-
   test('tentatives : meilleur score gardé, une révision ratée ne retire pas la validation', async ({
     client,
     assert,
   }) => {
     const { user, browser } = await enrolledStudent(client)
 
-    await submit(browser, 'introduction', 1)
+    await submit(browser, 'introduction', 2)
     const pass = await submit(browser, 'introduction', 0)
     const completedAt = pass.response.body().data.progress.completedAt
-    const again = await submit(browser, 'introduction', 2)
+    const again = await submit(browser, 'introduction', 3)
 
     const progress = again.response.body().data.progress
     assert.equal(progress.attempts, 3)

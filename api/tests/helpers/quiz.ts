@@ -16,16 +16,13 @@ function questions(count: number): QuestionContent[] {
 }
 
 /**
- * Cours HTML d'exemple + deux leçons pour tester les seuils :
- * « quiz-cinq » (5 questions) et « quiz-quatre » (4 questions).
+ * Cours HTML d'exemple + une leçon « quiz-cinq » (5 questions, chacune avec
+ * une explication) pour tester le seuil de 80 %.
  */
 export async function seedQuizCourse() {
   const content = sampleContent()
   const lessons = content[0].levels[0].lessons
-  for (const [slug, count] of [
-    ['quiz-cinq', 5],
-    ['quiz-quatre', 4],
-  ] as const) {
+  for (const [slug, count] of [['quiz-cinq', 5]] as const) {
     lessons.push({
       slug,
       kind: 'lecon',
