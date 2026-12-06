@@ -4,7 +4,7 @@ import Course from '#models/course'
 import ContentSync from '#services/content/content_sync'
 import { loadContent } from '#services/content/load_content'
 import { isolateEachTest } from '#tests/helpers/auth'
-import type { CourseContent } from '#types/content'
+import type { CourseContent, QuestionContent } from '#types/content'
 
 /**
  * Le vrai contenu des cours (content/) : il doit passer la synchronisation
@@ -17,6 +17,43 @@ async function realContent(language: string) {
     return [] as CourseContent[]
   }
   return courses
+}
+
+const CODE_SPAN = /`[^`]*`/g
+
+/**
+ * Le front affiche le Markdown avec le HTML brut désactivé : tout le code
+ * doit être entre accents graves. On retire les passages entre accents
+ * graves, puis on cherche une balise, un commentaire ou une entité restés
+ * en dehors.
+ */
+function codeOutsideBackticks(text: string) {
+  const outside = text.replace(CODE_SPAN, '')
+  return /<[a-z!/]/i.test(outside) || /&[a-z#0-9]+;/i.test(outside)
+}
+
+/**
+ * Question « de code » (repère minimal, pas une garantie pédagogique) :
+ * un code à compléter (___), un extrait de code dans la question, ou au
+ * moins deux réponses écrites en code.
+ */
+function isCodeQuestion(question: QuestionContent) {
+  if (question.question.includes('___')) {
+    return true
+  }
+  for (const span of question.question.match(CODE_SPAN) ?? []) {
+    if (span.length >= 14) {
+      return true
+    }
+  }
+  let codeOptions = 0
+  for (const option of question.options) {
+    if (CODE_SPAN.test(option.label)) {
+      codeOptions++
+    }
+    CODE_SPAN.lastIndex = 0
+  }
+  return codeOptions >= 2
 }
 
 test.group('Contenu réel', (group) => {
@@ -33,7 +70,7 @@ test.group('Contenu réel', (group) => {
     assert.isTrue(html.isPublished)
   })
 
-  test('règles de rédaction : leçons, étapes, exemples et exercices', async ({ assert }) => {
+  test('règles de rédaction : leçons, étapes, exemples, QCM et exercices', async ({ assert }) => {
     const courses = await realContent('fr')
     for (const course of courses) {
       for (const level of course.levels) {
@@ -51,9 +88,47 @@ test.group('Contenu réel', (group) => {
               assert.isBelow(lines, 10, `${lessonWhere} : exemple de moins de 10 lignes`)
             }
           }
+
+          const texts: string[] = []
+          for (const step of lesson.steps) {
+            texts.push(step.content)
+          }
+          let codeQuestions = 0
+          for (const question of lesson.quiz) {
+            texts.push(question.question)
+            if (question.explanation) {
+              texts.push(question.explanation)
+            }
+            for (const option of question.options) {
+              texts.push(option.label)
+            }
+            if (isCodeQuestion(question)) {
+              codeQuestions++
+            }
+          }
+          for (const text of texts) {
+            assert.isFalse(
+              codeOutsideBackticks(text),
+              `${lessonWhere} : code hors accents graves dans « ${text} »`
+            )
+          }
+          assert.isAtLeast(codeQuestions, 2, `${lessonWhere} : au moins 2 questions de code`)
         }
 
         const exercise = level.exercise
+        const texts = [exercise.instructions]
+        for (const check of exercise.checks) {
+          texts.push(check.label)
+          if (check.hint) {
+            texts.push(check.hint)
+          }
+        }
+        for (const text of texts) {
+          assert.isFalse(
+            codeOutsideBackticks(text),
+            `${where}/exercice : code hors accents graves dans « ${text} »`
+          )
+        }
         assert.isAtLeast(exercise.checks.length, 8, `${where} : 8 à 10 vérifications`)
         assert.isAtMost(exercise.checks.length, 10, `${where} : 8 à 10 vérifications`)
         assert.isNotEmpty(exercise.starterCode?.trim(), `${where} : code de départ`)

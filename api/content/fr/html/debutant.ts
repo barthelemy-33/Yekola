@@ -26,7 +26,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            'HTML veut dire *HyperText Markup Language*. C’est un **langage de balisage** : on entoure le texte de repères, les **balises**, pour dire au navigateur ce qu’est chaque morceau. HTML n’est pas un langage de programmation : il ne fait pas de calcul et ne prend pas de décision.',
+            'HTML veut dire *HyperText Markup Language*. L’**hypertexte**, c’est du texte avec des liens qui mènent vers d’autres pages. HTML est un **langage de balisage** : on entoure le texte de repères, les **balises**, pour dire au navigateur ce qu’est chaque morceau. HTML n’est pas un langage de programmation : il ne fait pas de calcul et ne prend pas de décision.',
         },
         {
           type: 'exemple',
@@ -45,7 +45,7 @@ export default defineLevel({
         {
           question: 'À quoi sert HTML ?',
           explanation:
-            'Chaque langage du web a son rôle : un pour le contenu et la structure, un pour l’apparence, un pour l’interactivité.',
+            'Reprends la comparaison de la maison, à la deuxième étape : chaque langage y a son rôle.',
           options: [
             { label: 'À structurer le contenu d’une page web', correct: true },
             { label: 'À choisir les couleurs de la page' },
@@ -55,35 +55,44 @@ export default defineLevel({
         },
         {
           question: 'Quel langage s’occupe des couleurs et des tailles ?',
-          explanation:
-            'Reprends la comparaison de la maison : les murs, la peinture et l’électricité ne sont pas faits par le même langage.',
+          explanation: 'La deuxième étape répartit le travail entre les trois langages du web.',
           options: [{ label: 'HTML' }, { label: 'CSS', correct: true }, { label: 'JavaScript' }],
         },
         {
-          question: 'Que fait le navigateur ?',
+          question:
+            'Le navigateur lit ce code : `<h1>Bienvenue au marché</h1>`. Que voit-on à l’écran ?',
           explanation:
-            'Chrome, Firefox et Opera Mini sont des navigateurs : pense à ce qui se passe quand tu ouvres un site.',
+            'Relis la dernière étape : ce que montre le navigateur n’est pas le code source lui-même.',
           options: [
-            { label: 'Il lit le code source et affiche la page', correct: true },
-            { label: 'Il écrit le code HTML à ta place' },
-            { label: 'Il protège ton téléphone contre les virus' },
+            { label: 'Le texte « Bienvenue au marché », affiché comme un titre', correct: true },
+            { label: 'Le code `<h1>Bienvenue au marché</h1>`, tel quel' },
+            { label: 'Rien, car il manque une image' },
           ],
         },
         {
-          question: 'Dans <h1>Bienvenue</h1>, comment appelle-t-on <h1> ?',
+          question: 'Complète ce titre pour marquer sa fin : `<h1>Bienvenue___`',
           explanation:
-            'Distingue bien les deux mots de la leçon : l’un désigne seulement le repère entre < et >, l’autre l’ensemble avec le texte.',
+            'Relis l’exemple de la quatrième étape : regarde comment le titre se termine.',
+          options: [
+            { label: '`</h1>`', correct: true },
+            { label: '`<h1>`' },
+            { label: '`<h2>`' },
+            { label: '`<fin>`' },
+          ],
+        },
+        {
+          question: 'Dans `<h1>Bienvenue</h1>`, comment appelle-t-on la partie `<h1>` ?',
+          explanation:
+            'La quatrième étape explique la différence entre deux mots : relis-la attentivement.',
           options: [
             { label: 'Une balise', correct: true },
             { label: 'Un élément' },
-            { label: 'Un navigateur' },
             { label: 'Un code source' },
           ],
         },
         {
           question: 'HTML est-il un langage de programmation ?',
-          explanation:
-            'Demande-toi si HTML peut calculer ou prendre une décision, ou s’il décrit seulement le contenu.',
+          explanation: 'La troisième étape dit ce que HTML sait faire, et ce qu’il ne fait pas.',
           options: [
             { label: 'Oui, il fait des calculs' },
             { label: 'Non, c’est un langage de balisage', correct: true },
@@ -137,53 +146,61 @@ export default defineLevel({
         {
           question: 'Quelle ligne vient en tout premier dans une page HTML ?',
           explanation:
-            'Avant même de lire la page, le navigateur veut savoir quel type de document il ouvre.',
+            'Relis la troisième étape : elle parle de la ligne que le navigateur lit avant tout le reste.',
           options: [
-            { label: '<!DOCTYPE html>', correct: true },
-            { label: '<html>' },
-            { label: '<head>' },
-            { label: '<body>' },
+            { label: '`<!DOCTYPE html>`', correct: true },
+            { label: '`<html>`' },
+            { label: '`<head>`' },
+            { label: '`<body>`' },
           ],
         },
         {
           question: 'Où écrit-on le texte qui s’affiche dans la page ?',
-          explanation:
-            'Une partie contient des informations sur la page, l’autre son contenu visible. Pense à la tête et au corps.',
+          explanation: 'La quatrième étape décrit les deux parties de la page et leur rôle.',
           options: [
-            { label: 'Dans <body>', correct: true },
-            { label: 'Dans <head>' },
-            { label: 'Avant <!DOCTYPE html>' },
+            { label: 'Dans `<body>`', correct: true },
+            { label: 'Dans `<head>`' },
+            { label: 'Avant `<!DOCTYPE html>`' },
           ],
         },
         {
-          question: 'Quelle balise entoure toute la page ?',
+          question: 'Ce code contient une erreur : `<html><body><p>Bonjour</p></html>`. Laquelle ?',
           explanation:
-            'Cette balise s’ouvre juste après la première ligne et se ferme tout à la fin du fichier.',
+            'Compare-le au squelette de la deuxième étape : chaque partie ouverte y est refermée.',
           options: [
-            { label: '<html>', correct: true },
-            { label: '<body>' },
-            { label: '<page>' },
-            { label: '<head>' },
+            { label: 'La balise `</body>` manque', correct: true },
+            { label: 'Le paragraphe est mal fermé' },
+            { label: '`</html>` devrait être au début' },
           ],
         },
         {
-          question: 'Que contient <head> ?',
+          question: 'Complète le squelette : `<html><head></head>___<p>Salut</p></body></html>`',
           explanation:
-            'Relis l’étape sur les deux parties de la page : l’une se voit, l’autre non.',
+            'Dans le squelette de la deuxième étape, regarde ce qui suit la fin de la première partie.',
           options: [
-            { label: 'Des informations sur la page, invisibles dans la page', correct: true },
-            { label: 'Le texte principal de la page' },
-            { label: 'Les images de la page' },
+            { label: '`<body>`', correct: true },
+            { label: '`<head>`' },
+            { label: '`</body>`' },
+            { label: '`<page>`' },
+          ],
+        },
+        {
+          question: 'Quel code place correctement un paragraphe visible ?',
+          explanation: 'Relis la quatrième étape : une seule partie de la page s’affiche.',
+          options: [
+            { label: '`<body><p>Salut</p></body>`', correct: true },
+            { label: '`<head><p>Salut</p></head>`' },
+            { label: '`<p>Salut</p><!DOCTYPE html>`' },
           ],
         },
         {
           question: 'Quel nom de fichier convient pour la page d’accueil d’un site ?',
           explanation:
-            'Un fichier HTML a une extension précise, et la page d’accueil porte souvent un nom habituel.',
+            'La dernière étape parle de l’extension des fichiers et du nom habituel de l’accueil.',
           options: [
-            { label: 'index.html', correct: true },
-            { label: 'index.txt' },
-            { label: 'accueil.doc' },
+            { label: '`index.html`', correct: true },
+            { label: '`index.txt`' },
+            { label: '`accueil.doc`' },
           ],
         },
       ],
@@ -227,9 +244,8 @@ export default defineLevel({
       ],
       quiz: [
         {
-          question: 'Où s’affiche le texte de <title> ?',
-          explanation:
-            'Ce texte n’apparaît pas dans le corps de la page : regarde tout en haut de ton navigateur.',
+          question: 'Où s’affiche le texte de `<title>` ?',
+          explanation: 'La troisième étape dit où ce texte apparaît, et où il n’apparaît pas.',
           options: [
             { label: 'Dans l’onglet du navigateur', correct: true },
             { label: 'En gros, au début de la page' },
@@ -237,42 +253,44 @@ export default defineLevel({
           ],
         },
         {
-          question: 'Dans quelle partie de la page écrit-on <title> ?',
+          question: 'Complète pour que l’onglet affiche « Pagnes de Grâce » : `<title>___</title>`',
           explanation:
-            'Le titre de l’onglet est une information sur la page, pas un contenu affiché dedans.',
+            'Regarde l’exemple de la deuxième étape : qu’y a-t-il entre les balises du titre de l’onglet ?',
           options: [
-            { label: 'Dans <head>', correct: true },
-            { label: 'Dans <body>' },
-            { label: 'Après </html>' },
+            { label: '`Pagnes de Grâce`', correct: true },
+            { label: '`<h1>Pagnes de Grâce</h1>`' },
+            { label: '`title="Pagnes de Grâce"`' },
           ],
         },
         {
-          question: 'À quoi sert <meta charset="utf-8"> ?',
-          explanation: 'Sans cette ligne, le navigateur peut mal lire certaines lettres.',
+          question: 'Quel `<head>` est correct ?',
+          explanation:
+            'Vérifie deux idées de la leçon : l’ordre de fermeture des balises, et les balises qui n’entourent aucun texte.',
           options: [
-            { label: 'À bien afficher les accents et les caractères spéciaux', correct: true },
-            { label: 'À afficher la page plus vite' },
-            { label: 'À changer la police d’écriture' },
+            {
+              label: '`<head><meta charset="utf-8"><title>Ma boutique</title></head>`',
+              correct: true,
+            },
+            { label: '`<head><meta charset="utf-8"><title>Ma boutique</head></title>`' },
+            { label: '`<head><meta charset="utf-8"></meta><title>Ma boutique</title></head>`' },
           ],
         },
         {
           question: 'Ta page affiche « cafÃ© » au lieu de « café ». Que manque-t-il sûrement ?',
-          explanation:
-            'Ces caractères bizarres viennent d’une mauvaise lecture des lettres par le navigateur.',
+          explanation: 'La quatrième étape montre ce qui arrive aux lettres dans ce cas.',
           options: [
-            { label: 'La ligne <meta charset="utf-8">', correct: true },
-            { label: 'La balise <title>' },
-            { label: 'La ligne <!DOCTYPE html>' },
+            { label: 'La ligne `<meta charset="utf-8">`', correct: true },
+            { label: 'La balise `<title>`' },
+            { label: 'La ligne `<!DOCTYPE html>`' },
           ],
         },
         {
-          question: 'Quelle écriture de la balise meta est correcte ?',
-          explanation:
-            'Une balise fermante ne sert qu’à marquer la fin d’un contenu. Regarde si <meta> entoure du texte.',
+          question: 'Dans quelle partie de la page écrit-on `<title>` ?',
+          explanation: 'La première étape dit quelle partie contient ces informations.',
           options: [
-            { label: '<meta charset="utf-8">', correct: true },
-            { label: '<meta charset="utf-8"></meta>' },
-            { label: '</meta charset="utf-8">' },
+            { label: 'Dans `<head>`', correct: true },
+            { label: 'Dans `<body>`' },
+            { label: 'Après `</html>`' },
           ],
         },
       ],
@@ -320,20 +338,19 @@ export default defineLevel({
       ],
       quiz: [
         {
-          question: 'Quelle est la balise fermante de <p> ?',
+          question: 'Complète le paragraphe : `<p>Le pondu est prêt !___`',
           explanation:
-            'Une balise fermante reprend le nom de la balise, avec un caractère en plus au début.',
+            'Relis la première étape : elle montre comment se forme une balise fermante.',
           options: [
-            { label: '</p>', correct: true },
-            { label: '<p/>' },
-            { label: '<\\p>' },
-            { label: '<p>' },
+            { label: '`</p>`', correct: true },
+            { label: '`<p/>`' },
+            { label: '`<\\p>`' },
+            { label: '`<p>`' },
           ],
         },
         {
-          question: 'Comment appelle-t-on l’ensemble <p>Bonjour</p> ?',
-          explanation:
-            'Une balise n’est qu’un repère ; l’ensemble formé par les repères et le contenu porte un autre nom.',
+          question: 'Comment appelle-t-on l’ensemble `<p>Bonjour</p>` ?',
+          explanation: 'Relis l’exemple de la deuxième étape et le nom qu’il donne au tout.',
           options: [
             { label: 'Un élément', correct: true },
             { label: 'Une balise' },
@@ -342,27 +359,26 @@ export default defineLevel({
         },
         {
           question: 'Lequel de ces codes est bien imbriqué ?',
-          explanation:
-            'Le dernier élément ouvert doit être le premier fermé, comme des boîtes rangées les unes dans les autres.',
+          explanation: 'Applique la règle d’or de la troisième étape, avec les boîtes.',
           options: [
-            { label: '<p>Il fait <strong>chaud</strong></p>', correct: true },
-            { label: '<p>Il fait <strong>chaud</p></strong>' },
-            { label: '<strong><p>Il fait chaud</strong></p>' },
+            { label: '`<p>Il fait <strong>chaud</strong></p>`', correct: true },
+            { label: '`<p>Il fait <strong>chaud</p></strong>`' },
+            { label: '`<strong><p>Il fait chaud</strong></p>`' },
           ],
         },
         {
-          question: 'Quel signe distingue une balise fermante ?',
-          explanation: 'Compare <p> et sa balise fermante : un seul caractère change.',
+          question: 'Où est l’erreur dans `<h1>Soldes <strong>samedi</h1></strong>` ?',
+          explanation:
+            'Applique la règle d’or de la troisième étape : quel élément a été ouvert en dernier ?',
           options: [
-            { label: 'La barre oblique /', correct: true },
-            { label: 'Le point d’exclamation !' },
-            { label: 'Le dièse #' },
+            { label: '`</h1>` est écrit avant `</strong>`', correct: true },
+            { label: '`<strong>` ne peut pas être dans un titre' },
+            { label: 'Il manque `<!DOCTYPE html>`' },
           ],
         },
         {
           question: 'Comment écrit-on habituellement les balises ?',
-          explanation:
-            'Le navigateur comprend toutes les écritures, mais les développeurs suivent une même règle pour que le code soit facile à lire.',
+          explanation: 'La dernière étape parle d’une règle que tout le monde suit.',
           options: [
             { label: 'En minuscules', correct: true },
             { label: 'En majuscules' },
@@ -407,47 +423,56 @@ export default defineLevel({
       quiz: [
         {
           question: 'Combien y a-t-il de niveaux de titres en HTML ?',
-          explanation: 'Les balises de titre vont d’un numéro à un autre : compte-les.',
+          explanation: 'La première étape présente toute la série des titres.',
           options: [{ label: '6', correct: true }, { label: '3' }, { label: '4' }, { label: '10' }],
         },
         {
-          question: 'Quelle balise pour le titre principal de la page ?',
+          question: 'Quel code donne le titre principal de la page ?',
           explanation:
-            'Le numéro indique l’importance du titre. Attention aussi à ne pas confondre le titre de la page avec celui de l’onglet.',
+            'La première étape dit quel titre est le plus important. Ne confonds pas avec la leçon sur l’onglet.',
           options: [
-            { label: '<h1>', correct: true },
-            { label: '<h6>' },
-            { label: '<title>' },
-            { label: '<head>' },
+            { label: '`<h1>Journal de l’école</h1>`', correct: true },
+            { label: '`<h6>Journal de l’école</h6>`' },
+            { label: '`<title>Journal de l’école</title>`' },
+            { label: '`<head>Journal de l’école</head>`' },
           ],
         },
         {
-          question: 'Combien de <h1> conseille-t-on par page ?',
-          explanation:
-            'Pense au nom d’un journal : il n’apparaît qu’une fois, en haut de la première page.',
+          question: 'Combien de `<h1>` conseille-t-on par page ?',
+          explanation: 'La troisième étape compare le titre principal au nom d’un journal.',
           options: [
             { label: 'Un seul', correct: true },
             { label: 'Un par paragraphe' },
             { label: 'Autant qu’on veut' },
-            { label: 'Aucun' },
           ],
         },
         {
-          question: 'Après un <h2> « Sport », quel titre pour un article de cette rubrique ?',
-          explanation: 'Une sous-partie prend le niveau juste en dessous, sans sauter de niveau.',
-          options: [{ label: '<h3>', correct: true }, { label: '<h1>' }, { label: '<h5>' }],
+          question:
+            'Après `<h2>Sport</h2>`, quel code pour l’article « Victoire des 6e », dans cette rubrique ?',
+          explanation:
+            'Relis la quatrième étape : elle interdit une chose quand on descend d’un niveau.',
+          options: [
+            { label: '`<h3>Victoire des 6e</h3>`', correct: true },
+            { label: '`<h1>Victoire des 6e</h1>`' },
+            { label: '`<h5>Victoire des 6e</h5>`' },
+          ],
+        },
+        {
+          question: 'Qu’est-ce qui ne va pas dans `<h1>Ma boutique</h1><h4>Nos pagnes</h4>` ?',
+          explanation: 'Relis la quatrième étape.',
+          options: [
+            { label: 'Un niveau de titre est sauté', correct: true },
+            { label: 'Il y a trop de `<h1>`' },
+            { label: '`<h4>` n’existe pas' },
+          ],
         },
         {
           question:
-            'Kevin veut un petit texte discret. Il choisit <h6> pour sa petite taille. Est-ce une bonne idée ?',
-          explanation:
-            'HTML donne le sens du contenu ; l’apparence est le travail d’un autre langage.',
+            'Kevin veut un petit texte discret. Il choisit `<h6>` pour sa petite taille. Est-ce une bonne idée ?',
+          explanation: 'La dernière étape explique comment choisir le niveau d’un titre.',
           options: [
-            {
-              label: 'Non : le niveau d’un titre indique son importance, pas sa taille',
-              correct: true,
-            },
-            { label: 'Oui, <h6> sert à écrire en petit' },
+            { label: 'Non, ce n’est pas ainsi qu’on choisit un titre', correct: true },
+            { label: 'Oui, `<h6>` sert à écrire en petit' },
             { label: 'Oui, si le texte est court' },
           ],
         },
@@ -494,20 +519,19 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Quelle balise crée un paragraphe ?',
-          explanation: 'Le nom de la balise vient du mot anglais qui veut dire « paragraphe ».',
+          question: 'Quel code affiche deux paragraphes ?',
+          explanation: 'Relis l’exemple de la deuxième étape.',
           options: [
-            { label: '<p>', correct: true },
-            { label: '<par>' },
-            { label: '<br>' },
-            { label: '<text>' },
+            { label: '`<p>Bonjour.</p><p>Au revoir.</p>`', correct: true },
+            { label: '`<p>Bonjour. Au revoir.</p>`' },
+            { label: '`<br>Bonjour.</br>Au revoir.`' },
           ],
         },
         {
           question:
-            'Dans un même <p>, tu écris deux phrases sur deux lignes de ton code. Que montre le navigateur ?',
+            'Dans un même `<p>`, tu écris deux phrases sur deux lignes de ton code. Que montre le navigateur ?',
           explanation:
-            'Le navigateur ne tient pas compte de la mise en page de ton code : il lui faut une balise pour changer de ligne.',
+            'La troisième étape explique ce que le navigateur fait des retours à la ligne de ton code.',
           options: [
             { label: 'Les deux phrases à la suite, sur la même ligne', correct: true },
             { label: 'Les deux phrases sur deux lignes' },
@@ -515,27 +539,33 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Que fait <br> ?',
-          explanation: 'Son nom vient du mot anglais break, « coupure ».',
+          question:
+            'Complète pour afficher l’avenue sur une nouvelle ligne : `<p>Boutique de Grâce___Avenue du Commerce</p>`',
+          explanation:
+            'La quatrième étape montre comment aller à la ligne à l’intérieur d’un paragraphe.',
           options: [
-            { label: 'Il passe à la ligne dans un texte', correct: true },
-            { label: 'Il crée un nouveau paragraphe' },
-            { label: 'Il met le texte en gras' },
+            { label: '`<br>`', correct: true },
+            { label: '`</br>`' },
+            { label: '`<ligne>`' },
           ],
         },
         {
-          question: 'Quelle écriture de <br> est correcte ?',
-          explanation: 'Comme <meta>, cette balise n’entoure aucun texte.',
-          options: [{ label: '<br>', correct: true }, { label: '<br></br>' }, { label: '</br>' }],
+          question: 'Où est l’erreur dans `<p>Ouvert le samedi<br></br>de 8 h à 18 h</p>` ?',
+          explanation:
+            'La quatrième étape compare `<br>` à une autre balise, vue dans la leçon sur les accents.',
+          options: [
+            { label: '`</br>` ne doit pas être écrit', correct: true },
+            { label: 'Il manque un second `<p>`' },
+            { label: '`<br>` doit être avant `<p>`' },
+          ],
         },
         {
           question:
             'Pour séparer la présentation de la boutique et ses horaires, que vaut-il mieux faire ?',
-          explanation:
-            'Une balise découpe le texte en blocs, l’autre ne fait que changer de ligne à l’intérieur d’un bloc.',
+          explanation: 'La dernière étape dit quand utiliser `<br>`, et quand ne pas l’utiliser.',
           options: [
             { label: 'Écrire deux paragraphes', correct: true },
-            { label: 'Mettre plusieurs <br> à la suite' },
+            { label: 'Mettre plusieurs `<br>` à la suite' },
             { label: 'Ajouter beaucoup d’espaces' },
           ],
         },
@@ -579,18 +609,38 @@ Tél. : +243 81 000 00 00</p>`,
       quiz: [
         {
           question: 'Quelle balise indique qu’un texte est important ?',
-          explanation: 'L’une de ces balises signale l’importance, une autre l’insistance.',
+          explanation:
+            'Compare la première et la troisième étape : importance et insistance sont deux idées différentes.',
           options: [
-            { label: '<strong>', correct: true },
-            { label: '<em>' },
-            { label: '<br>' },
-            { label: '<h6>' },
+            { label: '`<strong>`', correct: true },
+            { label: '`<em>`' },
+            { label: '`<br>`' },
+            { label: '`<h6>`' },
           ],
         },
         {
-          question: 'Comment le navigateur affiche-t-il <em>, sans CSS ?',
+          question: 'Quel code insiste sur le mot « pas », comme quand on change de ton ?',
+          explanation: 'Relis la troisième étape et l’exemple du match.',
+          options: [
+            { label: '`<p>Le match n’est <em>pas</em> à 17 h.</p>`', correct: true },
+            { label: '`<p>Le match n’est <h1>pas</h1> à 17 h.</p>`' },
+            { label: '`<p>Le match n’est <br>pas</br> à 17 h.</p>`' },
+          ],
+        },
+        {
+          question:
+            'Complète pour que « -20 % » soit important : `<p>Soldes : ___-20 %</strong></p>`',
           explanation:
-            'Relis l’exemple du match : pense à la façon habituelle d’écrire un mot sur lequel on insiste.',
+            'Regarde la balise fermante déjà écrite, et souviens-toi de la leçon sur les balises.',
+          options: [
+            { label: '`<strong>`', correct: true },
+            { label: '`<em>`' },
+            { label: '`</strong>`' },
+          ],
+        },
+        {
+          question: 'Comment le navigateur affiche-t-il `<em>`, sans CSS ?',
+          explanation: 'Relis la troisième étape.',
           options: [
             { label: 'En italique', correct: true },
             { label: 'En gras' },
@@ -599,32 +649,12 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'D’où vient le nom de la balise <em> ?',
-          explanation:
-            'Le nom vient d’un mot anglais lié à la façon de prononcer un mot avec force.',
-          options: [
-            { label: 'De emphasis, l’insistance', correct: true },
-            { label: 'De empty, vide' },
-            { label: 'De email' },
-          ],
-        },
-        {
-          question: 'Pourquoi utiliser <strong> plutôt que de chercher seulement du gras ?',
-          explanation:
-            'Pense aux personnes qui écoutent la page avec un lecteur d’écran au lieu de la regarder.',
+          question: 'Pourquoi utiliser `<strong>` plutôt que de chercher seulement du gras ?',
+          explanation: 'La dernière étape parle des personnes qui écoutent la page.',
           options: [
             { label: 'Parce qu’il dit que le mot est important', correct: true },
             { label: 'Parce qu’il rend la page plus rapide' },
             { label: 'Parce qu’il est obligatoire dans chaque paragraphe' },
-          ],
-        },
-        {
-          question: 'Lequel de ces codes est correct ?',
-          explanation: 'Vérifie que chaque balise ouverte est fermée, dans le bon ordre.',
-          options: [
-            { label: '<p>Prix : <strong>5 000 FC</strong></p>', correct: true },
-            { label: '<p>Prix : <strong>5 000 FC</p></strong>' },
-            { label: '<strong>Prix : 5 000 FC</p>' },
           ],
         },
       ],
@@ -667,25 +697,27 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Comment commence un commentaire HTML ?',
-          explanation:
-            'Chaque langage a sa façon d’écrire un commentaire. En HTML, le début ressemble un peu à la première ligne de la page, <!DOCTYPE html>.',
+          question: 'Complète ce commentaire : `___ Liste des prix -->`',
+          explanation: 'Relis l’exemple de la deuxième étape.',
           options: [
-            { label: '<!--', correct: true },
-            { label: '//' },
-            { label: '/*' },
-            { label: '<comment>' },
+            { label: '`<!--`', correct: true },
+            { label: '`//`' },
+            { label: '`/*`' },
+            { label: '`<comment>`' },
           ],
         },
         {
-          question: 'Comment se termine un commentaire HTML ?',
-          explanation: 'La fin du commentaire reprend des caractères du début.',
-          options: [{ label: '-->', correct: true }, { label: '*/' }, { label: '</comment>' }],
+          question: 'Ce commentaire casse la page : `<!-- Début des prix ->`. Pourquoi ?',
+          explanation: 'Compare la fin de ce commentaire avec l’exemple de la deuxième étape.',
+          options: [
+            { label: 'Il ne se termine pas correctement', correct: true },
+            { label: 'Il est trop court' },
+            { label: 'Il doit être dans `<head>`' },
+          ],
         },
         {
           question: 'Un commentaire s’affiche-t-il dans la page ?',
-          explanation:
-            'Un commentaire est une note pour les personnes qui lisent le code, pas pour les visiteurs.',
+          explanation: 'La première étape dit ce que le navigateur fait des commentaires.',
           options: [
             { label: 'Non, le navigateur l’ignore', correct: true },
             { label: 'Oui, en petit' },
@@ -695,8 +727,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           question:
             'Christelle veut cacher le mot de passe Wi-Fi de la boutique dans un commentaire. Est-ce sûr ?',
-          explanation:
-            'Invisible dans la page ne veut pas dire caché : le navigateur télécharge tout le fichier.',
+          explanation: 'Relis la dernière étape, sur la différence entre invisible et secret.',
           options: [
             { label: 'Non, tout le monde peut lire le code source', correct: true },
             { label: 'Oui, les commentaires sont secrets' },
@@ -704,9 +735,8 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Que fait ce code : <!-- <h2>Soldes</h2> --> ?',
-          explanation:
-            'Tout ce qui se trouve entre le début et la fin d’un commentaire est ignoré, même des balises.',
+          question: 'Que fait ce code : `<!-- <h2>Soldes</h2> -->` ?',
+          explanation: 'La quatrième étape montre une façon d’utiliser un commentaire sur du code.',
           options: [
             { label: 'Il désactive le titre sans l’effacer', correct: true },
             { label: 'Il affiche le titre en petit' },
@@ -756,41 +786,30 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Quelle balise crée une liste à puces ?',
+          question: 'Quel code affiche une liste à puces ?',
           explanation:
-            'Le nom de la balise vient des mots anglais qui veulent dire « liste non ordonnée ».',
+            'Relis la dernière étape : elle dit ce que la liste peut contenir, et où se met le texte.',
           options: [
-            { label: '<ul>', correct: true },
-            { label: '<ol>' },
-            { label: '<li>' },
-            { label: '<list>' },
+            { label: '`<ul><li>Fufu</li><li>Pondu</li></ul>`', correct: true },
+            { label: '`<ul>Fufu Pondu</ul>`' },
+            { label: '`<li><ul>Fufu</ul><ul>Pondu</ul></li>`' },
+            { label: '`<list><li>Fufu</li><li>Pondu</li></list>`' },
           ],
         },
         {
-          question: 'Quelle balise pour chaque élément de la liste ?',
+          question: 'Complète la liste de courses : `<ul>___Manioc</li></ul>`',
           explanation:
-            'Le nom de la balise vient des mots anglais qui veulent dire « élément de liste ».',
+            'Regarde la balise fermante déjà écrite après « Manioc », puis relis la deuxième étape.',
           options: [
-            { label: '<li>', correct: true },
-            { label: '<ul>' },
-            { label: '<item>' },
-            { label: '<p>' },
-          ],
-        },
-        {
-          question: 'Quel code est correct ?',
-          explanation:
-            'Une liste est une boîte : chaque élément a sa propre balise, rangée à l’intérieur.',
-          options: [
-            { label: '<ul><li>Fufu</li><li>Pondu</li></ul>', correct: true },
-            { label: '<ul>Fufu Pondu</ul>' },
-            { label: '<li><ul>Fufu</ul><ul>Pondu</ul></li>' },
+            { label: '`<li>`', correct: true },
+            { label: '`<ul>`' },
+            { label: '`<item>`' },
+            { label: '`<p>`' },
           ],
         },
         {
           question: 'Pour laquelle de ces listes l’ordre n’a-t-il pas d’importance ?',
-          explanation:
-            'Demande-toi si changer l’ordre des éléments changerait le sens de la liste.',
+          explanation: 'La première étape dit pour quel genre de liste on choisit les puces.',
           options: [
             { label: 'Les articles vendus dans une boutique', correct: true },
             { label: 'Les étapes d’une recette' },
@@ -798,12 +817,21 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Faut-il écrire un tiret ou un <br> pour chaque élément de la liste ?',
-          explanation: 'Relis ce que le navigateur fait tout seul pour chaque élément de liste.',
+          question: 'Faut-il écrire un tiret ou un `<br>` pour chaque élément de la liste ?',
+          explanation: 'La quatrième étape dit ce que le navigateur fait tout seul.',
           options: [
             { label: 'Non, le navigateur ajoute la puce et passe à la ligne', correct: true },
             { label: 'Oui, un tiret avant chaque élément' },
-            { label: 'Oui, un <br> après chaque élément' },
+            { label: 'Oui, un `<br>` après chaque élément' },
+          ],
+        },
+        {
+          question: 'Où est l’erreur dans `<ul>Mes courses<li>Manioc</li></ul>` ?',
+          explanation: 'Relis la dernière étape : elle dit où se met le texte d’une liste.',
+          options: [
+            { label: 'Du texte est écrit directement dans le `<ul>`', correct: true },
+            { label: 'Il manque un `<br>` après « Manioc »' },
+            { label: 'Le `<li>` doit être fermé par `</ul>`' },
           ],
         },
       ],
@@ -844,52 +872,51 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Quelle balise crée une liste numérotée ?',
-          explanation:
-            'Le nom de la balise vient des mots anglais qui veulent dire « liste ordonnée ».',
+          question: 'Quel code affiche les étapes d’une recette, numérotées 1, 2, 3 ?',
+          explanation: 'Relis la première étape et l’exemple de la deuxième.',
           options: [
-            { label: '<ol>', correct: true },
-            { label: '<ul>' },
-            { label: '<nl>' },
-            { label: '<li>' },
+            { label: '`<ol><li>Piler</li><li>Cuire</li><li>Servir</li></ol>`', correct: true },
+            { label: '`<ul><li>Piler</li><li>Cuire</li><li>Servir</li></ul>`' },
+            { label: '`<ol>Piler Cuire Servir</ol>`' },
           ],
         },
         {
-          question: 'Avec quelle balise écrit-on les éléments d’une liste numérotée ?',
-          explanation: 'Les deux sortes de listes partagent la même balise pour leurs éléments.',
+          question: 'Complète : `___<li>Piler les feuilles</li><li>Cuire</li></ol>`',
+          explanation: 'Regarde la balise fermante à la fin du code.',
           options: [
-            { label: '<li>', correct: true },
-            { label: '<oli>' },
-            { label: '<ol>' },
-            { label: '<p>' },
+            { label: '`<ol>`', correct: true },
+            { label: '`<ul>`' },
+            { label: '`<li>`' },
+            { label: '`<nl>`' },
+          ],
+        },
+        {
+          question:
+            'Merveille écrit `<ol><li>1. Piler</li><li>2. Cuire</li></ol>`. Que verra-t-on ?',
+          explanation: 'La troisième étape dit ce que le navigateur fait tout seul.',
+          options: [
+            { label: 'Chaque numéro deux fois, par exemple « 1. 1. Piler »', correct: true },
+            { label: 'Une liste numérotée normale' },
+            { label: 'Une liste à puces' },
           ],
         },
         {
           question: 'Quelle liste pour le classement d’une course entre élèves ?',
-          explanation: 'Demande-toi si changer l’ordre changerait le sens de la liste.',
+          explanation: 'Pose-toi la question de la dernière étape.',
           options: [
-            { label: 'Une liste <ol>', correct: true },
-            { label: 'Une liste <ul>' },
+            { label: 'Une liste `<ol>`', correct: true },
+            { label: 'Une liste `<ul>`' },
             { label: 'Un paragraphe par élève' },
-          ],
-        },
-        {
-          question: 'Faut-il écrire 1., 2., 3. au début des <li> ?',
-          explanation: 'Relis ce qui se passe quand on ajoute une étape au milieu de la recette.',
-          options: [
-            { label: 'Non, le navigateur numérote tout seul', correct: true },
-            { label: 'Oui, sinon il n’y a pas de numéros' },
-            { label: 'Oui, mais seulement pour le premier' },
           ],
         },
         {
           question:
             'Grâce note les plats qu’elle aime : fufu, liboke, chikwangue. Quelle liste choisir ?',
-          explanation: 'Ici, demande-toi si l’ordre des plats a un sens.',
+          explanation: 'Pose-toi la question de la dernière étape.',
           options: [
-            { label: 'Une liste <ul>', correct: true },
-            { label: 'Une liste <ol>' },
-            { label: 'Un titre <h3>' },
+            { label: 'Une liste `<ul>`', correct: true },
+            { label: 'Une liste `<ol>`' },
+            { label: 'Un titre `<h3>`' },
           ],
         },
       ],
@@ -930,39 +957,46 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Quelle balise crée un lien ?',
-          explanation:
-            'Attention aux pièges : un des noms proposés sert à autre chose dans le <head>, et un autre est un attribut.',
+          question: 'Quel code crée un lien vers Wikipédia ?',
+          explanation: 'Relis l’exemple de la deuxième étape.',
           options: [
-            { label: '<a>', correct: true },
-            { label: '<link>' },
-            { label: '<href>' },
-            { label: '<l>' },
+            { label: '`<a href="https://www.wikipedia.org">Lire Wikipédia</a>`', correct: true },
+            { label: '`<link href="https://www.wikipedia.org">Lire Wikipédia</link>`' },
+            { label: '`<a>https://www.wikipedia.org</a>`' },
+            { label: '`<href="https://www.wikipedia.org">Lire Wikipédia</href>`' },
+          ],
+        },
+        {
+          question: 'Ce lien ne mène nulle part : `<a>Voir nos prix</a>`. Pourquoi ?',
+          explanation: 'La troisième étape dit ce qui arrive à un lien sans destination.',
+          options: [
+            { label: 'Il manque l’attribut `href`', correct: true },
+            { label: 'Le texte est trop court' },
+            { label: 'Il faut le fermer avec `</link>`' },
+          ],
+        },
+        {
+          question:
+            'Quel texte le visiteur voit-il pour `<a href="https://www.google.com">Chercher</a>` ?',
+          explanation: 'La deuxième étape dit quelle partie du lien le visiteur voit et touche.',
+          options: [
+            { label: 'Chercher', correct: true },
+            { label: '`https://www.google.com`' },
+            { label: 'Les deux' },
           ],
         },
         {
           question: 'Où indique-t-on l’adresse de destination d’un lien ?',
-          explanation:
-            'Le texte entre les balises est ce que le visiteur voit ; la destination s’écrit ailleurs, dans la balise ouvrante.',
+          explanation: 'La troisième étape dit où s’écrit la destination.',
           options: [
-            { label: 'Dans href', correct: true },
-            { label: 'Entre <a> et </a>' },
-            { label: 'Dans <title>' },
-          ],
-        },
-        {
-          question: 'Quel lien est correct ?',
-          explanation:
-            'La destination s’écrit sous la forme nom="valeur" dans la balise ouvrante, et le texte visible entre les deux balises.',
-          options: [
-            { label: '<a href="https://www.google.com">Chercher sur Google</a>', correct: true },
-            { label: '<a>https://www.google.com</a>' },
-            { label: '<a "https://www.google.com">Chercher sur Google</a>' },
+            { label: 'Dans l’attribut `href`', correct: true },
+            { label: 'Entre `<a>` et `</a>`' },
+            { label: 'Dans `<title>`' },
           ],
         },
         {
           question: 'Quel texte de lien est le plus clair ?',
-          explanation: 'Le visiteur doit savoir où il va rien qu’en lisant le texte du lien.',
+          explanation: 'La dernière étape donne un conseil sur le texte des liens.',
           options: [
             { label: 'Voir les prix des pagnes', correct: true },
             { label: 'Cliquez ici' },
@@ -971,8 +1005,8 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Où mène une adresse qui commence par https:// ?',
-          explanation: 'Relis l’étape sur les adresses absolues.',
+          question: 'Où mène une adresse qui commence par `https://` ?',
+          explanation: 'Relis la quatrième étape.',
           options: [
             { label: 'Vers un site, avec son adresse complète', correct: true },
             { label: 'Toujours vers la même page' },
@@ -1022,20 +1056,40 @@ Tél. : +243 81 000 00 00</p>`,
       quiz: [
         {
           question:
-            'Les pages index.html et contact.html sont dans le même dossier. Quel href pour aller vers la page contact ?',
-          explanation:
-            'Un chemin relatif part de l’endroit où se trouve la page actuelle. N’oublie pas l’extension du fichier.',
+            '`index.html` et `contact.html` sont dans le même dossier. Complète : `<a href="___">Nous contacter</a>`',
+          explanation: 'Relis l’exemple de la deuxième étape.',
           options: [
-            { label: 'contact.html', correct: true },
-            { label: 'https://contact.html' },
-            { label: '<contact.html>' },
-            { label: 'contact' },
+            { label: '`contact.html`', correct: true },
+            { label: '`https://contact.html`' },
+            { label: '`<contact.html>`' },
+            { label: '`contact`' },
           ],
         },
         {
-          question: 'Comment s’appelle une adresse comme pages/prix.html ?',
-          explanation:
-            'Une adresse absolue commence par https:// ; celle-ci part de la page actuelle.',
+          question:
+            '`prix.html` est dans le dossier `pages`, à côté de `index.html`. Complète le lien écrit dans `index.html` : `<a href="___">Nos prix</a>`',
+          explanation: 'La troisième étape montre comment écrire un fichier rangé dans un dossier.',
+          options: [
+            { label: '`pages/prix.html`', correct: true },
+            { label: '`prix.html`' },
+            { label: '`pages.prix.html`' },
+          ],
+        },
+        {
+          question: 'Quel code ouvre YouTube dans un nouvel onglet ?',
+          explanation: 'Relis l’exemple de la quatrième étape.',
+          options: [
+            {
+              label: '`<a href="https://www.youtube.com" target="_blank">YouTube</a>`',
+              correct: true,
+            },
+            { label: '`<a target="https://www.youtube.com">YouTube</a>`' },
+            { label: '`<a href="_blank">YouTube</a>`' },
+          ],
+        },
+        {
+          question: 'Comment s’appelle une adresse comme `pages/prix.html` ?',
+          explanation: 'La troisième étape donne un nom à ce type d’adresse.',
           options: [
             { label: 'Un chemin relatif', correct: true },
             { label: 'Une adresse absolue' },
@@ -1043,29 +1097,8 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Que fait target="_blank" ?',
-          explanation:
-            'Pense à ce qui arrive à ta page quand le visiteur touche un lien vers YouTube.',
-          options: [
-            { label: 'Il ouvre le lien dans un nouvel onglet', correct: true },
-            { label: 'Il rend le lien invisible' },
-            { label: 'Il ouvre une page blanche' },
-          ],
-        },
-        {
-          question:
-            'Le fichier prix.html est dans le dossier pages, à côté de index.html. Quel href écrire dans index.html ?',
-          explanation:
-            'Un dossier et un fichier se séparent par une barre oblique, comme dans l’adresse d’un site.',
-          options: [
-            { label: 'pages/prix.html', correct: true },
-            { label: 'prix.html' },
-            { label: 'pages.prix.html' },
-          ],
-        },
-        {
-          question: 'Pour quel lien target="_blank" est-il le plus utile ?',
-          explanation: 'L’idée est que le visiteur ne perde pas ta page quand il part ailleurs.',
+          question: 'Pour quel lien `target="_blank"` est-il le plus utile ?',
+          explanation: 'La dernière étape dit pour quels liens on l’utilise surtout.',
           options: [
             { label: 'Un lien vers un autre site', correct: true },
             { label: 'Un lien vers ta page d’accueil' },
@@ -1110,49 +1143,49 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Dans <a href="contact.html">, quel est le nom de l’attribut ?',
-          explanation:
-            'Un attribut s’écrit nom="valeur" : repère ce qui se trouve avant le signe égal.',
-          options: [{ label: 'href', correct: true }, { label: 'contact.html' }, { label: 'a' }],
-        },
-        {
-          question: 'Où s’écrivent les attributs ?',
-          explanation:
-            'Relis l’exemple avec deux attributs : regarde dans quelle balise ils se trouvent.',
+          question: 'Dans `<a href="contact.html">`, quel est le nom de l’attribut ?',
+          explanation: 'Compare ce code avec la forme d’un attribut, à la deuxième étape.',
           options: [
-            { label: 'Dans la balise ouvrante', correct: true },
-            { label: 'Dans la balise fermante' },
-            { label: 'Entre les deux balises, avec le texte' },
+            { label: '`href`', correct: true },
+            { label: '`contact.html`' },
+            { label: '`a`' },
           ],
         },
         {
           question: 'Quelle écriture est correcte ?',
-          explanation:
-            'Vérifie le signe entre le nom et la valeur, puis les guillemets autour de la valeur.',
+          explanation: 'La troisième étape donne trois règles : vérifie-les une par une.',
           options: [
-            { label: '<a href="prix.html">Prix</a>', correct: true },
-            { label: '<a href=prix.html">Prix</a>' },
-            { label: '<a href:"prix.html">Prix</a>' },
-            { label: '<a href "prix.html">Prix</a>' },
+            { label: '`<a href="prix.html">Prix</a>`', correct: true },
+            { label: '`<a href=prix.html">Prix</a>`' },
+            { label: '`<a href:"prix.html">Prix</a>`' },
+            { label: '`<a href "prix.html">Prix</a>`' },
           ],
         },
         {
-          question: 'Une balise peut-elle avoir plusieurs attributs ?',
-          explanation:
-            'Regarde le lien qui s’ouvre dans un nouvel onglet : combien d’informations porte-t-il ?',
+          question: 'Où est l’erreur dans `<a>Prix</a href="prix.html">` ?',
+          explanation: 'Relis la quatrième étape.',
           options: [
-            { label: 'Oui, séparés par des espaces', correct: true },
-            { label: 'Non, un seul' },
-            { label: 'Oui, séparés par des virgules' },
+            { label: 'L’attribut est dans la balise fermante', correct: true },
+            { label: 'Il manque un guillemet' },
+            { label: '`<a>` doit s’écrire en majuscules' },
           ],
         },
         {
-          question: 'Que manque-t-il dans <a href="index.html>Accueil</a> ?',
-          explanation: 'Regarde la valeur de l’attribut, caractère par caractère.',
+          question: 'Que manque-t-il dans `<a href="index.html>Accueil</a>` ?',
+          explanation: 'Relis la dernière étape, sur l’erreur la plus fréquente.',
           options: [
             { label: 'Un guillemet', correct: true },
             { label: 'Un signe égal' },
             { label: 'La barre oblique de fermeture' },
+          ],
+        },
+        {
+          question: 'Une balise peut-elle avoir plusieurs attributs ?',
+          explanation: 'Regarde l’exemple de la deuxième étape : compte ses attributs.',
+          options: [
+            { label: 'Oui, séparés par des espaces', correct: true },
+            { label: 'Non, un seul' },
+            { label: 'Oui, séparés par des virgules' },
           ],
         },
       ],
@@ -1198,31 +1231,37 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Quelle balise affiche une image ?',
-          explanation:
-            'Le nom de la balise est une abréviation d’un mot anglais. Attention : un des choix est un attribut.',
+          question: 'Quel code affiche l’image `pagne.jpg` ?',
+          explanation: 'Relis l’exemple de la deuxième étape, puis la troisième étape.',
           options: [
-            { label: '<img>', correct: true },
-            { label: '<image>' },
-            { label: '<pic>' },
-            { label: '<src>' },
+            { label: '`<img src="pagne.jpg" alt="Pagne wax jaune">`', correct: true },
+            { label: '`<img href="pagne.jpg" alt="Pagne wax jaune">`' },
+            { label: '`<image src="pagne.jpg">`' },
+            { label: '`<img>pagne.jpg</img>`' },
           ],
         },
         {
-          question: 'Quel attribut indique le fichier de l’image ?',
-          explanation:
-            'Pour un lien, l’adresse est dans href ; pour une image, l’attribut porte un autre nom, abrégé de l’anglais.',
+          question: 'Complète : `<img ___="logo.png" alt="Logo de la boutique">`',
+          explanation: 'La troisième étape présente l’attribut qui indique le fichier.',
           options: [
-            { label: 'src', correct: true },
-            { label: 'alt' },
-            { label: 'href' },
-            { label: 'file' },
+            { label: '`src`', correct: true },
+            { label: '`href`' },
+            { label: '`alt`' },
+            { label: '`file`' },
           ],
         },
         {
-          question: 'À quoi sert l’attribut alt ?',
-          explanation:
-            'Pense à un visiteur dont la connexion est lente, ou qui ne voit pas l’écran.',
+          question: 'Où est l’erreur dans `<img src="logo.png" alt="Logo"></img>` ?',
+          explanation: 'Relis la première étape.',
+          options: [
+            { label: '`</img>` ne doit pas être écrit', correct: true },
+            { label: 'Il manque `href`' },
+            { label: '`alt` doit être vide' },
+          ],
+        },
+        {
+          question: 'À quoi sert l’attribut `alt` ?',
+          explanation: 'La quatrième étape cite plusieurs situations où ce texte sert.',
           options: [
             {
               label: 'À décrire l’image, si elle ne charge pas ou pour un lecteur d’écran',
@@ -1233,22 +1272,13 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Quel texte alt est le meilleur pour la photo d’un pagne ?',
-          explanation: 'Le texte alternatif doit dire ce que montre l’image.',
+          question: 'Quel texte `alt` est le meilleur pour la photo d’un pagne ?',
+          explanation: 'La cinquième étape donne de bons et de mauvais exemples.',
           options: [
             { label: 'Pagne wax rouge à motifs de fleurs', correct: true },
             { label: 'image' },
             { label: 'photo1.jpg' },
             { label: 'Cliquez ici' },
-          ],
-        },
-        {
-          question: 'Quelle image est bien écrite ?',
-          explanation: 'Une image n’entoure aucun texte : tout passe par ses attributs.',
-          options: [
-            { label: '<img src="logo.png" alt="Logo de la boutique">', correct: true },
-            { label: '<img src="logo.png" alt="Logo de la boutique"></img>' },
-            { label: '<img>logo.png</img>' },
           ],
         },
       ],
@@ -1263,7 +1293,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'explication',
           content:
-            'Certains caractères ont un sens spécial en HTML. Par exemple, `<` annonce une balise. Si tu écris « 3 < 5 » dans un paragraphe, le navigateur peut croire qu’une balise commence.',
+            'Certains caractères ont un sens spécial en HTML. Par exemple, `<` annonce une balise. Si tu écris `3 < 5` dans un paragraphe, le navigateur peut croire qu’une balise commence.',
         },
         {
           type: 'explication',
@@ -1273,7 +1303,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           type: 'exemple',
           content:
-            'Le navigateur affiche « Pour un paragraphe, écris <p>. » puis « Pagnes & Tissus » :',
+            'Le navigateur affiche « Pour un paragraphe, écris `<p>`. » puis « Pagnes & Tissus » :',
           code: `<p>Pour un paragraphe, écris &lt;p&gt;.</p>
 <p>Pagnes &amp; Tissus</p>`,
           codeLanguage: 'html',
@@ -1291,21 +1321,38 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Quelle entité affiche le signe < ?',
-          explanation:
-            'Le nom de l’entité vient de l’anglais : « plus petit que » ou « plus grand que ».',
-          options: [{ label: '&lt;', correct: true }, { label: '&gt;' }, { label: '&amp;' }],
+          question:
+            'Complète pour afficher « 3 plus petit que 5 » avec le signe : `<p>3 ___ 5</p>`',
+          explanation: 'Relis la deuxième étape, qui présente les entités les plus utiles.',
+          options: [
+            { label: '`&lt;`', correct: true },
+            { label: '`&gt;`' },
+            { label: '`&amp;`' },
+            { label: '`&inf;`' },
+          ],
         },
         {
-          question: 'Comment écrire le caractère & dans un texte HTML ?',
-          explanation:
-            'Le caractère & sert à commencer toutes les entités : c’est pour cela qu’il a besoin de la sienne.',
-          options: [{ label: '&amp;', correct: true }, { label: '&&' }, { label: '&et;' }],
+          question: 'Qu’affiche le navigateur pour `<p>Pagnes &amp; Tissus</p>` ?',
+          explanation: 'Relis l’exemple de la troisième étape.',
+          options: [
+            { label: 'Pagnes & Tissus', correct: true },
+            { label: 'Pagnes `&amp;` Tissus' },
+            { label: 'Pagnes Tissus' },
+          ],
         },
         {
-          question: 'À quoi sert &nbsp; ?',
+          question: 'Quel code affiche le texte « Écris `<p>` pour un paragraphe » ?',
           explanation:
-            'Pense au prix 25 000 FC : on ne veut pas voir « FC » tout seul au début de la ligne suivante.',
+            'La première étape explique pourquoi certains caractères ne s’écrivent pas tels quels.',
+          options: [
+            { label: '`<p>Écris &lt;p&gt; pour un paragraphe</p>`', correct: true },
+            { label: '`<p>Écris <p> pour un paragraphe</p>`' },
+            { label: '`<p>Écris &p; pour un paragraphe</p>`' },
+          ],
+        },
+        {
+          question: 'À quoi sert `&nbsp;` ?',
+          explanation: 'La quatrième étape montre un prix qui doit rester sur une seule ligne.',
           options: [
             { label: 'À empêcher un retour à la ligne entre deux mots', correct: true },
             { label: 'À créer un nouveau paragraphe' },
@@ -1313,18 +1360,8 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Par quels caractères commence et finit une entité ?',
-          explanation:
-            'Regarde bien les entités de la leçon : elles ont toutes le même premier et le même dernier caractère.',
-          options: [
-            { label: 'Par & et par ;', correct: true },
-            { label: 'Par < et par >' },
-            { label: 'Par " et par "' },
-          ],
-        },
-        {
-          question: 'Avec <meta charset="utf-8">, comment écrire « Kevin a gagné » ?',
-          explanation: 'Relis à quoi sert la ligne meta charset, vue au début du cours.',
+          question: 'Avec `<meta charset="utf-8">`, comment écrire « Kevin a gagné » ?',
+          explanation: 'La dernière étape rappelle le rôle d’une ligne vue au début du cours.',
           options: [
             { label: 'Directement, avec le é', correct: true },
             { label: 'Avec une entité pour le é' },
@@ -1375,8 +1412,8 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Que fait <hr> ?',
-          explanation: 'Son nom vient de l’anglais horizontal rule.',
+          question: 'Que fait `<hr>` ?',
+          explanation: 'Relis la première étape et l’exemple qui la suit.',
           options: [
             { label: 'Une ligne horizontale qui sépare deux sujets', correct: true },
             { label: 'Un retour à la ligne dans un paragraphe' },
@@ -1384,23 +1421,27 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Quelle balise pour afficher l’avis d’un client sur ta boutique ?',
-          explanation: 'L’avis d’un client, ce sont les mots de quelqu’un d’autre que toi.',
+          question: 'Quel code affiche l’avis de Christelle comme une citation ?',
+          explanation: 'La troisième étape dit quelle balise sert aux mots de quelqu’un d’autre.',
           options: [
-            { label: '<blockquote>', correct: true },
-            { label: '<hr>' },
-            { label: '<h1>' },
-            { label: '<br>' },
+            { label: '`<blockquote><p>Très beaux pagnes !</p></blockquote>`', correct: true },
+            { label: '`<hr><p>Très beaux pagnes !</p></hr>`' },
+            { label: '`<h1>Très beaux pagnes !</h1>`' },
           ],
         },
         {
-          question: 'Quelle écriture de <hr> est correcte ?',
-          explanation: 'Comme <br> et <img>, cette balise n’entoure aucun texte.',
-          options: [{ label: '<hr>', correct: true }, { label: '<hr></hr>' }, { label: '</hr>' }],
+          question:
+            'Où est l’erreur dans `<p>Livraison à Gombe.</p><hr></hr><p>Ouvert le samedi.</p>` ?',
+          explanation: 'Relis la première étape.',
+          options: [
+            { label: '`</hr>` ne doit pas être écrit', correct: true },
+            { label: 'Il faut un `<br>` à la place des paragraphes' },
+            { label: '`<hr>` doit être dans un `<p>`' },
+          ],
         },
         {
-          question: 'Comment le navigateur affiche-t-il <blockquote>, sans CSS ?',
-          explanation: 'Relis l’étape sur les citations.',
+          question: 'Comment le navigateur affiche-t-il `<blockquote>`, sans CSS ?',
+          explanation: 'Relis la troisième étape.',
           options: [
             { label: 'Décalé vers la droite', correct: true },
             { label: 'En rouge' },
@@ -1409,10 +1450,10 @@ Tél. : +243 81 000 00 00</p>`,
         },
         {
           question:
-            'Patient veut seulement décaler un paragraphe vers la droite, sans citation. Doit-il utiliser <blockquote> ?',
-          explanation: 'HTML décrit le sens du contenu ; l’apparence est le travail de CSS.',
+            'Patient veut seulement décaler un paragraphe vers la droite, sans citation. Doit-il utiliser `<blockquote>` ?',
+          explanation: 'La dernière étape dit comment choisir ces balises.',
           options: [
-            { label: 'Non, la balise doit correspondre au sens du texte', correct: true },
+            { label: 'Non, ce n’est pas une citation', correct: true },
             { label: 'Oui, c’est son rôle' },
             { label: 'Oui, si le paragraphe est court' },
           ],
@@ -1460,19 +1501,34 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Le navigateur affiche-t-il différemment un code bien indenté ?',
-          explanation:
-            'Souviens-toi de ce que fait le navigateur avec les espaces et les retours à la ligne de ton code.',
+          question:
+            'Kevin écrit `<ul><li>Fufu</li></ul>` sur une ligne, et Awa le même code sur trois lignes, bien indenté. Leurs pages sont-elles différentes ?',
+          explanation: 'La première étape dit ce que le navigateur regarde, et ce qu’il ignore.',
           options: [
-            { label: 'Non, l’indentation sert à ceux qui lisent le code', correct: true },
-            { label: 'Oui, il décale aussi le texte' },
-            { label: 'Oui, la page charge plus vite' },
+            { label: 'Non, elles affichent exactement la même chose', correct: true },
+            { label: 'Oui, la liste d’Awa est décalée à droite' },
+            { label: 'Oui, la page de Kevin affiche une erreur' },
+          ],
+        },
+        {
+          question:
+            'Tu écris `<ul><li>Fufu</li></ul>` avec un `<li>` par ligne. De combien d’espaces décales-tu le `<li>` ?',
+          explanation: 'Relis la deuxième étape et l’exemple qui la suit.',
+          options: [{ label: '2', correct: true }, { label: '0' }, { label: '10' }],
+        },
+        {
+          question: 'Quel lien vers la page des prix suit les bonnes habitudes ?',
+          explanation:
+            'Vérifie deux conseils de la dernière étape : l’écriture des balises et le nom des fichiers.',
+          options: [
+            { label: '`<a href="mes-prix.html">Nos prix</a>`', correct: true },
+            { label: '`<A HREF="Mes Prix.html">Nos prix</A>`' },
+            { label: '`<a href="mes prix.html">Nos prix</a>`' },
           ],
         },
         {
           question: 'Que décale-t-on avec l’indentation ?',
-          explanation:
-            'Regarde la liste de l’exemple : quelles lignes sont décalées, et pourquoi ?',
+          explanation: 'La deuxième étape dit ce qu’on décale, et pourquoi.',
           options: [
             { label: 'Ce qui est à l’intérieur d’un autre élément', correct: true },
             { label: 'Seulement les titres' },
@@ -1480,24 +1536,8 @@ Tél. : +243 81 000 00 00</p>`,
           ],
         },
         {
-          question: 'Quel nom de fichier est le meilleur ?',
-          explanation: 'Les espaces et les accents posent souvent problème dans les adresses.',
-          options: [
-            { label: 'mes-prix.html', correct: true },
-            { label: 'Mes Prix.html' },
-            { label: 'mes prix (1).html' },
-            { label: 'prix-été.html' },
-          ],
-        },
-        {
-          question: 'De combien d’espaces décale-t-on souvent un niveau d’indentation ?',
-          explanation: 'Relis l’étape sur l’indentation.',
-          options: [{ label: '2', correct: true }, { label: '0' }, { label: '10' }],
-        },
-        {
           question: 'À quoi sert surtout un code lisible ?',
-          explanation:
-            'La mise en page du code ne change rien pour le visiteur : pense à la personne qui écrit et relit le code.',
+          explanation: 'La première étape dit à qui sert la mise en page du code.',
           options: [
             { label: 'À trouver et corriger les erreurs plus vite', correct: true },
             { label: 'À rendre la page plus belle pour le visiteur' },
@@ -1560,52 +1600,52 @@ Tél. : +243 81 000 00 00</p>`,
       ],
       quiz: [
         {
-          question: 'Dans quelle partie de la page met-on <title> et <meta charset="utf-8"> ?',
-          explanation: 'Ces deux lignes sont des informations sur la page, pas du contenu affiché.',
+          question: 'Dans quelle partie de la page met-on `<title>` et `<meta charset="utf-8">` ?',
+          explanation: 'Revois la leçon « Le titre de l’onglet et les accents ».',
           options: [
-            { label: 'Dans <head>', correct: true },
-            { label: 'Dans <body>' },
-            { label: 'Avant <!DOCTYPE html>' },
+            { label: 'Dans `<head>`', correct: true },
+            { label: 'Dans `<body>`' },
+            { label: 'Avant `<!DOCTYPE html>`' },
           ],
         },
         {
-          question: 'Quelle liste pour les étapes d’une recette ?',
-          explanation: 'Demande-toi si l’ordre des étapes a un sens.',
+          question: 'Quel code pour les étapes d’une recette ?',
+          explanation: 'Revois la leçon « Les listes numérotées ».',
           options: [
-            { label: 'Une liste <ol>', correct: true },
-            { label: 'Une liste <ul>' },
-            { label: 'Un <blockquote>' },
+            { label: '`<ol><li>Laver</li><li>Cuire</li></ol>`', correct: true },
+            { label: '`<ul><li>Laver</li><li>Cuire</li></ul>`' },
+            { label: '`<blockquote>Laver, cuire</blockquote>`' },
           ],
         },
         {
-          question: 'Quel code crée un lien vers la page menu.html ?',
-          explanation:
-            'Pour un lien, la destination a son propre attribut, différent de celui d’une image.',
+          question: 'Quel code crée un lien vers la page `menu.html` ?',
+          explanation: 'Revois la leçon « Liens vers mes autres pages ».',
           options: [
-            { label: '<a href="menu.html">Voir le menu</a>', correct: true },
-            { label: '<a src="menu.html">Voir le menu</a>' },
-            { label: '<link href="menu.html">Voir le menu</link>' },
-            { label: '<a>menu.html</a>' },
+            { label: '`<a href="menu.html">Voir le menu</a>`', correct: true },
+            { label: '`<a src="menu.html">Voir le menu</a>`' },
+            { label: '`<link href="menu.html">Voir le menu</link>`' },
+            { label: '`<a>menu.html</a>`' },
           ],
         },
         {
-          question: 'Quel attribut d’une image s’affiche quand elle ne charge pas ?',
-          explanation: 'Pense à une connexion lente : quel texte remplace alors l’image ?',
-          options: [{ label: 'alt', correct: true }, { label: 'src' }, { label: 'href' }],
+          question:
+            'Complète pour que l’image soit décrite si elle ne charge pas : `<img src="liboke.jpg" ___="Liboke de poisson">`',
+          explanation: 'Revois la leçon « Les images ».',
+          options: [{ label: '`alt`', correct: true }, { label: '`src`' }, { label: '`href`' }],
         },
         {
           question: 'Quelle balise indique qu’un mot est important ?',
-          explanation: 'L’une de ces balises signale l’importance, une autre l’insistance.',
+          explanation: 'Revois la leçon « Mettre le texte en valeur ».',
           options: [
-            { label: '<strong>', correct: true },
-            { label: '<em>' },
-            { label: '<hr>' },
-            { label: '<br>' },
+            { label: '`<strong>`', correct: true },
+            { label: '`<em>`' },
+            { label: '`<hr>`' },
+            { label: '`<br>`' },
           ],
         },
         {
-          question: 'Combien de titres <h1> conseille-t-on par page ?',
-          explanation: 'Le titre principal est comme le nom d’un journal sur sa première page.',
+          question: 'Combien de titres `<h1>` conseille-t-on par page ?',
+          explanation: 'Revois la leçon « Les titres ».',
           options: [
             { label: 'Un seul', correct: true },
             { label: 'Deux' },
@@ -1621,8 +1661,8 @@ Tél. : +243 81 000 00 00</p>`,
     instructions: `Complète la page de la boutique « Pagnes Mama Grâce ». Écris son nom dans le titre de l’onglet et dans le titre principal, puis ajoute :
 - un paragraphe de présentation, avec un mot important mis en valeur ;
 - un sous-titre « Nos pagnes » et une liste à puces d’au moins 3 pagnes ;
-- une image du fichier pagne.jpg, avec un texte alternatif ;
-- un lien « Nous contacter » vers la page contact.html.`,
+- une image du fichier \`pagne.jpg\`, avec un texte alternatif ;
+- un lien « Nous contacter » vers la page \`contact.html\`.`,
     language: 'html',
     starterCode: `<!DOCTYPE html>
 <html>
@@ -1686,7 +1726,7 @@ Tél. : +243 81 000 00 00</p>`,
         hint: 'Revois la leçon « Les listes à puces » : chaque pagne est un élément de la liste.',
       },
       {
-        label: 'Une image affiche le fichier pagne.jpg',
+        label: 'Une image affiche le fichier `pagne.jpg`',
         kind: 'html_attribute',
         selector: 'img',
         attribute: 'src',
@@ -1700,7 +1740,7 @@ Tél. : +243 81 000 00 00</p>`,
         hint: 'Décris ce que montre l’image, en quelques mots.',
       },
       {
-        label: 'Un lien mène à la page contact.html',
+        label: 'Un lien mène à la page `contact.html`',
         kind: 'html_attribute',
         selector: 'a',
         attribute: 'href',

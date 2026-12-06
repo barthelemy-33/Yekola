@@ -71,6 +71,11 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
 - **Exercices** : 8 à 10 vérifications précises, un code de départ à compléter.
   `content:sync` refuse un exercice dont la solution ne réussit pas 100 % des
   vérifications, ou dont le code de départ réussit déjà l'exercice.
+- **QCM** : au moins 2 questions de code par leçon ; explications qui
+  renvoient à la leçon sans définir ni traduire la réponse ; code entre
+  accents graves. `tests/functional/content/real_content.spec.ts` contrôle
+  le vrai contenu (règles qui se comptent).
+- Avancement HTML : débutant (18 leçons) ✅, intermédiaire, difficile.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 
@@ -110,10 +115,23 @@ suite complète (2026-12-06), et il détecte bien une version naïve
 
 ## Pour le frontend (`web/`)
 
+- **Affichage du contenu** : les textes des cours (étapes, questions, réponses,
+  explications, consignes) sont en Markdown simple. Le front les affiche avec
+  le **HTML brut désactivé** (par exemple `markdown-it` avec `html: false`) :
+  tout le code du contenu est entre accents graves, et un test du contenu
+  réel le vérifie.
+
 - **Éditeur de code sur téléphone** : sous CodeMirror, une barre d'aide avec les
   symboles fréquents, difficiles à trouver sur un clavier de téléphone
   (`<`, `>`, `/`, `"`, `=`, puis `{`, `}`, `;`, `(`, `)` pour CSS et JS).
   Un appui insère le symbole à la position du curseur.
+
+## Plus tard : étape « à toi d'essayer »
+
+- Un nouveau type d'étape dans les leçons : un petit éditeur libre avec
+  aperçu, **sans correction**, pour essayer le code de l'exemple. À
+  envisager après le MVP (nouvelle valeur de `lesson_steps.type`, code de
+  départ facultatif).
 
 ## Plus tard : autres catégories
 
