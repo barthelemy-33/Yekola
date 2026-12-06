@@ -631,7 +631,7 @@ Tél. : +243 81 000 00 00</p>`,
           question:
             'Complète pour que « -20 % » soit important : `<p>Soldes : ___-20 %</strong></p>`',
           explanation:
-            'Regarde la balise fermante déjà écrite, et souviens-toi de la leçon sur les balises.',
+            'Relis la première étape : elle présente la balise qui signale un texte important.',
           options: [
             { label: '`<strong>`', correct: true },
             { label: '`<em>`' },
@@ -799,7 +799,7 @@ Tél. : +243 81 000 00 00</p>`,
         {
           question: 'Complète la liste de courses : `<ul>___Manioc</li></ul>`',
           explanation:
-            'Regarde la balise fermante déjà écrite après « Manioc », puis relis la deuxième étape.',
+            'Relis la deuxième étape : elle dit avec quelle balise s’écrit chaque élément de la liste.',
           options: [
             { label: '`<li>`', correct: true },
             { label: '`<ul>`' },
@@ -882,7 +882,8 @@ Tél. : +243 81 000 00 00</p>`,
         },
         {
           question: 'Complète : `___<li>Piler les feuilles</li><li>Cuire</li></ol>`',
-          explanation: 'Regarde la balise fermante à la fin du code.',
+          explanation:
+            'Relis la première étape : elle présente la balise des listes où l’ordre compte.',
           options: [
             { label: '`<ol>`', correct: true },
             { label: '`<ul>`' },

@@ -43,7 +43,8 @@ qui apprennent sur téléphone avec une connexion parfois lente.
   trouver l'erreur dans un code. Le moteur reste le même (QCM classique).
 - **Les explications ne donnent jamais la réponse** : elles renvoient à une
   idée ou à une étape de la leçon (« Relis la troisième étape… »), sans
-  définir ni traduire la bonne réponse (détails plus bas).
+  définir ni traduire la bonne réponse, et sans la faire deviner par
+  symétrie (« regarde la balise fermante déjà écrite ») (détails plus bas).
 - **Tout le code est entre accents graves**, partout : étapes, questions,
   réponses, explications, consignes, libellés. Le front affiche le Markdown
   avec le HTML brut désactivé ; un code hors accents graves (`<p>`, `&lt;`)

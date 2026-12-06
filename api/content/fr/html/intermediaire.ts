@@ -134,7 +134,7 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            'Chaque ligne doit avoir le **même nombre de cases** ; sinon, les colonnes sont décalées. Sans CSS, le tableau n’a pas de bordures : tu les ajouteras dans le cours CSS.',
+            'Chaque ligne doit avoir le **même nombre de cases** ; sinon, le tableau est **irrégulier** : une ligne plus courte laisse un vide à droite. Sans CSS, le tableau n’a pas de bordures : tu les ajouteras dans le cours CSS.',
         },
       ],
       quiz: [
@@ -149,7 +149,7 @@ export default defineLevel({
         },
         {
           question: 'Complète la case manquante : `<tr><td>Manioc</td>___1 000 FC</td></tr>`',
-          explanation: 'Regarde la balise fermante déjà écrite après le prix.',
+          explanation: 'Relis la deuxième étape : elle dit avec quelle balise s’écrit chaque case.',
           options: [
             { label: '`<td>`', correct: true },
             { label: '`<tr>`' },
@@ -175,7 +175,7 @@ export default defineLevel({
         },
         {
           question:
-            'Pourquoi les colonnes sont-elles décalées ? `<tr><td>Tomates</td><td>2 000 FC</td></tr><tr><td>Oignons</td></tr>`',
+            'Pourquoi ce tableau est-il irrégulier, avec un vide à droite de « Oignons » ? `<tr><td>Tomates</td><td>2 000 FC</td></tr><tr><td>Oignons</td></tr>`',
           explanation: 'Relis la dernière étape.',
           options: [
             { label: 'La seconde ligne a une case de moins', correct: true },
@@ -244,7 +244,7 @@ export default defineLevel({
         },
         {
           question: 'Complète : `<table>___<tr><th>Jour</th><th>Heure</th></tr></thead>`',
-          explanation: 'Regarde la balise fermante qui suit la ligne d’en-tête.',
+          explanation: 'Relis la troisième étape : elle dit où l’on range la ligne d’en-tête.',
           options: [
             { label: '`<thead>`', correct: true },
             { label: '`<tbody>`' },
@@ -407,7 +407,7 @@ export default defineLevel({
         {
           type: 'exemple',
           content: 'Un formulaire vide, avec ses deux attributs principaux :',
-          code: `<form action="inscription.html" method="post">
+          code: `<form action="/inscription" method="post">
   <!-- Les champs du formulaire -->
 </form>`,
           codeLanguage: 'html',
@@ -415,12 +415,12 @@ export default defineLevel({
         {
           type: 'explication',
           content:
-            '`action` indique **où** envoyer les données : l’adresse d’une page qui va les recevoir sur le **serveur** (l’ordinateur qui héberge le site).',
+            '`action` indique **où** envoyer les données : une adresse du **serveur** (l’ordinateur qui héberge le site), comme `/inscription`. Le programme qui se trouve à cette adresse reçoit les données.',
         },
         {
           type: 'explication',
           content:
-            '`method` indique **comment** les envoyer. Avec `get`, les données s’affichent dans l’adresse de la page : bien pour une recherche. Avec `post`, elles partent discrètement : à utiliser pour une inscription ou un mot de passe.',
+            '`method` indique **comment** les envoyer. Avec `get`, les données s’affichent dans l’adresse de la page : bien pour une recherche. Avec `post`, elles ne s’affichent pas dans l’adresse : à utiliser pour une inscription ou un mot de passe. Attention, `post` ne protège pas les données : c’est la connexion sécurisée du site (`https://`) qui les protège.',
         },
         {
           type: 'explication',
@@ -431,19 +431,19 @@ export default defineLevel({
       quiz: [
         {
           question:
-            'Quel code ouvre un formulaire qui envoie ses données vers `inscription.html` ?',
+            'Quel code ouvre un formulaire qui envoie ses données à l’adresse `/inscription` du serveur ?',
           explanation:
             'Relis la troisième étape : elle présente l’attribut qui indique la destination.',
           options: [
-            { label: '`<form action="inscription.html">`', correct: true },
-            { label: '`<form href="inscription.html">`' },
-            { label: '`<form src="inscription.html">`' },
-            { label: '`<a action="inscription.html">`' },
+            { label: '`<form action="/inscription">`', correct: true },
+            { label: '`<form href="/inscription">`' },
+            { label: '`<form src="/inscription">`' },
+            { label: '`<a action="/inscription">`' },
           ],
         },
         {
           question:
-            'Complète pour une inscription avec un mot de passe : `<form action="inscription.html" method="___">`',
+            'Complète pour une inscription avec un mot de passe : `<form action="/inscription" method="___">`',
           explanation:
             'La quatrième étape compare les deux méthodes et dit quand utiliser chacune.',
           options: [
@@ -454,10 +454,9 @@ export default defineLevel({
           ],
         },
         {
-          question:
-            'Où est l’erreur dans `<form action="inscription.html" method="post"> … </from>` ?',
+          question: 'Où est l’erreur dans `<form action="/inscription" method="post"> … </from>` ?',
           explanation:
-            'Compare lettre par lettre le nom de la balise ouvrante et celui de la balise fermante.',
+            'Revois la leçon « Les balises et les éléments » du niveau débutant : comment s’écrit une balise fermante ?',
           options: [
             { label: 'La balise fermante est mal écrite', correct: true },
             { label: 'Il manque l’attribut `method`' },
@@ -894,7 +893,8 @@ export default defineLevel({
       quiz: [
         {
           question: 'Complète : `<select name="commune">___Ngaliema</option></select>`',
-          explanation: 'Regarde la balise fermante déjà écrite après « Ngaliema ».',
+          explanation:
+            'Relis la première étape : elle dit avec quelle balise s’écrit chaque choix.',
           options: [
             { label: '`<option value="ngaliema">`', correct: true },
             { label: '`<li value="ngaliema">`' },
@@ -1178,7 +1178,8 @@ export default defineLevel({
         {
           question:
             'Complète pour entourer seulement le prix, sans aller à la ligne : `<p>Prix : ___25 000 FC</span></p>`',
-          explanation: 'Regarde la balise fermante déjà écrite.',
+          explanation:
+            'Relis la quatrième et la cinquième étape : un des conteneurs reste dans la ligne.',
           options: [{ label: '`<span>`', correct: true }, { label: '`<div>`' }, { label: '`<p>`' }],
         },
         {
@@ -1512,7 +1513,7 @@ export default defineLevel({
         {
           type: 'exemple',
           content: 'Un formulaire avec un champ obligatoire, un champ e-mail et leurs labels :',
-          code: `<form action="tournoi.html" method="post">
+          code: `<form action="/tournoi" method="post">
   <label for="equipe">Nom de l’équipe</label>
   <input type="text" id="equipe" name="equipe" required>
   <label for="email">E-mail du capitaine</label>
@@ -1621,7 +1622,7 @@ export default defineLevel({
     </table>
 
     <h2>Inscription</h2>
-    <form action="inscription.html">
+    <form action="/inscription">
       <!-- 3. Le nom (obligatoire), avec son label -->
 
       <!-- 4. L’e-mail -->
@@ -1730,7 +1731,7 @@ export default defineLevel({
     </table>
 
     <h2>Inscription</h2>
-    <form action="inscription.html" method="post">
+    <form action="/inscription" method="post">
       <label for="nom">Ton nom</label>
       <input type="text" id="nom" name="nom" required>
 

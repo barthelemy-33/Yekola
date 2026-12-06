@@ -126,6 +126,10 @@ suite complète (2026-12-06), et il détecte bien une version naïve
   (`<`, `>`, `/`, `"`, `=`, puis `{`, `}`, `;`, `(`, `)` pour CSS et JS).
   Un appui insère le symbole à la position du curseur.
 
+- **Numéro des étapes** : le front affiche le numéro de chaque étape d'une
+  leçon (« Étape 4 sur 5 »), car les explications des QCM y renvoient
+  (« Relis la quatrième étape… »).
+
 ## Plus tard : étape « à toi d'essayer »
 
 - Un nouveau type d'étape dans les leçons : un petit éditeur libre avec
