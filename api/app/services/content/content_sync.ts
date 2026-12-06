@@ -47,7 +47,8 @@ export type SyncReport = {
  * - Un cours, niveau ou leçon absent des fichiers est dépublié
  *   (is_published = false), jamais supprimé.
  * - Le contenu est d'abord validé (validateContent), puis la solution de
- *   chaque exercice doit réussir 100 % de ses vérifications.
+ *   chaque exercice doit réussir 100 % de ses vérifications, et son code de
+ *   départ doit rester sous le seuil de réussite.
  * - Tout se fait dans une transaction : en cas d'erreur, rien n'est modifié.
  *
  * Utilisée par le seeder et par la commande content:sync.
@@ -63,7 +64,7 @@ export default class ContentSync {
   static async run(language: Language, courses: CourseContent[]) {
     validateContent(language, courses)
 
-    // La solution de chaque exercice doit réussir 100 % de ses vérifications
+    // Solution à 100 %, code de départ sous le seuil de réussite
     const solutionErrors = await checkSolutions(language, courses)
     if (solutionErrors.length > 0) {
       throw new ContentValidationError(solutionErrors)
