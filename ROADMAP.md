@@ -80,7 +80,7 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
 - Cours JavaScript : l'opérateur ternaire et `reduce()` ne sont pas enseignés
   comme outils (on utilise `if`/`else` et des boucles), mais montrés une fois,
   en lecture, à la fin du niveau intermédiaire.
-- Avancement JavaScript : débutant, intermédiaire, difficile.
+- Avancement JavaScript : débutant (18 leçons) ✅, intermédiaire, difficile.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 
