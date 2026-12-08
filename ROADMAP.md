@@ -77,6 +77,10 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
   le vrai contenu (règles qui se comptent).
 - Avancement HTML : débutant (18 leçons) ✅, intermédiaire (17 leçons) ✅, difficile (16 leçons) ✅ ; relecture d’exactitude (MDN) appliquée.
 - Avancement CSS : débutant (18 leçons) ✅, intermédiaire (17 leçons) ✅, difficile (16 leçons) ✅.
+- Cours JavaScript : l'opérateur ternaire et `reduce()` ne sont pas enseignés
+  comme outils (on utilise `if`/`else` et des boucles), mais montrés une fois,
+  en lecture, à la fin du niveau intermédiaire.
+- Avancement JavaScript : débutant, intermédiaire, difficile.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 
@@ -130,6 +134,23 @@ suite complète (2026-12-06), et il détecte bien une version naïve
 - **Numéro des étapes** : le front affiche le numéro de chaque étape d'une
   leçon (« Étape 4 sur 5 »), car les explications des QCM y renvoient
   (« Relis la quatrième étape… »).
+
+- **Aperçu des exercices JavaScript (non corrigé)** : autoriser une page
+  d'aperçu (`previewHtml`) pour les exercices JS, où le code de l'élève tourne
+  pour de vrai dans l'iframe isolée, sur une vraie page. Cet aperçu ne compte
+  pas dans la note : seul le bac à sable du serveur corrige.
+
+## Plus tard : exercices JavaScript sur la page (type `dom`)
+
+- Le bac à sable JS (QuickJS) n'a ni page (DOM), ni `setTimeout`, ni
+  `localStorage`, ni `fetch`. Les leçons sur le DOM utilisent donc des
+  questions de lecture de code, et les exercices JS se limitent à la logique
+  (fonctions pures appelées par un code DOM montré dans la consigne).
+- À ajouter plus tard : un type d'exercice `dom`, corrigé par le serveur, qui
+  exécute le code de l'élève sur la page d'aperçu avec une implémentation de
+  DOM isolée dans le worker. Vérifications du genre : « après un clic sur
+  `#ajouter`, `#total` contient « 3 » ». Il demandera une migration de la
+  contrainte de `level_exercises.type` et de nouveaux `kind` de vérification.
 
 ## Plus tard : étape « à toi d'essayer »
 
