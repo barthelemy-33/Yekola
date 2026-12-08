@@ -4,10 +4,12 @@ import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
 import { loginFailuresLimiter } from '#start/limiter'
 import { startSession } from '#services/sessions'
+import { sendEmailCode } from '#services/email_code_sender'
 
 export default class AuthController {
   /**
-   * Inscription : crée le compte puis ouvre la session.
+   * Inscription : crée le compte, ouvre la session et envoie le code de
+   * vérification de l'email.
    */
   async signup(ctx: HttpContext) {
     const { request, response, serialize } = ctx
@@ -19,6 +21,8 @@ export default class AuthController {
     // Recharge les valeurs par défaut posées par la base (role…)
     await user.refresh()
     await startSession(ctx, user, rememberMe === true)
+    // Code de vérification de l'email ; l'élève peut apprendre sans attendre
+    await sendEmailCode(user, 'verify_email')
 
     response.status(201)
     return serialize(UserTransformer.transform(user))

@@ -19,6 +19,8 @@ export type ScannedRoutes = {
     'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.locale': { paramsTuple?: []; params?: {} }
+    'account.email.verification': { paramsTuple?: []; params?: {} }
+    'account.email.verify': { paramsTuple?: []; params?: {} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'onboarding.update': { paramsTuple?: []; params?: {} }
     'admin.stats': { paramsTuple?: []; params?: {} }
@@ -52,6 +54,8 @@ export type ScannedRoutes = {
     'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.quiz': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'account.email.verification': { paramsTuple?: []; params?: {} }
+    'account.email.verify': { paramsTuple?: []; params?: {} }
   }
   PUT: {
     'account.locale': { paramsTuple?: []; params?: {} }

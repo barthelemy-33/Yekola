@@ -203,6 +203,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/account_controller').default['updateLocale']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'account.email.verification': {
+    methods: ["POST"]
+    pattern: '/api/account/email/verification'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['send']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['send']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['send']>>>
+    }
+  }
+  'account.email.verify': {
+    methods: ["POST"]
+    pattern: '/api/account/email/verify'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user').verifyEmailValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user').verifyEmailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['verify']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['verify']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['verify']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'onboarding.show': {
     methods: ["GET","HEAD"]
     pattern: '/api/onboarding'

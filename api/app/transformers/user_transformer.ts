@@ -3,7 +3,7 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 
 export default class UserTransformer extends BaseTransformer<User> {
   toObject() {
-    return this.pick(this.resource, [
+    const fields = this.pick(this.resource, [
       'id',
       'fullName',
       'email',
@@ -12,5 +12,6 @@ export default class UserTransformer extends BaseTransformer<User> {
       'onboardingCompletedAt',
       'createdAt',
     ])
+    return { ...fields, emailVerified: this.resource.emailVerified }
   }
 }

@@ -3,6 +3,11 @@ import { LANGUAGES } from '#types/content'
 
 const email = () => vine.string().trim().toLowerCase().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(64)
+const code = () =>
+  vine
+    .string()
+    .trim()
+    .regex(/^\d{6}$/)
 
 /**
  * Inscription
@@ -51,4 +56,11 @@ export const resetPasswordValidator = vine.create({
     .regex(/^\d{6}$/),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
+})
+
+/**
+ * Vérification de l'email : code reçu par email
+ */
+export const verifyEmailValidator = vine.create({
+  code: code(),
 })

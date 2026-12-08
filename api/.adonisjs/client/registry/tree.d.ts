@@ -28,6 +28,10 @@ export interface ApiDefinition {
   }
   account: {
     locale: typeof routes['account.locale']
+    email: {
+      verification: typeof routes['account.email.verification']
+      verify: typeof routes['account.email.verify']
+    }
   }
   onboarding: {
     show: typeof routes['onboarding.show']

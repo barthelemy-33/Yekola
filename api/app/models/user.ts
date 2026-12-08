@@ -30,4 +30,8 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   get isAdmin() {
     return this.role === 'admin'
   }
+
+  get emailVerified() {
+    return Boolean(this.emailVerifiedAt)
+  }
 }

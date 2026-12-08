@@ -2,5 +2,9 @@
   "reset_password": {
     "subject": "Your code to change your Yekola password",
     "text": "Hello {name},\n\nHere is your code to choose a new password:\n\n{code}\n\nType it in the app. It is valid for {minutes} minutes and can only be used once.\n\nDidn’t ask for this? Ignore this email: your password stays the same.\n\nThe Yekola team"
+  },
+  "verify_email": {
+    "subject": "Your code to verify your Yekola email",
+    "text": "Hello {name},\n\nWelcome to Yekola! Here is your code to verify your email address:\n\n{code}\n\nType it in the app. It is valid for {minutes} minutes and can only be used once. You can start learning right away.\n\nDidn’t create a Yekola account? Ignore this email.\n\nThe Yekola team"
   }
 }

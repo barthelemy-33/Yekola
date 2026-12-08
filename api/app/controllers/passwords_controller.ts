@@ -1,9 +1,9 @@
 import db from '@adonisjs/lucid/services/db'
-import mail from '@adonisjs/mail/services/main'
+import { DateTime } from 'luxon'
 import type { HttpContext } from '@adonisjs/core/http'
 import User from '#models/user'
-import EmailCodeNotification from '#mails/email_code_notification'
-import { issueCode, verifyCode } from '#services/email_codes'
+import { verifyCode } from '#services/email_codes'
+import { sendEmailCode } from '#services/email_code_sender'
 import { closeAllSessions } from '#services/sessions'
 import { apiError } from '#services/i18n'
 import { forgotPasswordEmailLimiter } from '#start/limiter'
@@ -20,9 +20,7 @@ export default class PasswordsController {
 
     const user = await User.findBy('email', email)
     if (user) {
-      const code = await issueCode(user.id, 'reset_password')
-      // File en mémoire : la réponse part sans attendre le serveur d'emails
-      await mail.sendLater(new EmailCodeNotification(user, 'reset_password', code))
+      await sendEmailCode(user, 'reset_password')
     }
 
     response.status(202)
@@ -32,8 +30,8 @@ export default class PasswordsController {
   /**
    * Nouveau mot de passe avec le code reçu.
    * Même erreur pour un email inconnu, un code faux ou expiré.
-   * Si c'est bon : mot de passe changé, toutes les sessions fermées
-   * (il faut se reconnecter partout, ici compris).
+   * Si c'est bon : mot de passe changé, email marqué vérifié, toutes les
+   * sessions fermées (il faut se reconnecter partout, ici compris).
    */
   async reset({ request, response, auth, i18n }: HttpContext) {
     const { email, code, password } = await request.validateUsing(resetPasswordValidator)
@@ -50,6 +48,10 @@ export default class PasswordsController {
 
     await db.transaction(async (trx) => {
       user.password = password
+      // Le code est arrivé dans la boîte mail : l'adresse est prouvée
+      if (!user.emailVerifiedAt) {
+        user.emailVerifiedAt = DateTime.now()
+      }
       await closeAllSessions(trx, user)
     })
 

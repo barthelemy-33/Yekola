@@ -44,7 +44,6 @@ test.group('Auth | mot de passe oublié', (group) => {
   let mails: FakeMails
   group.each.setup(() => {
     mails = mail.fake().mails
-    return () => mail.restore()
   })
 
   test('même réponse que le compte existe ou non ; email seulement si le compte existe', async ({
@@ -319,7 +318,6 @@ test.group('Auth | mot de passe oublié : limites', (group) => {
   let mails: FakeMails
   group.each.setup(() => {
     mails = mail.fake().mails
-    return () => mail.restore()
   })
 
   test('3 demandes par heure et par email', async ({ client }) => {
