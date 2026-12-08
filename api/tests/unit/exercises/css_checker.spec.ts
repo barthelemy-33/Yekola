@@ -19,7 +19,8 @@ test.group('Exercices | vérifications CSS', () => {
         { label: '', kind: 'css_rule_exists', selector: 'footer' },
         { label: '', kind: 'css_rule_exists', selector: 'p' },
       ]),
-      [true, true, true, true, false]
+      // footer n'existe que dans un @media : sans `media`, il ne compte pas
+      [true, true, true, false, false]
     )
   })
 
@@ -63,6 +64,77 @@ test.group('Exercices | vérifications CSS', () => {
         { label: '', kind: 'css_property', selector: 'h1', property: 'color', values: RED },
       ]),
       [true]
+    )
+  })
+
+  test('media : les règles d’un @media ne comptent que pour ce @media', ({ assert }) => {
+    const code = `
+      main { grid-template-columns: 1fr }
+      @media (min-width: 768px) {
+        main { grid-template-columns: repeat(2, 1fr) }
+        nav { display: flex }
+      }
+    `
+    const checks: CssCheck[] = [
+      // hors @media : la valeur pour téléphone, pas celle du @media écrit après
+      {
+        label: '',
+        kind: 'css_property',
+        selector: 'main',
+        property: 'grid-template-columns',
+        values: ['1fr'],
+      },
+      {
+        label: '',
+        kind: 'css_property',
+        media: '(min-width: 768px)',
+        selector: 'main',
+        property: 'grid-template-columns',
+        values: ['repeat(2, 1fr)'],
+      },
+      { label: '', kind: 'css_rule_exists', selector: 'nav' },
+      { label: '', kind: 'css_rule_exists', media: '(min-width: 768px)', selector: 'nav' },
+      // autre @media : rien
+      { label: '', kind: 'css_rule_exists', media: '(min-width: 1024px)', selector: 'nav' },
+      // une règle hors @media ne compte pas pour un @media
+      { label: '', kind: 'css_rule_exists', media: '(min-width: 768px)', selector: 'footer' },
+    ]
+    assert.deepEqual(runCssChecks(code, checks), [true, true, false, true, false, false])
+  })
+
+  test('media : espaces, casse et préfixe « screen and » ignorés', ({ assert }) => {
+    const check: CssCheck = {
+      label: '',
+      kind: 'css_property',
+      media: '(min-width: 768px)',
+      selector: 'main',
+      property: 'display',
+      values: ['grid'],
+    }
+    const variants = [
+      '@media (min-width:768px) { main { display: grid } }',
+      '@media   ( MIN-WIDTH : 768px ) { main { display: grid } }',
+      '@media screen and (min-width: 768px) { main { display: grid } }',
+      '@media only screen and (min-width: 768px) { main { display: grid } }',
+    ]
+    for (const code of variants) {
+      assert.deepEqual(runCssChecks(code, [check]), [true], code)
+    }
+    // une autre condition ne correspond pas
+    assert.deepEqual(
+      runCssChecks('@media (max-width: 768px) { main { display: grid } }', [check]),
+      [false]
+    )
+  })
+
+  test('media : règles d’autres règles @ (@supports) jamais comptées', ({ assert }) => {
+    const code = '@supports (display: grid) { main { display: grid } }'
+    assert.deepEqual(
+      runCssChecks(code, [
+        { label: '', kind: 'css_rule_exists', selector: 'main' },
+        { label: '', kind: 'css_rule_exists', media: '(display: grid)', selector: 'main' },
+      ]),
+      [false, false]
     )
   })
 })

@@ -62,9 +62,16 @@ export type HtmlCheck =
     })
   | (CheckBase & { kind: 'html_attribute'; selector: string; attribute: string; value?: string })
 
+/**
+ * `media` (facultatif) : la vérification ne regarde que les règles écrites
+ * dans ce `@media` (ex. '(min-width: 768px)'). Sans `media`, seules comptent
+ * les règles écrites hors de tout `@media`.
+ */
+type CssCheckBase = CheckBase & { media?: string }
+
 export type CssCheck =
-  | (CheckBase & { kind: 'css_rule_exists'; selector: string })
-  | (CheckBase & {
+  | (CssCheckBase & { kind: 'css_rule_exists'; selector: string })
+  | (CssCheckBase & {
       kind: 'css_property'
       selector: string
       property: string

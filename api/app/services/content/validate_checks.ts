@@ -71,6 +71,13 @@ export function validateCheck(
   if (kind.startsWith('css_') && isBlank(check.selector)) {
     errors.push(`${where} : sélecteur manquant`)
   }
+  if (check.media !== undefined) {
+    if (!kind.startsWith('css_')) {
+      errors.push(`${where} : media est réservé aux vérifications CSS`)
+    } else if (isBlank(check.media)) {
+      errors.push(`${where} : media vide`)
+    }
+  }
 
   if (kind === 'html_element_count') {
     if (check.min === undefined && check.max === undefined) {

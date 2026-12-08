@@ -155,7 +155,13 @@ test.group('Contenu | validateContent', () => {
       { label: 'ok', kind: 'css_rule_exists', selector: 'nav a:focus-visible' },
       { label: 'ok', kind: 'css_rule_exists', selector: 'p::before' },
       { label: 'ok', kind: 'css_rule_exists', selector: ':root' },
-      { label: 'ok', kind: 'css_property', selector: 'h1', property: 'color' },
+      {
+        label: 'ok',
+        kind: 'css_property',
+        selector: 'h1',
+        property: 'color',
+        media: '(min-width: 1px)',
+      },
       // aucun élément visé
       { label: 'x', kind: 'css_rule_exists', selector: 'table' },
       { label: 'x', kind: 'css_rule_exists', selector: '.promo' },
@@ -181,6 +187,28 @@ test.group('Contenu | validateContent', () => {
 
     const errors = errorsOf(() => validateContent('fr', content)).join('\n')
     assert.include(errors, 'previewHtml manquant')
+  })
+
+  test('media : réservé aux vérifications CSS, jamais vide', ({ assert }) => {
+    const content = sampleContent()
+    const checks = firstLevel(content).exercise.checks as unknown as Record<string, unknown>[]
+    checks.push({
+      label: 'x',
+      kind: 'html_element_exists',
+      selector: 'h1',
+      media: '(min-width: 1px)',
+    })
+
+    let errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'media est réservé aux vérifications CSS')
+
+    const cssContent = sampleContent()
+    const exercise = firstLevel(cssContent).exercise
+    exercise.language = 'css'
+    exercise.previewHtml = '<h1>x</h1>'
+    exercise.checks = [{ label: 'x', kind: 'css_rule_exists', selector: 'h1', media: ' ' }]
+    errors = errorsOf(() => validateContent('fr', cssContent)).join('\n')
+    assert.include(errors, 'media vide')
   })
 
   test('previewHtml réservé aux exercices CSS', ({ assert }) => {
