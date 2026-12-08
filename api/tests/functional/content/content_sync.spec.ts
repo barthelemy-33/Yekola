@@ -58,7 +58,13 @@ test.group('Contenu | synchronisation', (group) => {
 
     const second = await syncSample()
 
-    assert.deepEqual(second, { created: 0, updated: 0, unpublished: 0, deleted: 0 })
+    assert.deepEqual(second, {
+      created: 0,
+      updated: 0,
+      unpublished: 0,
+      deleted: 0,
+      unpublishedItems: [],
+    })
     assert.deepEqual(await snapshotIds(), before)
   })
 
@@ -217,5 +223,139 @@ test.group('Contenu | synchronisation', (group) => {
     assert.equal(report.updated, 1)
     await course.refresh()
     assert.equal(course.category, 'bureautique')
+  })
+})
+
+/**
+ * Lance content:sync en fixant le mode interactif (pas de vrai terminal en test).
+ * `answer` : réponse donnée à la question de confirmation, si elle est posée.
+ */
+async function runInteractive(args: string[], interactive: boolean, answer?: boolean) {
+  const ace = await app.container.make('ace')
+  ace.ui.switchMode('raw')
+  const command = await ace.create(ContentSyncCommand, args)
+  command.interactive = interactive
+  if (answer === true) {
+    command.prompt.trap('fr : dépublier ces 1 élément(s) ?').accept()
+  }
+  if (answer === false) {
+    command.prompt.trap('fr : dépublier ces 1 élément(s) ?').reject()
+  }
+  await command.exec()
+  return command
+}
+
+function logsOf(command: ContentSyncCommand) {
+  const messages: string[] = []
+  for (const log of command.logger.getLogs()) {
+    messages.push(log.message)
+  }
+  return messages.join('\n')
+}
+
+/**
+ * Le contenu d'exemple publie le cours « html » ; le dossier de test ne
+ * contient que « css » : le synchroniser dépublierait donc le cours html.
+ */
+const FIXTURES = ['--dir=tests/fixtures/content', '--language=fr']
+
+async function htmlIsPublished() {
+  const html = await Course.query().where({ language: 'fr', slug: 'html' }).firstOrFail()
+  return html.isPublished
+}
+
+test.group('Contenu | content:sync, simulation et confirmation', (group) => {
+  isolateEachTest(group)
+
+  test('--dry-run : affiche les changements, n’écrit rien', async ({ assert }) => {
+    await syncSample()
+    const before = await snapshotIds()
+
+    const command = await runInteractive([...FIXTURES, '--dry-run'], true)
+
+    command.assertSucceeded()
+    assert.deepEqual(await snapshotIds(), before)
+    assert.isTrue(await htmlIsPublished())
+    const logs = logsOf(command)
+    assert.include(logs, 'Simulation : rien ne sera écrit en base')
+    assert.include(logs, 'simulation, ')
+    assert.include(logs, 'À dépublier : cours « HTML » (fr/html)')
+  })
+
+  test('dépublication sans terminal ni --force : refusée, rien n’est écrit', async ({ assert }) => {
+    await syncSample()
+    const before = await snapshotIds()
+
+    const command = await runInteractive(FIXTURES, false)
+
+    command.assertFailed()
+    assert.deepEqual(await snapshotIds(), before)
+    assert.isTrue(await htmlIsPublished())
+    assert.include(logsOf(command), 'dépublication non confirmée')
+  })
+
+  test('confirmation refusée : rien n’est écrit ; acceptée : le cours est dépublié', async ({
+    assert,
+  }) => {
+    await syncSample()
+    const before = await snapshotIds()
+
+    const refused = await runInteractive(FIXTURES, true, false)
+    refused.assertFailed()
+    assert.deepEqual(await snapshotIds(), before)
+    assert.isTrue(await htmlIsPublished())
+
+    const accepted = await runInteractive(FIXTURES, true, true)
+    accepted.assertSucceeded()
+    assert.isFalse(await htmlIsPublished())
+  })
+
+  test('--force : dépublie sans poser de question', async ({ assert }) => {
+    await syncSample()
+
+    // Sans réponse préparée, une question posée ferait échouer la commande
+    const command = await runInteractive([...FIXTURES, '--force'], true)
+
+    command.assertSucceeded()
+    assert.isFalse(await htmlIsPublished())
+  })
+
+  test('avertissement avec le nombre d’élèves qui ont de la progression', async ({ assert }) => {
+    await syncSample()
+    const lesson = await db.from('lessons').select('id').first()
+    for (const email of ['awa@yekola.dev', 'kevin@yekola.dev']) {
+      const user = await createUser(email)
+      await db.table('user_progress').insert({
+        user_id: user.id,
+        lesson_id: lesson.id,
+        attempts: 1,
+        created_at: new Date(),
+      })
+    }
+
+    const command = await runInteractive([...FIXTURES, '--dry-run'], true)
+
+    assert.include(logsOf(command), '2 élève(s) ont déjà de la progression sur ce cours')
+  })
+
+  test('leçon retirée : listée avec son chemin', async ({ assert }) => {
+    await syncSample()
+    const content = sampleContent()
+    content[0].levels[0].lessons.pop()
+
+    const report = await ContentSync.run('fr', content, { dryRun: true })
+
+    assert.lengthOf(report.unpublishedItems, 1)
+    assert.equal(report.unpublishedItems[0].kind, 'leçon')
+    assert.equal(report.unpublishedItems[0].path, 'fr/html/debutant/les-titres')
+    assert.equal(report.unpublishedItems[0].learners, 0)
+    const lesson = await Lesson.query().where('slug', 'les-titres').firstOrFail()
+    assert.isTrue(lesson.isPublished)
+  })
+
+  test('rien à dépublier : aucune question posée', async () => {
+    // Sans réponse préparée, une question posée ferait échouer la commande
+    const command = await runInteractive(FIXTURES, true)
+    command.assertSucceeded()
   })
 })

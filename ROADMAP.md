@@ -7,18 +7,19 @@ l'instant).
 
 Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 
-| # | Étape | État |
-|---|---|---|
-| — | Authentification (session, CSRF, rate limiting, « se souvenir de moi ») | ✅ |
-| — | Rôles utilisateur / admin, statistiques admin | ✅ |
-| 1 | Tables des cours et de la progression, `content:sync` | ✅ |
-| 2 | Onboarding (`GET` / `PUT /api/onboarding`) | ✅ |
-| 3 | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule) | ✅ |
-| 4 | Correction du QCM côté serveur (80 %), explications après correction | ✅ |
-| 5 | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau | ✅ |
-| 6 | Service de progression : verrouillage, cadenas, étape suivante, pourcentage | ✅ |
-| 7 | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN) | ✅ |
-| 8 | Finitions : stats admin enrichies, messages en français, protection de `content:sync`, revue de sécurité | à faire |
+| #   | Étape                                                                                                    | État    |
+| --- | -------------------------------------------------------------------------------------------------------- | ------- |
+| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                  | ✅      |
+| —   | Rôles utilisateur / admin, statistiques admin                                                            | ✅      |
+| 1   | Tables des cours et de la progression, `content:sync`                                                    | ✅      |
+| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                               | ✅      |
+| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                           | ✅      |
+| 4   | Correction du QCM côté serveur (80 %), explications après correction                                     | ✅      |
+| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                             | ✅      |
+| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                              | ✅      |
+| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                              | ✅      |
+| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN, stats admin, mot de passe oublié, vérification de l'email, revue de sécurité | en cours |
+| 9   | Connexion avec Google | à faire |
 
 ## Étape 6 : service de progression (fait)
 
@@ -110,13 +111,74 @@ simultanés pour 3 élèves. Stable sur 10 lancements du fichier et 5 de la
 suite complète (2026-12-06), et il détecte bien une version naïve
 « chercher puis créer ».
 
-## Étape 8 : protection de `content:sync`
+## Étape 8 : finitions (en cours)
 
-- **Mode simulation** (par exemple `--dry-run`) : affiche ce qui va être créé,
-  modifié ou dépublié, **sans rien écrire en base**.
-- **Confirmation** : quand la commande va dépublier un cours, elle le liste et
-  demande une confirmation avant d'appliquer les changements (avec une option
-  pour l'accepter d'avance dans un script, par exemple `--force`).
+Ordre : 8.1 protection de `content:sync`, 8.2 messages en français et en
+anglais, 8.3 statistiques admin, 8.4 mot de passe oublié par code à 6
+chiffres, 8.5 vérification de l'email, 8.6 revue de sécurité.
+
+### 8.1 Protection de `content:sync` ✅
+
+- `--dry-run` : la synchronisation complète tourne dans une transaction
+  annulée à la fin. La commande affiche ce qui serait créé, modifié et
+  dépublié, sans rien écrire.
+- Avant toute dépublication (cours, niveau ou leçon), la commande liste les
+  éléments, avec un avertissement et le nombre d'élèves qui ont déjà de la
+  progression dessus, puis demande une confirmation.
+- `--force` accepte d'avance, pour les scripts. Sans terminal interactif et
+  sans `--force`, une dépublication est refusée et rien n'est écrit.
+
+### Décisions pour la suite de l'étape 8
+
+- **Langue des messages** : celle du compte, sinon `Accept-Language`, sinon
+  le français. Tous les messages existent en français et en anglais dès
+  maintenant, même si les cours n'existent qu'en français.
+- **Statistiques** : un abandon = 14 jours sans activité. Les réponses aux
+  QCM sont comptées par question (essais et erreurs), sans lien avec l'élève,
+  avec une incrémentation atomique.
+- **Code à 6 chiffres** : 15 minutes, 5 essais, usage unique. Après le
+  changement de mot de passe, toutes les sessions sont fermées et
+  l'utilisateur doit se reconnecter. La route de réinitialisation renvoie la
+  même erreur générique pour un email inconnu, un code faux ou expiré.
+- **Emails** : Mailpit en développement (rien n'est envoyé). Le service
+  d'envoi (Brevo par défaut) sera choisi au déploiement : le transport est
+  configurable par variables d'environnement.
+
+### Points à revoir plus tard
+
+- **Statistiques admin** : pas de seuil de masquage des petits groupes pour
+  l'instant (un seul admin, chiffres agrégés, peu d'élèves au début). À revoir
+  si d'autres admins arrivent.
+- **File d'envoi des emails** : la file en mémoire d'`@adonisjs/mail` suffit
+  pour le MVP, mais un redémarrage du serveur pendant un envoi peut perdre un
+  email. À remplacer par une vraie file (BullMQ ou la file d'AdonisJS).
+
+## Étape 9 : connexion avec Google (à faire)
+
+- Comptes sans mot de passe, et table `user_identities` (fournisseur,
+  identifiant chez le fournisseur, email, email confirmé) pour ajouter
+  d'autres fournisseurs plus tard.
+- Un compte Google peut créer un mot de passe avec le code à 6 chiffres.
+- Un seul domaine en production : le front à la racine, l'API sous `/api`,
+  derrière un reverse proxy (pas de CORS ni de cookies entre domaines). En
+  développement, un proxy Vite vers le port 3333. Callback Google :
+  `https://<domaine>/api/auth/google/callback`.
+
+## Plus tard : Microsoft et Apple
+
+- **Microsoft** : pas de module officiel dans `@adonisjs/ally`. Il faudrait un
+  module de la communauté (`@tpointurier/ally-microsoft` ou `ally-entra`, à
+  vérifier pour AdonisJS 7) et une inscription d'application dans Microsoft
+  Entra ID (gratuite). L'email d'un compte Microsoft n'est pas toujours
+  vérifié : jamais de fusion automatique sans confirmation.
+- **Apple** : pas de module officiel non plus (fork de la communauté à
+  auditer). Il faudrait un abonnement payant Apple Developer, un Service ID,
+  une clé `.p8` et un secret JWT à renouveler au moins tous les 6 mois. Apple
+  ne donne le nom qu'à la première connexion, peut donner une adresse relais,
+  et renvoie l'utilisateur par un POST venant d'un autre site (exception CSRF
+  contrôlée à prévoir). **Apple n'est pas obligatoire pour une PWA** : son
+  obligation ne vise que les applications de l'App Store qui proposent une
+  autre connexion sociale.
 
 ## Pour le frontend (`web/`)
 
@@ -165,3 +227,68 @@ suite complète (2026-12-06), et il détecte bien une version naïve
   types d'exercice que `code`, à ajouter à la contrainte de
   `level_exercises.type` par une migration.
 
+# Feuille de route Yekola
+
+## Fait
+
+- [x] Authentification (session, CSRF, rate limiting, « se souvenir de moi »)
+- [x] Rôles user/admin, statistiques admin
+- [x] Tables des cours et de la progression, langues fr/en, catégories, types d'exercices
+- [x] Onboarding (4 questions facultatives)
+- [x] Catalogue, inscription aux cours, accès aux leçons
+- [x] Leçons et QCM (correction côté serveur, 80 %)
+- [x] Exercices de fin de niveau (bac à sable QuickJS, 70 %, saut de niveau)
+- [x] Service de progression (cadenas, leçon suivante, pourcentage)
+- [x] Contenu en français : HTML, CSS, JavaScript (154 leçons)
+
+## Phase 1 : finir le backend du MVP
+
+- [ ] Étape 8 : finitions
+  - protection de content:sync (--dry-run, confirmation avant de dépublier, --force)
+  - messages d'erreur en français et en anglais selon la langue du compte
+  - statistiques admin enrichies (inscriptions, cours suivis, progression moyenne, leçons où les élèves abandonnent, QCM les plus ratés, réponses d'onboarding)
+  - mot de passe oublié par code à 6 chiffres (5 essais, expiration 10 à 15 min, haché, usage unique, sessions fermées après le changement) + service d'envoi d'emails (affichage en console en développement)
+  - revue de sécurité : npm audit, cookies sécurisés, variables d'environnement, journaux sans mot de passe ni token
+- [ ] Étape 9 : connexion avec Google (comptes sans mot de passe, table des identités sociales, fusion seulement si l'email est confirmé par Google)
+- [ ] Étape 10 : compte et profil (modifier le nom, l'email, le mot de passe, la langue ; objectif quotidien ; supprimer son compte)
+
+## Phase 2 : le front (web/)
+
+- [ ] Document de design : écrans, identité visuelle propre à Yekola (logo, mascotte, couleurs), inspiration de la structure de Duolingo sans copier ses images
+- [ ] React + Vite + Tailwind, PWA installable, mobile d'abord, proxy Vite pour les cookies
+- [ ] Traductions fr/en, gestion du token CSRF
+- [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
+- [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
+- [ ] Markdown affiché avec le HTML brut désactivé
+- [ ] Animations légères en CSS/SVG (cadenas qui s'ouvre, validation)
+- [ ] Étape « à toi d'essayer » (éditeur libre sans correction)
+- [ ] Mode hors ligne pour les leçons déjà chargées
+- [ ] Test sur de vrais téléphones, accessibilité, poids des pages
+
+## Phase 3 : mise en ligne et premiers utilisateurs
+
+- [ ] Hébergement, nom de domaine, HTTPS, sauvegardes de la base, variables d'environnement, surveillance des erreurs
+- [ ] Faire les trois cours comme un élève et noter tout ce qui est confus ou faux
+- [ ] 10 à 20 premiers utilisateurs, retours, corrections
+
+## Phase 4 : engagement et croissance
+
+- [ ] Série de jours, points d'expérience, quête du jour (objectif lié au temps choisi à l'onboarding)
+- [ ] Rappels pour garder les utilisateurs actifs
+- [ ] Contenu en anglais (HTML, CSS, JavaScript)
+- [ ] Monétisation avec paiement Mobile Money
+- [ ] Vérification de l'adresse email
+
+## Phase 5 : plus tard
+
+- [ ] Bureautique : Word, Excel, PowerPoint (nouveau type d'exercice interactif : faux écran, glisser-déposer, remettre dans l'ordre ; écrans dessinés en HTML/CSS ou SVG, pas de lourdes images)
+- [ ] Nouveaux langages : TypeScript, Node.js, PHP, Python, React, Vue.js, Claude Code (chaque langage pose la question de sa vérification côté serveur)
+- [ ] Type d'exercice « dom » corrigé par le serveur
+- [ ] Profil public, chat entre utilisateurs, jeux de mots pour le vocabulaire technique
+- [ ] Assistant IA pour les explications
+- [ ] Connexion Microsoft et Apple
+- [ ] Bac à sable plus fort (conteneur) si l'app grandit
+
+## Méthode, à chaque étape
+
+Plan d'abord (sans rien modifier), validation, branche dédiée, tests qui savent échouer, relecture, fusion dans main avec commit de fusion, push.

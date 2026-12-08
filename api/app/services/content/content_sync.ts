@@ -27,11 +27,38 @@ const LEVEL_POSITIONS: Record<Difficulty, number> = {
   difficile: 3,
 }
 
+/**
+ * Un élément qui passe de publié à dépublié pendant la synchronisation.
+ * `learners` : nombre d'élèves distincts qui ont déjà de la progression
+ * dessus (pour un niveau ou un cours : sur ses leçons, exercices et niveaux).
+ */
+export type UnpublishedItem = {
+  kind: 'cours' | 'niveau' | 'leçon'
+  path: string
+  title: string
+  learners: number
+}
+
 export type SyncReport = {
   created: number
   updated: number
   unpublished: number
   deleted: number
+  unpublishedItems: UnpublishedItem[]
+}
+
+export type SyncOptions = {
+  /** Simulation : tout est calculé dans une transaction annulée à la fin. */
+  dryRun?: boolean
+}
+
+/**
+ * Lancée pour annuler la transaction d'une simulation, en gardant le rapport.
+ */
+class DryRunRollback extends Error {
+  constructor(public report: SyncReport) {
+    super('Simulation : transaction annulée')
+  }
 }
 
 /**
@@ -50,18 +77,27 @@ export type SyncReport = {
  *   chaque exercice doit réussir 100 % de ses vérifications, et son code de
  *   départ doit rester sous le seuil de réussite.
  * - Tout se fait dans une transaction : en cas d'erreur, rien n'est modifié.
+ * - Simulation (`dryRun`) : la synchronisation complète tourne, puis la
+ *   transaction est annulée. Le rapport dit exactement ce qui aurait changé,
+ *   avec la liste des éléments dépubliés et le nombre d'élèves concernés.
  *
  * Utilisée par le seeder et par la commande content:sync.
  */
 export default class ContentSync {
   #client: TransactionClientContract
-  #report: SyncReport = { created: 0, updated: 0, unpublished: 0, deleted: 0 }
+  #report: SyncReport = {
+    created: 0,
+    updated: 0,
+    unpublished: 0,
+    deleted: 0,
+    unpublishedItems: [],
+  }
 
   constructor(client: TransactionClientContract) {
     this.#client = client
   }
 
-  static async run(language: Language, courses: CourseContent[]) {
+  static async run(language: Language, courses: CourseContent[], options: SyncOptions = {}) {
     validateContent(language, courses)
 
     // Solution à 100 %, code de départ sous le seuil de réussite
@@ -70,11 +106,22 @@ export default class ContentSync {
       throw new ContentValidationError(solutionErrors)
     }
 
-    return db.transaction(async (trx) => {
-      const sync = new ContentSync(trx)
-      await sync.#syncCourses(language, courses)
-      return sync.#report
-    })
+    try {
+      return await db.transaction(async (trx) => {
+        const sync = new ContentSync(trx)
+        await sync.#syncCourses(language, courses)
+        if (options.dryRun) {
+          // Lancer une erreur annule la transaction : rien n'est écrit
+          throw new DryRunRollback(sync.#report)
+        }
+        return sync.#report
+      })
+    } catch (error) {
+      if (error instanceof DryRunRollback) {
+        return error.report
+      }
+      throw error
+    }
   }
 
   /**
@@ -92,15 +139,53 @@ export default class ContentSync {
     await model.save()
   }
 
-  async #unpublish(model: Course | Level | Lesson) {
+  async #unpublish(model: Course | Level | Lesson, item: Omit<UnpublishedItem, 'learners'>) {
     if (model.isPublished) {
       model.isPublished = false
       this.#report.unpublished++
+      this.#report.unpublishedItems.push({ ...item, learners: await this.#countLearners(model) })
     } else if (model.$isDirty) {
       this.#report.updated++
     }
     model.useTransaction(this.#client)
     await model.save()
+  }
+
+  /**
+   * Nombre d'élèves distincts qui ont de la progression sur l'élément :
+   * leçon, exercice ou validation de niveau.
+   */
+  async #countLearners(model: Course | Level | Lesson) {
+    const query = this.#client.from('user_progress').countDistinct('user_progress.user_id as total')
+    if (model instanceof Lesson) {
+      query.where('user_progress.lesson_id', model.id)
+    } else {
+      let levelIds: number[] = [model.id]
+      if (model instanceof Course) {
+        const levels = await this.#client.from('levels').select('id').where('course_id', model.id)
+        levelIds = []
+        for (const level of levels) {
+          levelIds.push(level.id)
+        }
+      }
+      if (levelIds.length === 0) {
+        return 0
+      }
+      query.where((progress) => {
+        progress
+          .whereIn('user_progress.level_id', levelIds)
+          .orWhereIn(
+            'user_progress.lesson_id',
+            this.#client.from('lessons').select('id').whereIn('level_id', levelIds)
+          )
+          .orWhereIn(
+            'user_progress.level_exercise_id',
+            this.#client.from('level_exercises').select('id').whereIn('level_id', levelIds)
+          )
+      })
+    }
+    const row = await query.first()
+    return Number(row.total)
   }
 
   async #syncCourses(language: Language, courses: CourseContent[]) {
@@ -136,7 +221,11 @@ export default class ContentSync {
 
     for (const course of existing) {
       if (!kept.has(course.id)) {
-        await this.#unpublish(course)
+        await this.#unpublish(course, {
+          kind: 'cours',
+          path: `${language}/${course.slug}`,
+          title: course.title,
+        })
       }
     }
   }
@@ -164,18 +253,26 @@ export default class ContentSync {
       await this.#save(level)
       kept.add(level.id)
 
-      await this.#syncLessons(level, content.lessons)
+      await this.#syncLessons(
+        level,
+        content.lessons,
+        `${course.language}/${course.slug}/${level.difficulty}`
+      )
       await this.#syncExercise(level, content.exercise)
     }
 
     for (const level of existing) {
       if (!kept.has(level.id)) {
-        await this.#unpublish(level)
+        await this.#unpublish(level, {
+          kind: 'niveau',
+          path: `${course.language}/${course.slug}/${level.difficulty}`,
+          title: level.title,
+        })
       }
     }
   }
 
-  async #syncLessons(level: Level, lessons: LessonContent[]) {
+  async #syncLessons(level: Level, lessons: LessonContent[], levelPath: string) {
     const existing = await Lesson.query({ client: this.#client })
       .where('level_id', level.id)
       .orderBy('position')
@@ -216,7 +313,11 @@ export default class ContentSync {
       if (!kept.has(lesson.id)) {
         position++
         lesson.position = position
-        await this.#unpublish(lesson)
+        await this.#unpublish(lesson, {
+          kind: 'leçon',
+          path: `${levelPath}/${lesson.slug}`,
+          title: lesson.title,
+        })
       }
     }
   }
