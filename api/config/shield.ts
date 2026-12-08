@@ -8,13 +8,19 @@ const shieldConfig = defineConfig({
   csp: {
     /**
      * Enable the Content-Security-Policy header.
+     * L'API ne renvoie que du JSON : elle n'a besoin de rien charger, et ne
+     * doit être affichée dans aucun cadre. La CSP de l'application React
+     * sera définie côté front.
      */
-    enabled: false,
+    enabled: true,
 
     /**
      * Per-resource CSP directives.
      */
-    directives: {},
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
 
     /**
      * Report violations without blocking resources.
