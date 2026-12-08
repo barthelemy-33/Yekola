@@ -1,4 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import type { I18n } from '@adonisjs/i18n'
+import { apiError } from '#services/i18n'
 import LevelExercise from '#models/level_exercise'
 import Enrollment from '#models/enrollment'
 import type User from '#models/user'
@@ -65,16 +67,16 @@ export async function loadExerciseForUser(user: User, exerciseId: number): Promi
   }
 }
 
-export function exerciseAccessError(response: HttpContext['response'], access: ExerciseAccess) {
+export function exerciseAccessError(
+  response: HttpContext['response'],
+  i18n: I18n,
+  access: ExerciseAccess
+) {
   if (access.status === 'not_enrolled') {
-    return response.forbidden({
-      errors: [{ message: 'Enroll in the course first', code: 'E_NOT_ENROLLED' }],
-    })
+    return response.forbidden(apiError(i18n, 'E_NOT_ENROLLED', 'E_NOT_ENROLLED'))
   }
   if (access.status === 'locked') {
-    return response.forbidden({
-      errors: [{ message: 'Validate the previous level first', code: 'E_LOCKED' }],
-    })
+    return response.forbidden(apiError(i18n, 'E_LOCKED', 'E_LOCKED_LEVEL'))
   }
-  return response.notFound({ errors: [{ message: 'Exercise not found', code: 'E_NOT_FOUND' }] })
+  return response.notFound(apiError(i18n, 'E_NOT_FOUND', 'E_NOT_FOUND_EXERCISE'))
 }

@@ -2,6 +2,7 @@ import app from '@adonisjs/core/services/app'
 import { errors as shieldErrors } from '@adonisjs/shield'
 import { errors as limiterErrors } from '@adonisjs/limiter'
 import { SandboxBusyError } from '#services/exercises/js_sandbox'
+import { apiError, i18nFor } from '#services/i18n'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
@@ -22,9 +23,7 @@ export default class HttpExceptionHandler extends ExceptionHandler {
      * attend une erreur JSON : on renvoie donc un 403.
      */
     if (error instanceof shieldErrors.E_BAD_CSRF_TOKEN) {
-      return ctx.response.status(403).send({
-        errors: [{ message: error.message, code: error.code }],
-      })
+      return ctx.response.status(403).send(apiError(i18nFor(ctx), error.code, 'E_BAD_CSRF_TOKEN'))
     }
 
     /**
@@ -36,14 +35,10 @@ export default class HttpExceptionHandler extends ExceptionHandler {
      */
     if (error instanceof limiterErrors.E_TOO_MANY_REQUESTS) {
       ctx.response.header('Retry-After', error.response.availableIn)
+      const seconds = error.response.availableIn
+      const body = apiError(i18nFor(ctx), error.code, 'E_TOO_MANY_REQUESTS', { seconds })
       return ctx.response.status(429).send({
-        errors: [
-          {
-            message: error.message,
-            code: error.code,
-            retryAfter: error.response.availableIn,
-          },
-        ],
+        errors: [{ ...body.errors[0], retryAfter: seconds }],
       })
     }
 
@@ -52,11 +47,14 @@ export default class HttpExceptionHandler extends ExceptionHandler {
      */
     if (error instanceof SandboxBusyError) {
       ctx.response.header('Retry-After', 5)
-      return ctx.response.status(503).send({
-        errors: [{ message: error.message, code: error.code }],
-      })
+      return ctx.response.status(503).send(apiError(i18nFor(ctx), error.code, 'E_BUSY'))
     }
 
+    // Les erreurs d'AdonisJS (identifiants invalides, non connecté…) lisent
+    // ctx.i18n pour traduire leur message : on le pose s'il manque encore.
+    if (!(ctx as Partial<HttpContext>).i18n) {
+      ctx.i18n = i18nFor(ctx)
+    }
     return super.handle(error, ctx)
   }
 

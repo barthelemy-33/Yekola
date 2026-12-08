@@ -1,0 +1,38 @@
+{
+  "shared": {
+    "messages": {
+      "required": "Le champ « {field} » est obligatoire.",
+      "string": "Le champ « {field} » doit être un texte.",
+      "email": "Saisis une adresse email valide.",
+      "minLength": "Le champ « {field} » doit contenir au moins {min} caractères.",
+      "maxLength": "Le champ « {field} » doit contenir au plus {max} caractères.",
+      "enum": "La valeur du champ « {field} » n’est pas autorisée.",
+      "number": "Le champ « {field} » doit être un nombre.",
+      "withoutDecimals": "Le champ « {field} » doit être un nombre entier.",
+      "positive": "Le champ « {field} » doit être un nombre positif.",
+      "boolean": "Le champ « {field} » doit valoir vrai ou faux.",
+      "object": "Le champ « {field} » est mal formé.",
+      "array": "Le champ « {field} » doit être une liste.",
+      "array.minLength": "Le champ « {field} » doit contenir au moins {min} élément(s).",
+      "sameAs": "Le champ « {field} » doit être identique au champ « {otherField} ».",
+      "database.unique": "Cette valeur est déjà utilisée.",
+      "email.database.unique": "Un compte existe déjà avec cet email.",
+      "passwordConfirmation.sameAs": "Les deux mots de passe ne sont pas identiques."
+    },
+    "fields": {
+      "fullName": "nom complet",
+      "email": "email",
+      "password": "mot de passe",
+      "passwordConfirmation": "confirmation du mot de passe",
+      "rememberMe": "se souvenir de moi",
+      "locale": "langue",
+      "language": "langue",
+      "code": "code",
+      "answers": "réponses",
+      "goal": "objectif",
+      "experience": "expérience",
+      "dailyMinutes": "temps par jour",
+      "source": "comment tu as connu Yekola"
+    }
+  }
+}

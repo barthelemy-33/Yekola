@@ -18,7 +18,7 @@ Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 | 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                             | ✅      |
 | 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                              | ✅      |
 | 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                              | ✅      |
-| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN, stats admin, mot de passe oublié, vérification de l'email, revue de sécurité | en cours |
+| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin, mot de passe oublié, vérification de l'email, revue de sécurité | en cours |
 | 9   | Connexion avec Google | à faire |
 
 ## Étape 6 : service de progression (fait)
@@ -127,6 +127,18 @@ chiffres, 8.5 vérification de l'email, 8.6 revue de sécurité.
   progression dessus, puis demande une confirmation.
 - `--force` accepte d'avance, pour les scripts. Sans terminal interactif et
   sans `--force`, une dépublication est refusée et rien n'est écrit.
+
+### 8.2 Messages en français et en anglais ✅
+
+- `@adonisjs/i18n`, traductions dans `api/resources/lang/{fr,en}/*.json`
+  (`errors.json`, `validator.json`). Un test vérifie que chaque clé existe
+  dans les deux langues.
+- Langue : celle du compte connecté, sinon `Accept-Language`, sinon le
+  français (`app/services/i18n.ts`). Les erreurs levées avant le choix de la
+  langue (CSRF) le font dans le gestionnaire d'erreurs.
+- Le `code` des erreurs ne change jamais (le front s'en sert) ; seul le
+  `message` est traduit. Les erreurs du code de l'élève (SyntaxError…)
+  restent celles du moteur JavaScript.
 
 ### Décisions pour la suite de l'étape 8
 

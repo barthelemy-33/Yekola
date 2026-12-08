@@ -55,6 +55,7 @@ export default defineConfig({
     () => import('#providers/api_provider'),
     () => import('#providers/sandbox_provider'),
     () => import('@adonisjs/limiter/limiter_provider'),
+    () => import('@adonisjs/i18n/i18n_provider')
   ],
 
   /*
@@ -105,7 +106,10 @@ export default defineConfig({
   | the production build.
   |
   */
-  metaFiles: [],
+  metaFiles: [{
+    pattern: 'resources/lang/**/*.{json,yaml,yml}',
+    reloadServer: false,
+  }],
 
   hooks: {
     init: [

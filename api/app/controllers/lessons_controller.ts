@@ -30,11 +30,11 @@ export default class LessonsController {
    *
    * 401 : visiteur (middleware auth) ; 404 / 403 : voir loadLessonForUser.
    */
-  async show({ auth, params, response }: HttpContext) {
+  async show({ auth, params, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
     const access = await loadLessonForUser(user, params.id)
     if (access.status !== 'ok') {
-      return lessonAccessError(response, access)
+      return lessonAccessError(response, i18n, access)
     }
     const lesson = access.lesson
     const course = lesson.level.course
@@ -87,18 +87,26 @@ export default class LessonsController {
    * 200 dans tous les cas où la correction a eu lieu (réussite ou échec).
    * 422 si les réponses ne correspondent pas exactement aux questions.
    */
-  async submitQuiz({ auth, params, request, response }: HttpContext) {
+  async submitQuiz({ auth, params, request, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
     const access = await loadLessonForUser(user, params.id)
     if (access.status !== 'ok') {
-      return lessonAccessError(response, access)
+      return lessonAccessError(response, i18n, access)
     }
     const lesson = access.lesson
 
     const { answers } = await request.validateUsing(quizSubmissionValidator)
     const questions = gradableQuestions(lesson)
-    const errors = checkAnswers(questions, answers)
-    if (errors.length > 0) {
+    const answerErrors = checkAnswers(questions, answers)
+    if (answerErrors.length > 0) {
+      const errors = []
+      for (const error of answerErrors) {
+        errors.push({
+          field: error.field,
+          rule: error.rule,
+          message: i18n.t(`errors.${error.rule}`),
+        })
+      }
       return response.unprocessableEntity({ errors })
     }
 
