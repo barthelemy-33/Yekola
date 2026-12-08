@@ -809,7 +809,7 @@ h1 {
         {
           type: 'explication',
           content:
-            'Attention : en CSS, les nombres à virgule s’écrivent avec un **point** (`1.5rem`, jamais `1,5rem`). Et il n’y a **pas d’espace** entre le nombre et l’unité : `18px`, pas `18 px`.',
+            'Attention : en CSS, les **décimales** s’écrivent toujours avec un **point**, jamais avec une virgule : `1.5rem` et non `1,5rem`. Une virgule rend la valeur invalide, et le navigateur ignore la déclaration. Et il n’y a **pas d’espace** entre le nombre et l’unité : `18px`, pas `18 px`.',
         },
       ],
       quiz: [
@@ -1300,12 +1300,12 @@ h1 {
           ],
         },
         {
-          question: 'Pourquoi aucune bordure n’apparaît-elle ? `.carte { border: 2px #8b1e3f; }`',
-          explanation: 'Relis la troisième étape.',
+          question: 'Dans `border: 3px dashed #8b1e3f;`, quelle valeur donne l’épaisseur ?',
+          explanation: 'Relis la première étape : elle présente les trois valeurs d’une bordure.',
           options: [
-            { label: 'Il manque le style du trait, comme `solid`', correct: true },
-            { label: 'Il manque l’unité `px`' },
-            { label: 'La couleur doit être un nom' },
+            { label: '`3px`', correct: true },
+            { label: '`dashed`' },
+            { label: '`#8b1e3f`' },
           ],
         },
         {
@@ -1853,7 +1853,7 @@ a {
         selector: 'h2',
         property: 'font-size',
         values: ['1.5rem'],
-        hint: 'Revois la leçon « La taille du texte » : un point, pas de virgule.',
+        hint: 'Revois la leçon « La taille du texte » : en CSS, les décimales s’écrivent avec un point, jamais avec une virgule.',
       },
       {
         label: 'Les prix sont en gras',
