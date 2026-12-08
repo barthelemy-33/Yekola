@@ -14,6 +14,12 @@ const EQUIPES: JsonValue = [
   { nom: 'US Ngiri', victoires: 1, nuls: 1, defaites: 4 },
 ]
 
+const EQUIPES_LECON = `const equipes = [
+  { nom: "FC Matonge", victoires: 4 },
+  { nom: "AS Lemba", victoires: 2 },
+  { nom: "Kalamu Sport", victoires: 5 },
+];`
+
 const EQUIPES_CODE = `const equipes = [
   { nom: "FC Matonge", victoires: 4, nuls: 1, defaites: 1 },
   { nom: "AS Lemba", victoires: 2, nuls: 3, defaites: 1 },
@@ -429,8 +435,9 @@ console.log(communes.indexOf("Kalamu"));`,
         {
           type: 'exemple',
           content:
-            'On donne la fonction `estLemba` **sans parenthèses**, comme avec `addEventListener`. La console affiche `2`.',
-          code: `function estLemba(equipe) {
+            'Avec les équipes du championnat, on donne la fonction `estLemba` **sans parenthèses**, comme avec `addEventListener`. La console affiche `2`.',
+          code: `const equipes = [{ nom: "FC Matonge", victoires: 4 }, { nom: "AS Lemba", victoires: 2 }];
+function estLemba(equipe) {
   return equipe.nom === "AS Lemba";
 }
 const trouvee = equipes.find(estLemba);
@@ -516,7 +523,8 @@ const nouveauxPrix = prix.map(avecLivraison);`,
           type: 'exemple',
           content:
             'Transformer des objets : on garde seulement les noms des équipes, `["FC Matonge", "AS Lemba", "Kalamu Sport"]`.',
-          code: `function nomDe(equipe) {
+          code: `${EQUIPES_LECON}
+function nomDe(equipe) {
   return equipe.nom;
 }
 const noms = equipes.map(nomDe);`,
@@ -611,7 +619,8 @@ const reussies = notes.filter(estReussie);`,
           type: 'exemple',
           content:
             'Avec des objets : on garde les équipes qui ont au moins 4 victoires, ici FC Matonge et Kalamu Sport.',
-          code: `function estQualifiee(equipe) {
+          code: `${EQUIPES_LECON}
+function estQualifiee(equipe) {
   return equipe.victoires >= 4;
 }
 const qualifiees = equipes.filter(estQualifiee);`,
@@ -625,8 +634,9 @@ const qualifiees = equipes.filter(estQualifiee);`,
         {
           type: 'exemple',
           content:
-            'On peut enchaîner : `filter` garde les bonnes équipes, puis `map` récupère leurs noms (avec `nomDe`, vue dans la leçon précédente). Résultat : `["FC Matonge", "Kalamu Sport"]`.',
-          code: 'const nomsQualifies = equipes.filter(estQualifiee).map(nomDe);',
+            'On peut enchaîner : `filter` garde les bonnes équipes, puis `map` récupère leurs noms avec `nomDe`, une fonction qui renvoie le nom d’une équipe. Résultat : `["FC Matonge", "Kalamu Sport"]`.',
+          code: `function nomDe(equipe) { return equipe.nom; }
+const nomsQualifies = equipes.filter(estQualifiee).map(nomDe);`,
           codeLanguage: 'js',
         },
       ],
@@ -721,7 +731,8 @@ nombres.sort(croissant);`,
           type: 'exemple',
           content:
             '`b - a` trie du plus grand au plus petit. `equipes.slice()` fait d’abord une **copie** du tableau, pour ne pas modifier l’original.',
-          code: `function parVictoires(a, b) {
+          code: `${EQUIPES_LECON}
+function parVictoires(a, b) {
   return b.victoires - a.victoires;
 }
 const classement = equipes.slice().sort(parVictoires);`,
@@ -755,7 +766,7 @@ const classement = equipes.slice().sort(parVictoires);`,
         },
         {
           question:
-            'Avec les équipes de la leçon « Les tableaux d’objets », quelle équipe est en premier après le tri de la quatrième étape ?',
+            'Avec les équipes et le tri de la quatrième étape, quelle équipe est en premier dans `classement` ?',
           explanation: 'Relis la quatrième étape.',
           options: [
             { label: 'Kalamu Sport', correct: true },
@@ -802,6 +813,12 @@ const classement = equipes.slice().sort(parVictoires);`,
         },
         {
           type: 'exemple',
+          content: 'Les exemples de cette leçon utilisent ces équipes :',
+          code: EQUIPES_LECON,
+          codeLanguage: 'js',
+        },
+        {
+          type: 'exemple',
           content:
             'L’accumulateur part de `0`, et chaque tour ajoute les victoires d’une équipe : la console affiche `11`.',
           code: `let totalVictoires = 0;
@@ -838,18 +855,18 @@ for (const equipe of equipes) {
         {
           question:
             'Qu’affiche `let s = 0; for (const n of [4, 1, 5]) { s += n; } console.log(s);` ?',
-          explanation: 'Relis la deuxième étape.',
+          explanation: 'Relis la troisième étape.',
           options: [{ label: '`10`', correct: true }, { label: '`5`' }, { label: '`3`' }],
         },
         {
           question: 'Complète le départ de l’accumulateur pour un total : `let total = ___;`',
-          explanation: 'Relis la deuxième étape.',
+          explanation: 'Relis la troisième étape.',
           options: [{ label: '`0`', correct: true }, { label: '`""`' }, { label: '`[]`' }],
         },
         {
           question:
             'Pourquoi la moyenne donne-t-elle `NaN` ? `const notes = []; let total = 0; console.log(total / notes.length);`',
-          explanation: 'Relis la quatrième étape.',
+          explanation: 'Relis la cinquième étape.',
           options: [
             { label: 'Le tableau est vide : on divise 0 par 0', correct: true },
             { label: 'Il manque `Math.max`' },
@@ -905,8 +922,10 @@ const doublerVite = (n) => n * 2;`,
         },
         {
           type: 'exemple',
-          content: 'Avec `filter`, la fonction de test s’écrit directement à l’intérieur :',
-          code: 'const reussies = notes.filter((note) => note >= 10);',
+          content:
+            'Avec `filter`, la fonction de test s’écrit directement à l’intérieur : `reussies` vaut `[12, 15]`.',
+          code: `const notes = [12, 7, 15];
+const reussies = notes.filter((note) => note >= 10);`,
           codeLanguage: 'js',
         },
         {
@@ -1088,7 +1107,8 @@ gagnant = null;`,
         {
           type: 'exemple',
           content: 'On vérifie le résultat de `find` avant de s’en servir :',
-          code: `const trouvee = equipes.find((e) => e.nom === "US Ngiri");
+          code: `const equipes = [{ nom: "FC Matonge", victoires: 4 }];
+const trouvee = equipes.find((e) => e.nom === "US Ngiri");
 if (trouvee === undefined) {
   console.log("Équipe introuvable");
 } else {
@@ -1192,7 +1212,8 @@ if (trouvee === undefined) {
         {
           type: 'exemple',
           content: 'Avec `break`, seul le bon cas s’exécute :',
-          code: `switch (jour) {
+          code: `const jour = "samedi";
+switch (jour) {
   case "samedi":
     console.log("Match");
     break;
@@ -1557,8 +1578,9 @@ const apres = { ...avant, victoires: 3 };`,
         {
           type: 'exemple',
           content:
-            'L’**opérateur ternaire** `condition ? valeurA : valeurB` donne `valeurA` si la condition est vraie, sinon `valeurB`. Avec `points` qui vaut 13, `statut` vaut « qualifiée ».',
-          code: 'const statut = points >= 10 ? "qualifiée" : "éliminée";',
+            'L’**opérateur ternaire** `condition ? valeurA : valeurB` donne `valeurA` si la condition est vraie, sinon `valeurB`. Ici, `points` vaut 13, donc `statut` vaut « qualifiée ».',
+          code: `const points = 13;
+const statut = points >= 10 ? "qualifiée" : "éliminée";`,
           codeLanguage: 'js',
         },
         {
