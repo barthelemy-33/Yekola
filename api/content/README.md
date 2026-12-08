@@ -90,14 +90,20 @@ qui apprennent sur téléphone avec une connexion parfois lente.
 - **Vérifications des exercices** (type `ExerciseCheck` dans `app/types/content.ts`) :
   - HTML : `html_element_exists`, `html_element_count`, `html_element_text`, `html_attribute` ;
   - CSS : `css_rule_exists`, `css_property` (avec `values` : toutes les écritures
-    acceptées, par exemple `['red', '#ff0000', '#f00']`) ;
+    acceptées, par exemple `['red', '#ff0000', '#f00']`). Le champ facultatif
+    `media` (par exemple `'(min-width: 768px)'`) limite la vérification aux
+    règles écrites dans ce `@media` ; sans `media`, seules comptent les règles
+    écrites hors de tout `@media`. Un sélecteur vérifié s'écrit seul (`th`,
+    pas `th, td`) ;
   - JS (logique uniquement, pas de DOM) : `js_function_returns`,
     `js_variable_equals`, `js_console_output`.
 
   Le `label` est montré à l'élève : il décrit l'objectif sans donner la solution.
   Le `hint` facultatif n'apparaît que si la vérification échoue.
-- **Exercices CSS** : `previewHtml` donne le HTML fixe sur lequel s'applique le
-  CSS de l'élève (aperçu).
+- **Exercices CSS** : `previewHtml` (obligatoire) donne le HTML fixe sur lequel
+  s'applique le CSS de l'élève (aperçu). Chaque sélecteur vérifié doit viser au
+  moins un élément de cette page (les pseudo-classes d'état comme `:hover`, et
+  les pseudo-éléments comme `::before`, sont ignorés pour cette recherche).
 - **La solution doit réussir 100 % des vérifications**, sinon la synchronisation
   est refusée : c'est la garantie que les vérifications sont bien écrites.
 - **Le code de départ ne doit pas réussir l'exercice** (score sous le seuil,

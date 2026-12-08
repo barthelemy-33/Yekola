@@ -139,6 +139,78 @@ test.group('Contenu | validateContent', () => {
     assert.include(errors, 'lines doit être une liste de textes')
   })
 
+  test('exercice CSS : chaque sélecteur vérifié vise un élément de l’aperçu', ({ assert }) => {
+    const content = sampleContent()
+    const exercise = firstLevel(content).exercise
+    exercise.language = 'css'
+    exercise.previewHtml =
+      '<nav><a href="#">Accueil</a></nav><h1>Titre</h1><p class="prix">1 000 FC</p>'
+    exercise.solution = 'h1 { color: red }'
+    exercise.checks = [
+      { label: 'ok', kind: 'css_rule_exists', selector: 'h1' },
+      { label: 'ok', kind: 'css_rule_exists', selector: '.prix' },
+      { label: 'ok', kind: 'css_rule_exists', selector: 'nav > a' },
+      // pseudo-classes d'état et pseudo-éléments ignorés pour la recherche
+      { label: 'ok', kind: 'css_rule_exists', selector: 'a:hover' },
+      { label: 'ok', kind: 'css_rule_exists', selector: 'nav a:focus-visible' },
+      { label: 'ok', kind: 'css_rule_exists', selector: 'p::before' },
+      { label: 'ok', kind: 'css_rule_exists', selector: ':root' },
+      {
+        label: 'ok',
+        kind: 'css_property',
+        selector: 'h1',
+        property: 'color',
+        media: '(min-width: 1px)',
+      },
+      // aucun élément visé
+      { label: 'x', kind: 'css_rule_exists', selector: 'table' },
+      { label: 'x', kind: 'css_rule_exists', selector: '.promo' },
+      { label: 'x', kind: 'css_rule_exists', selector: 'h1 > a' },
+      // impossible à chercher
+      { label: 'x', kind: 'css_rule_exists', selector: 'h1[' },
+    ]
+
+    const errors = errorsOf(() => validateContent('fr', content))
+    assert.deepEqual(errors, [
+      "fr/html/debutant/exercice : vérification 9 : le sélecteur « table » ne vise aucun élément de la page d'aperçu",
+      "fr/html/debutant/exercice : vérification 10 : le sélecteur « .promo » ne vise aucun élément de la page d'aperçu",
+      "fr/html/debutant/exercice : vérification 11 : le sélecteur « h1 > a » ne vise aucun élément de la page d'aperçu",
+      "fr/html/debutant/exercice : vérification 12 : sélecteur « h1[ » impossible à chercher dans la page d'aperçu",
+    ])
+  })
+
+  test('exercice CSS sans page d’aperçu refusé', ({ assert }) => {
+    const content = sampleContent()
+    const exercise = firstLevel(content).exercise
+    exercise.language = 'css'
+    exercise.checks = [{ label: 'x', kind: 'css_rule_exists', selector: 'h1' }]
+
+    const errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'previewHtml manquant')
+  })
+
+  test('media : réservé aux vérifications CSS, jamais vide', ({ assert }) => {
+    const content = sampleContent()
+    const checks = firstLevel(content).exercise.checks as unknown as Record<string, unknown>[]
+    checks.push({
+      label: 'x',
+      kind: 'html_element_exists',
+      selector: 'h1',
+      media: '(min-width: 1px)',
+    })
+
+    let errors = errorsOf(() => validateContent('fr', content)).join('\n')
+    assert.include(errors, 'media est réservé aux vérifications CSS')
+
+    const cssContent = sampleContent()
+    const exercise = firstLevel(cssContent).exercise
+    exercise.language = 'css'
+    exercise.previewHtml = '<h1>x</h1>'
+    exercise.checks = [{ label: 'x', kind: 'css_rule_exists', selector: 'h1', media: ' ' }]
+    errors = errorsOf(() => validateContent('fr', cssContent)).join('\n')
+    assert.include(errors, 'media vide')
+  })
+
   test('previewHtml réservé aux exercices CSS', ({ assert }) => {
     const content = sampleContent()
     firstLevel(content).exercise.previewHtml = '<h1>x</h1>'
