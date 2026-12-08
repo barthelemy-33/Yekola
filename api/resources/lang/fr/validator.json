@@ -17,7 +17,8 @@
       "sameAs": "Le champ « {field} » doit être identique au champ « {otherField} ».",
       "database.unique": "Cette valeur est déjà utilisée.",
       "email.database.unique": "Un compte existe déjà avec cet email.",
-      "passwordConfirmation.sameAs": "Les deux mots de passe ne sont pas identiques."
+      "passwordConfirmation.sameAs": "Les deux mots de passe ne sont pas identiques.",
+      "regex": "Le champ « {field} » n’a pas le bon format."
     },
     "fields": {
       "fullName": "nom complet",

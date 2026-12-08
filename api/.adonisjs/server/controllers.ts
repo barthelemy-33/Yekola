@@ -13,4 +13,5 @@ export const controllers = {
   Exercises: () => import('#controllers/exercises_controller'),
   Lessons: () => import('#controllers/lessons_controller'),
   Onboarding: () => import('#controllers/onboarding_controller'),
+  Passwords: () => import('#controllers/passwords_controller'),
 }

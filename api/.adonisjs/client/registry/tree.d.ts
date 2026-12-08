@@ -6,6 +6,10 @@ export interface ApiDefinition {
   auth: {
     signup: typeof routes['auth.signup']
     login: typeof routes['auth.login']
+    password: {
+      forgot: typeof routes['auth.password.forgot']
+      reset: typeof routes['auth.password.reset']
+    }
     logout: typeof routes['auth.logout']
     me: typeof routes['auth.me']
   }

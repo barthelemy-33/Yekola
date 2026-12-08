@@ -38,4 +38,24 @@ export default await Env.create(new URL('../', import.meta.url), {
   |----------------------------------------------------------
   */
   LIMITER_STORE: Env.schema.enum(['database', 'memory'] as const),
+
+  /*
+  |----------------------------------------------------------
+  | Emails : Mailpit (smtp) en développement, Brevo en production
+  |----------------------------------------------------------
+  */
+  MAIL_MAILER: Env.schema.enum(['smtp', 'brevo'] as const),
+  MAIL_FROM_NAME: Env.schema.string(),
+  MAIL_FROM_ADDRESS: Env.schema.string({ format: 'email' }),
+  SMTP_HOST: Env.schema.string.optional(),
+  SMTP_PORT: Env.schema.number.optional(),
+  BREVO_API_KEY: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Codes envoyés par email (mot de passe oublié, vérification) : clé du
+  | HMAC qui protège les codes en base. Différente de APP_KEY.
+  |----------------------------------------------------------
+  */
+  EMAIL_CODE_SECRET: Env.schema.secret(),
 })

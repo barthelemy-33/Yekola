@@ -17,7 +17,8 @@
       "sameAs": "The “{field}” field must match the “{otherField}” field.",
       "database.unique": "This value is already in use.",
       "email.database.unique": "An account already exists with this email.",
-      "passwordConfirmation.sameAs": "The two passwords do not match."
+      "passwordConfirmation.sameAs": "The two passwords do not match.",
+      "regex": "The “{field}” field does not have the right format."
     },
     "fields": {
       "fullName": "full name",
