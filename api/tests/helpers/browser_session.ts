@@ -85,6 +85,10 @@ export class BrowserSession {
     return this.#cookies.has(name)
   }
 
+  cookieValue(name: string) {
+    return this.#cookies.get(name)
+  }
+
   /**
    * Simule l'expiration de la session : le navigateur n'a plus que
    * ses autres cookies (par exemple « se souvenir de moi »).

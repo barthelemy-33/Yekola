@@ -2,6 +2,28 @@ import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig, syncDestination, targets } from '@adonisjs/core/logger'
 
+export const REDACTED_PATHS = [
+  'password',
+  'passwordConfirmation',
+  'token',
+  'code',
+  '*.password',
+  '*.passwordConfirmation',
+  '*.token',
+  'body.code',
+  '*.body.code',
+  'cookie',
+  'authorization',
+  '*.cookie',
+  '*.authorization',
+  '*["x-csrf-token"]',
+  '*["set-cookie"]',
+  '*.headers.cookie',
+  '*.headers.authorization',
+  '*.headers["x-csrf-token"]',
+  '*.headers["set-cookie"]',
+]
+
 const loggerConfig = defineConfig({
   /**
    * Default logger name used by ctx.logger and app logger calls.
@@ -24,6 +46,17 @@ const loggerConfig = defineConfig({
        * Minimum level to output (trace, debug, info, warn, error, fatal).
        */
       level: env.get('LOG_LEVEL'),
+
+      /**
+       * Les secrets ne doivent jamais arriver dans les journaux : s'ils sont
+       * passés au logger par erreur, ils sont remplacés par « [masqué] ».
+       * (`code` seulement dans un corps de requête : le `code` des erreurs,
+       * comme E_ROW_NOT_FOUND, reste visible.)
+       */
+      redact: {
+        paths: REDACTED_PATHS,
+        censor: '[masqué]',
+      },
 
       /**
        * Use sync destination in non-production for immediate flush.

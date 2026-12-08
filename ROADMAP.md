@@ -7,19 +7,19 @@ l'instant).
 
 Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 
-| #   | Étape                                                                                                                                           | État     |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                                                         | ✅       |
-| —   | Rôles utilisateur / admin, statistiques admin                                                                                                   | ✅       |
-| 1   | Tables des cours et de la progression, `content:sync`                                                                                           | ✅       |
-| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                                                                      | ✅       |
-| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                                                                  | ✅       |
-| 4   | Correction du QCM côté serveur (80 %), explications après correction                                                                            | ✅       |
-| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                                                                    | ✅       |
-| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                                                                     | ✅       |
-| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                     | ✅       |
-| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email ✅, revue de sécurité | en cours |
-| 9   | Connexion avec Google                                                                                                                           | à faire  |
+| #   | Étape                                                                                                                                              | État    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                                                            | ✅      |
+| —   | Rôles utilisateur / admin, statistiques admin                                                                                                      | ✅      |
+| 1   | Tables des cours et de la progression, `content:sync`                                                                                              | ✅      |
+| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                                                                         | ✅      |
+| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                                                                     | ✅      |
+| 4   | Correction du QCM côté serveur (80 %), explications après correction                                                                               | ✅      |
+| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                                                                       | ✅      |
+| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                                                                        | ✅      |
+| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                        | ✅      |
+| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email ✅, revue de sécurité ✅ | ✅      |
+| 9   | Connexion avec Google                                                                                                                              | à faire |
 
 ## Étape 6 : service de progression (fait)
 
@@ -111,7 +111,7 @@ simultanés pour 3 élèves. Stable sur 10 lancements du fichier et 5 de la
 suite complète (2026-12-06), et il détecte bien une version naïve
 « chercher puis créer ».
 
-## Étape 8 : finitions (en cours)
+## Étape 8 : finitions (fait)
 
 Ordre : 8.1 protection de `content:sync`, 8.2 messages en français et en
 anglais, 8.3 statistiques admin, 8.4 mot de passe oublié par code à 6
@@ -201,6 +201,46 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
   relier Google (étape 9) et plus tard pour le paiement.
 - Les comptes jamais vérifiés sont gardés, sans suppression automatique.
 
+### 8.6 Revue de sécurité ✅
+
+- **npm audit** : 0 vulnérabilité. `npm run audit:prod` vérifie les
+  dépendances de production (`@japa/api-client` est passé en dépendance de
+  développement).
+- **Cookies** : session et « se souvenir de moi » en `HttpOnly`,
+  `SameSite=Lax` (nécessaire au retour de Google), `Secure` en production,
+  sans `Domain`. Nouvel identifiant de session à la connexion. Pas de cookie
+  `XSRF-TOKEN` (le token passe par `GET /api/csrf-token`).
+- **Variables d'environnement** (`app/services/env_rules.ts`) : le serveur
+  refuse de démarrer si `APP_KEY` ou `EMAIL_CODE_SECRET` fait moins de
+  32 caractères, si `MAIL_MAILER=brevo` n'a pas de `BREVO_API_KEY`, ou si la
+  production n'a pas `SESSION_DRIVER` et `LIMITER_STORE` sur `database`.
+- **Journaux** : les champs `password`, `passwordConfirmation`, `token`,
+  `code` (de la requête), `cookie`, `authorization`, `x-csrf-token` et
+  `set-cookie` sont remplacés par `[masqué]` (`config/logger.ts`). Un test
+  provoque une panne pendant une réinitialisation et vérifie que les journaux
+  ne contiennent ni code, ni mot de passe, ni cookie, ni token CSRF.
+- **En-têtes** : CSP `default-src 'none'; frame-ancestors 'none'` (l'API ne
+  renvoie que du JSON), `X-Frame-Options: DENY`, `nosniff`, HSTS 180 jours,
+  `Referrer-Policy: no-referrer`, et `Cache-Control: no-store` sur
+  `/api/auth/*`, `/api/account/*`, `/api/admin/*` et `/api/csrf-token`
+  (ordinateurs partagés).
+- **CORS désactivé** : le front et l'API sont sur le même domaine (proxy
+  Vite en développement, reverse proxy en production).
+- **Accepté** : l'inscription révèle qu'un email est déjà pris (limitée à
+  30 requêtes par minute par IP).
+
+Dépendances à surveiller, par ordre de priorité :
+
+1. `quickjs-emscripten-core` et `@jitl/quickjs-wasmfile-release-sync` : le
+   bac à sable qui exécute le code des élèves. **Suivre leurs mises à jour de
+   sécurité en priorité** et les appliquer vite.
+2. `@adonisjs/auth`, `@adonisjs/session`, `@adonisjs/shield` : connexion,
+   sessions, CSRF.
+3. `htmlparser2`, `css-tree`, `css-select`, `domhandler`, `domutils` : ils
+   lisent le HTML et le CSS des élèves.
+4. `@vinejs/vine` (validation), `pg` et `@adonisjs/lucid` (base),
+   `@adonisjs/mail` (nodemailer).
+
 ### Décisions pour la suite de l'étape 8
 
 - **Langue des messages** : celle du compte, sinon `Accept-Language`, sinon
@@ -229,6 +269,12 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
   adresse IP (cybercafés, réseaux mobiles derrière un même NAT, écoles). Revoir
   les seuils par IP avec les vrais chiffres, et vérifier que `request.ip()`
   donne bien l'IP du client derrière le reverse proxy (`trustProxy`).
+- **CORS** : désactivé, car le front et l'API sont sur le même domaine. Si
+  un jour ils sont sur deux domaines, il faudra réactiver CORS avec une liste
+  précise d'origines autorisées (jamais `origin: true` avec les cookies), et
+  revoir `SameSite` des cookies.
+- **Avant chaque déploiement** : lancer `npm run audit:prod` dans `api/`, et
+  appliquer en priorité les mises à jour de sécurité de QuickJS.
 
 ## Étape 9 : connexion avec Google (à faire)
 
@@ -332,7 +378,7 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
 
 ## Phase 1 : finir le backend du MVP
 
-- [ ] Étape 8 : finitions
+- [x] Étape 8 : finitions
   - protection de content:sync (--dry-run, confirmation avant de dépublier, --force)
   - messages d'erreur en français et en anglais selon la langue du compte
   - statistiques admin enrichies (inscriptions, cours suivis, progression moyenne, leçons où les élèves abandonnent, QCM les plus ratés, réponses d'onboarding)
@@ -359,6 +405,7 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
 ## Phase 3 : mise en ligne et premiers utilisateurs
 
 - [ ] Hébergement, nom de domaine, HTTPS, sauvegardes de la base, variables d'environnement, surveillance des erreurs
+- [ ] `npm run audit:prod` avant chaque déploiement (QuickJS en priorité)
 - [ ] Revoir les limites par IP (réseaux partagés : cybercafés, réseaux mobiles) et `trustProxy` derrière le reverse proxy
 - [ ] Faire les trois cours comme un élève et noter tout ce qui est confus ou faux
 - [ ] 10 à 20 premiers utilisateurs, retours, corrections

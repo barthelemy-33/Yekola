@@ -10,8 +10,9 @@
 */
 
 import { Env } from '@adonisjs/core/env'
+import { envProblems } from '../app/services/env_rules.js'
 
-export default await Env.create(new URL('../', import.meta.url), {
+const env = await Env.create(new URL('../', import.meta.url), {
   // Node
   NODE_ENV: Env.schema.enum(['development', 'production', 'test'] as const),
   PORT: Env.schema.number(),
@@ -49,7 +50,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   MAIL_FROM_ADDRESS: Env.schema.string({ format: 'email' }),
   SMTP_HOST: Env.schema.string.optional(),
   SMTP_PORT: Env.schema.number.optional(),
-  BREVO_API_KEY: Env.schema.string.optional(),
+  BREVO_API_KEY: Env.schema.secret.optional(),
 
   /*
   |----------------------------------------------------------
@@ -59,3 +60,21 @@ export default await Env.create(new URL('../', import.meta.url), {
   */
   EMAIL_CODE_SECRET: Env.schema.secret(),
 })
+
+/**
+ * Règles qui portent sur plusieurs variables (app/services/env_rules.ts)
+ */
+const problems = envProblems({
+  NODE_ENV: env.get('NODE_ENV'),
+  APP_KEY: env.get('APP_KEY').release(),
+  EMAIL_CODE_SECRET: env.get('EMAIL_CODE_SECRET').release(),
+  MAIL_MAILER: env.get('MAIL_MAILER'),
+  BREVO_API_KEY: env.get('BREVO_API_KEY')?.release(),
+  SESSION_DRIVER: env.get('SESSION_DRIVER'),
+  LIMITER_STORE: env.get('LIMITER_STORE'),
+})
+if (problems.length > 0) {
+  throw new Error(`Configuration invalide (.env) :\n- ${problems.join('\n- ')}`)
+}
+
+export default env
