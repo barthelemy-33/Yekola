@@ -1595,13 +1595,16 @@ a:focus {
 
   exercise: {
     title: 'La page de l’école, du téléphone à l’ordinateur',
-    instructions: `Adapte la page de l’école « Les Étoiles » avec ces valeurs :
+    instructions: `Adapte la page de l’école « Les Étoiles », du téléphone à l’ordinateur, avec ces valeurs.
+Pour le téléphone (hors de tout \`@media\`) :
 - dans \`:root\`, la variable \`--couleur-principale\` vaut \`#1e6091\` ;
 - l’en-tête (\`header\`) : le fond \`var(--couleur-principale)\`, et il reste collé en haut (\`position: sticky\` et \`top: 0\`) ;
 - le contenu principal (\`main\`) : une grille d’une seule colonne (\`1fr\`) ;
-- à partir de \`768px\` de large, dans \`@media (min-width: 768px)\` : \`main\` passe à \`repeat(2, 1fr)\` ;
-- les images : jamais plus larges que leur conteneur (\`100%\`) ;
-- les liens : une transition \`background-color 0.3s\`, et au focus (\`a:focus\`) le contour \`3px solid #ffbf47\`.`,
+- au focus, les liens (\`a:focus\`) ont le contour \`3px solid #ffbf47\`.
+
+À partir de \`768px\` de large, dans \`@media (min-width: 768px)\` :
+- \`main\` passe à deux colonnes, \`repeat(2, 1fr)\`, avec un espace (\`gap\`) de \`32px\` ;
+- le menu (\`nav\`) passe en flexbox (\`display: flex\`), avec un espace (\`gap\`) de \`16px\` entre les liens.`,
     language: 'css',
     previewHtml: `<!DOCTYPE html>
 <html lang="fr">
@@ -1639,7 +1642,9 @@ a:focus {
   </body>
 </html>
 `,
-    starterCode: `/* 1. Les variables */
+    starterCode: `/* ===== Téléphone ===== */
+
+/* 1. Les variables */
 :root {
 
 }
@@ -1649,30 +1654,27 @@ header {
 
 }
 
-/* 3. Le contenu principal, sur téléphone */
+/* 3. Le contenu principal */
 main {
 
 }
 
-/* 4. Le contenu principal, sur les grands écrans */
+/* 4. Les liens au focus */
+a:focus {
+
+}
+
+/* ===== Grands écrans ===== */
 @media (min-width: 768px) {
+  /* 5. Le contenu principal */
   main {
 
   }
-}
 
-/* 5. Les images */
-img {
+  /* 6. Le menu */
+  nav {
 
-}
-
-/* 6. Les liens */
-a {
-
-}
-
-a:focus {
-
+  }
 }
 `,
     checks: [
@@ -1701,14 +1703,6 @@ a:focus {
         hint: 'Revois la leçon « Le positionnement ».',
       },
       {
-        label: 'L’en-tête se colle tout en haut',
-        kind: 'css_property',
-        selector: 'header',
-        property: 'top',
-        values: ['0', '0px'],
-        hint: 'Revois la leçon « Le positionnement » : un élément collant a besoin de `top`.',
-      },
-      {
         label: 'Le contenu principal est une grille',
         kind: 'css_property',
         selector: 'main',
@@ -1722,32 +1716,7 @@ a:focus {
         selector: 'main',
         property: 'grid-template-columns',
         values: ['1fr'],
-        hint: 'Revois la leçon « Grid : des colonnes souples ».',
-      },
-      {
-        label: 'À partir de `768px`, la grille a deux colonnes égales',
-        kind: 'css_property',
-        media: '(min-width: 768px)',
-        selector: 'main',
-        property: 'grid-template-columns',
-        values: ['repeat(2, 1fr)', '1fr 1fr'],
-        hint: 'Revois la leçon « Les media queries » : la règle se place dans le `@media`.',
-      },
-      {
-        label: 'Les images ne dépassent jamais leur conteneur',
-        kind: 'css_property',
-        selector: 'img',
-        property: 'max-width',
-        values: ['100%'],
-        hint: 'Revois la leçon « Des images adaptées ».',
-      },
-      {
-        label: 'Le fond des liens change avec une transition de 0,3 seconde',
-        kind: 'css_property',
-        selector: 'a',
-        property: 'transition',
-        values: ['background-color 0.3s', 'background-color .3s', 'background-color 300ms'],
-        hint: 'Revois la leçon « Les transitions » : la propriété, puis la durée.',
+        hint: 'Revois la leçon « Grid : des colonnes souples ». Cette règle va hors du `@media`.',
       },
       {
         label: 'Le lien qui a le focus a un contour `3px solid #ffbf47`',
@@ -1764,8 +1733,46 @@ a:focus {
         ],
         hint: 'Revois la leçon « Accessibilité visuelle ».',
       },
+      {
+        label: 'À partir de `768px`, la grille a deux colonnes égales',
+        kind: 'css_property',
+        media: '(min-width: 768px)',
+        selector: 'main',
+        property: 'grid-template-columns',
+        values: ['repeat(2, 1fr)', '1fr 1fr'],
+        hint: 'Revois la leçon « Les media queries » : la règle se place dans le `@media`.',
+      },
+      {
+        label: 'À partir de `768px`, les cases de la grille sont espacées de `32px`',
+        kind: 'css_property',
+        media: '(min-width: 768px)',
+        selector: 'main',
+        property: 'gap',
+        values: ['32px'],
+        hint: 'Revois la leçon « Grid : des colonnes souples ». Cette règle va dans le `@media`.',
+      },
+      {
+        label: 'À partir de `768px`, le menu est en flexbox',
+        kind: 'css_property',
+        media: '(min-width: 768px)',
+        selector: 'nav',
+        property: 'display',
+        values: ['flex'],
+        hint: 'Revois la leçon « Les media queries » et le niveau intermédiaire sur flexbox.',
+      },
+      {
+        label: 'À partir de `768px`, les liens du menu sont espacés de `16px`',
+        kind: 'css_property',
+        media: '(min-width: 768px)',
+        selector: 'nav',
+        property: 'gap',
+        values: ['16px'],
+        hint: 'Revois la leçon « Flexbox : espacer et passer à la ligne » du niveau intermédiaire.',
+      },
     ],
-    solution: `/* 1. Les variables */
+    solution: `/* ===== Téléphone ===== */
+
+/* 1. Les variables */
 :root {
   --couleur-principale: #1e6091;
 }
@@ -1777,31 +1784,30 @@ header {
   top: 0;
 }
 
-/* 3. Le contenu principal, sur téléphone */
+/* 3. Le contenu principal */
 main {
   display: grid;
   grid-template-columns: 1fr;
 }
 
-/* 4. Le contenu principal, sur les grands écrans */
-@media (min-width: 768px) {
-  main {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* 5. Les images */
-img {
-  max-width: 100%;
-}
-
-/* 6. Les liens */
-a {
-  transition: background-color 0.3s;
-}
-
+/* 4. Les liens au focus */
 a:focus {
   outline: 3px solid #ffbf47;
+}
+
+/* ===== Grands écrans ===== */
+@media (min-width: 768px) {
+  /* 5. Le contenu principal */
+  main {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+  }
+
+  /* 6. Le menu */
+  nav {
+    display: flex;
+    gap: 16px;
+  }
 }
 `,
   },
