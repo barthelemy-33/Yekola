@@ -5,6 +5,7 @@ import { lessonAccessError, loadLessonForUser } from '#services/lesson_access'
 import { checkAnswers, gradeQuiz, type GradableQuestion } from '#services/quiz_grader'
 import { lessonProgressOf, recordQuizAttempt, touchEnrollment } from '#services/lesson_progress'
 import { quizSubmissionValidator } from '#validators/quiz'
+import { recordQuestionStats } from '#services/quiz_question_stats'
 import type Lesson from '#models/lesson'
 import { loadCourseProgress, unlockedLesson } from '#services/course_progress'
 
@@ -114,6 +115,7 @@ export default class LessonsController {
 
     const progress = await db.transaction(async (trx) => {
       const recorded = await recordQuizAttempt(trx, user.id, lesson.id, grade.score, grade.passed)
+      await recordQuestionStats(trx, grade.results)
       await touchEnrollment(trx, access.enrollment.id)
       return recorded
     })

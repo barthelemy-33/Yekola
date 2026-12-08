@@ -205,7 +205,17 @@ export function exerciseLevelIn(progress: CourseProgress, exerciseId: number) {
  * requêtes (niveaux, leçons, exercices, progression).
  * Sans utilisateur (visiteur, non-inscrit) : état d'un nouvel élève.
  */
-export async function loadCourseProgress(userId: number | null, courseId: number) {
+type CourseStructure = {
+  levels: ProgressInput['levels']
+  lessonIds: number[]
+  exerciseIds: number[]
+  levelIds: number[]
+}
+
+/**
+ * Structure publiée d'un cours (niveaux, leçons, exercices), sans progression.
+ */
+async function loadCourseStructure(courseId: number): Promise<CourseStructure> {
   const levels = await Level.query()
     .where('course_id', courseId)
     .where('is_published', true)
@@ -213,28 +223,20 @@ export async function loadCourseProgress(userId: number | null, courseId: number
     .preload('lessons', (lessons) => lessons.where('is_published', true).orderBy('position'))
     .preload('exercise')
 
-  const input: ProgressInput = {
-    levels: [],
-    completedLessonIds: new Set(),
-    completedExerciseIds: new Set(),
-    validatedLevels: new Map(),
-  }
-  const lessonIds: number[] = []
-  const exerciseIds: number[] = []
-  const levelIds: number[] = []
+  const structure: CourseStructure = { levels: [], lessonIds: [], exerciseIds: [], levelIds: [] }
   for (const level of levels) {
     const lessons = []
     for (const lesson of level.lessons) {
       lessons.push({ id: lesson.id, title: lesson.title, kind: lesson.kind })
-      lessonIds.push(lesson.id)
+      structure.lessonIds.push(lesson.id)
     }
     let exercise = null
     if (level.exercise) {
       exercise = { id: level.exercise.id, title: level.exercise.title }
-      exerciseIds.push(level.exercise.id)
+      structure.exerciseIds.push(level.exercise.id)
     }
-    levelIds.push(level.id)
-    input.levels.push({
+    structure.levelIds.push(level.id)
+    structure.levels.push({
       id: level.id,
       difficulty: level.difficulty,
       title: level.title,
@@ -242,34 +244,81 @@ export async function loadCourseProgress(userId: number | null, courseId: number
       exercise,
     })
   }
+  return structure
+}
 
-  if (userId !== null && levelIds.length > 0) {
-    const rows = await UserProgress.query()
-      .where('user_id', userId)
-      .whereNotNull('completed_at')
-      .where((query) => {
-        query.whereIn('level_id', levelIds)
-        if (lessonIds.length > 0) {
-          query.orWhereIn('lesson_id', lessonIds)
-        }
-        if (exerciseIds.length > 0) {
-          query.orWhereIn('level_exercise_id', exerciseIds)
-        }
-      })
-    for (const row of rows) {
-      if (row.lessonId !== null) {
-        input.completedLessonIds.add(row.lessonId)
+/**
+ * Lignes de progression terminées des élèves donnés, sur ce cours.
+ */
+async function loadCompletedRows(structure: CourseStructure, userIds: number[]) {
+  if (userIds.length === 0 || structure.levelIds.length === 0) {
+    return []
+  }
+  return UserProgress.query()
+    .whereIn('user_id', userIds)
+    .whereNotNull('completed_at')
+    .where((query) => {
+      query.whereIn('level_id', structure.levelIds)
+      if (structure.lessonIds.length > 0) {
+        query.orWhereIn('lesson_id', structure.lessonIds)
       }
-      if (row.levelExerciseId !== null) {
-        input.completedExerciseIds.add(row.levelExerciseId)
+      if (structure.exerciseIds.length > 0) {
+        query.orWhereIn('level_exercise_id', structure.exerciseIds)
       }
-      if (row.levelId !== null && row.validationMethod !== null) {
-        input.validatedLevels.set(row.levelId, row.validationMethod)
-      }
+    })
+}
+
+function emptyInput(structure: CourseStructure): ProgressInput {
+  return {
+    levels: structure.levels,
+    completedLessonIds: new Set(),
+    completedExerciseIds: new Set(),
+    validatedLevels: new Map(),
+  }
+}
+
+function addRow(input: ProgressInput, row: UserProgress) {
+  if (row.lessonId !== null) {
+    input.completedLessonIds.add(row.lessonId)
+  }
+  if (row.levelExerciseId !== null) {
+    input.completedExerciseIds.add(row.levelExerciseId)
+  }
+  if (row.levelId !== null && row.validationMethod !== null) {
+    input.validatedLevels.set(row.levelId, row.validationMethod)
+  }
+}
+
+export async function loadCourseProgress(userId: number | null, courseId: number) {
+  const structure = await loadCourseStructure(courseId)
+  const input = emptyInput(structure)
+  if (userId !== null) {
+    for (const row of await loadCompletedRows(structure, [userId])) {
+      addRow(input, row)
     }
   }
-
   return computeCourseProgress(input)
+}
+
+/**
+ * Progression de plusieurs élèves sur un même cours, en deux requêtes
+ * (structure + lignes de progression), avec le même calcul que
+ * loadCourseProgress. Utilisée par les statistiques admin.
+ */
+export async function loadCourseProgressForUsers(courseId: number, userIds: number[]) {
+  const structure = await loadCourseStructure(courseId)
+  const inputs = new Map<number, ProgressInput>()
+  for (const userId of userIds) {
+    inputs.set(userId, emptyInput(structure))
+  }
+  for (const row of await loadCompletedRows(structure, userIds)) {
+    addRow(inputs.get(row.userId)!, row)
+  }
+  const result = new Map<number, CourseProgress>()
+  for (const [userId, input] of inputs) {
+    result.set(userId, computeCourseProgress(input))
+  }
+  return result
 }
 
 /**

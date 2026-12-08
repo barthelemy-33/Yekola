@@ -85,7 +85,16 @@ test.group('Admin | statistiques', (group) => {
     assert.notInclude(raw, 'Mbuyi')
 
     // Seules les clés prévues sont présentes
-    assert.deepEqual(Object.keys(response.body().data), ['users', 'signupsPerDay', 'onboarding'])
+    assert.deepEqual(Object.keys(response.body().data), [
+      'users',
+      'signupsPerDay',
+      'signupsPerWeek',
+      'courses',
+      'dropOffs',
+      'failedQuizzes',
+      'missedQuestions',
+      'onboarding',
+    ])
     assert.deepEqual(Object.keys(response.body().data.users), [
       'total',
       'newLast7Days',

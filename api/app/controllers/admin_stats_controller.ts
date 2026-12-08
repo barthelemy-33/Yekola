@@ -1,5 +1,11 @@
 import db from '@adonisjs/lucid/services/db'
 import {
+  coursesAndDropOffs,
+  mostFailedQuizzes,
+  mostMissedQuestions,
+  signupsPerWeek,
+} from '#services/admin_stats'
+import {
   ONBOARDING_DAILY_MINUTES,
   ONBOARDING_EXPERIENCES,
   ONBOARDING_GOALS,
@@ -82,6 +88,10 @@ export default class AdminStatsController {
           onboardingCompleted: totals.onboarding_completed,
         },
         signupsPerDay,
+        signupsPerWeek: await signupsPerWeek(),
+        ...(await coursesAndDropOffs()),
+        failedQuizzes: await mostFailedQuizzes(),
+        missedQuestions: await mostMissedQuestions(),
         onboarding: {
           goal: await distribution('onboarding_goal', ONBOARDING_GOALS),
           experience: await distribution('onboarding_experience', ONBOARDING_EXPERIENCES),
