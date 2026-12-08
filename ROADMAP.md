@@ -17,7 +17,7 @@ Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 | 4 | Correction du QCM côté serveur (80 %), explications après correction | ✅ |
 | 5 | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau | ✅ |
 | 6 | Service de progression : verrouillage, cadenas, étape suivante, pourcentage | ✅ |
-| 7 | Contenu réel des cours HTML, CSS et JavaScript | en cours |
+| 7 | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN) | ✅ |
 | 8 | Finitions : stats admin enrichies, messages en français, protection de `content:sync`, revue de sécurité | à faire |
 
 ## Étape 6 : service de progression (fait)
