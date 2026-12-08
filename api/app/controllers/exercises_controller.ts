@@ -18,11 +18,11 @@ export default class ExercisesController {
    * (CSS) et LIBELLÉS des vérifications. Jamais la solution ni les
    * paramètres des vérifications : le serveur est le seul arbitre.
    */
-  async show({ auth, params, response }: HttpContext) {
+  async show({ auth, params, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
     const access = await loadExerciseForUser(user, params.id)
     if (access.status !== 'ok') {
-      return exerciseAccessError(response, access)
+      return exerciseAccessError(response, i18n, access)
     }
     const exercise = access.exercise
 
@@ -78,16 +78,24 @@ export default class ExercisesController {
    * Réponse : libellés, réussi ou non, indice des vérifications ratées,
    * erreur du code de l'élève (JS) ; jamais la solution ni les paramètres.
    */
-  async submit({ auth, params, request, response }: HttpContext) {
+  async submit({ auth, params, request, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
     const access = await loadExerciseForUser(user, params.id)
     if (access.status !== 'ok') {
-      return exerciseAccessError(response, access)
+      return exerciseAccessError(response, i18n, access)
     }
     const exercise = access.exercise
     const { code } = await request.validateUsing(exerciseSubmissionValidator)
 
     const grade = await gradeExercise(exercise, code)
+    // Les erreurs du bac à sable sont traduites ; celles du code de l'élève
+    // (SyntaxError, ReferenceError…) restent telles que le moteur les donne.
+    if (grade.error && grade.error.type === 'timeout') {
+      grade.error = { ...grade.error, message: i18n.t('errors.E_SANDBOX_TIMEOUT') }
+    }
+    if (grade.error && grade.error.type === 'limit') {
+      grade.error = { ...grade.error, message: i18n.t('errors.E_SANDBOX_LIMIT') }
+    }
 
     const saved = await db.transaction(async (trx) => {
       const progress = await recordExerciseAttempt(

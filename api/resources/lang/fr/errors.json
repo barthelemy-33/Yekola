@@ -1,0 +1,22 @@
+{
+  "E_NOT_FOUND_COURSE": "Cours introuvable.",
+  "E_NOT_FOUND_LESSON": "Leçon introuvable.",
+  "E_NOT_FOUND_EXERCISE": "Exercice introuvable.",
+  "E_NOT_ENROLLED": "Inscris-toi d’abord à ce cours.",
+  "E_LOCKED_LESSON": "Termine d’abord la leçon précédente.",
+  "E_LOCKED_LEVEL": "Valide d’abord le niveau précédent.",
+  "E_FORBIDDEN": "Accès réservé aux administrateurs.",
+  "E_BAD_CSRF_TOKEN": "La page a expiré. Recharge-la, puis réessaie.",
+  "E_TOO_MANY_REQUESTS": "Trop de tentatives. Réessaie dans {seconds, plural, one {# seconde} other {# secondes}}.",
+  "E_BUSY": "Beaucoup d’exercices sont en cours de correction. Réessaie dans quelques secondes.",
+  "E_INVALID_CREDENTIALS": "Email ou mot de passe incorrect.",
+  "E_UNAUTHORIZED_ACCESS": "Connecte-toi pour continuer.",
+  "E_SANDBOX_TIMEOUT": "Ton code a mis trop de temps à s’exécuter : as-tu écrit une boucle infinie ?",
+  "E_SANDBOX_LIMIT": "Ton code a utilisé trop de mémoire, ou trop d’appels de fonction imbriqués.",
+  "quiz": {
+    "unknownQuestion": "Cette question ne fait pas partie de la leçon.",
+    "duplicateQuestion": "Cette question a reçu deux réponses.",
+    "unknownOption": "Cette réponse n’appartient pas à la question.",
+    "missingAnswer": "Il manque la réponse à une question."
+  }
+}

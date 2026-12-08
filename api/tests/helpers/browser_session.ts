@@ -21,6 +21,8 @@ export class BrowserSession {
   #client: ApiClient
   #cookies = new Map<string, string>()
   csrfToken = ''
+  /** Langue du navigateur (en-tête Accept-Language), si on veut en simuler une. */
+  language = ''
 
   constructor(client: ApiClient) {
     this.#client = client
@@ -92,6 +94,9 @@ export class BrowserSession {
   }
 
   async #send(request: ApiRequest) {
+    if (this.language !== '') {
+      request.header('Accept-Language', this.language)
+    }
     for (const [name, value] of this.#cookies) {
       if (ENCRYPTED_COOKIES.includes(name)) {
         request.withEncryptedCookie(name, value)

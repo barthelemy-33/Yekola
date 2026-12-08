@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { apiError } from '#services/i18n'
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import Course from '#models/course'
@@ -10,7 +11,7 @@ export default class EnrollmentsController {
    * (un visiteur reçoit 401 et le front l'envoie vers l'inscription).
    * 201 à la première inscription, 200 si déjà inscrit (jamais de doublon).
    */
-  async store({ auth, params, response }: HttpContext) {
+  async store({ auth, params, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
 
     const course = await Course.query()
@@ -19,7 +20,7 @@ export default class EnrollmentsController {
       .where('is_published', true)
       .first()
     if (!course) {
-      return response.notFound({ errors: [{ message: 'Course not found', code: 'E_NOT_FOUND' }] })
+      return response.notFound(apiError(i18n, 'E_NOT_FOUND', 'E_NOT_FOUND_COURSE'))
     }
 
     /**

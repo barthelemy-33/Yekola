@@ -1,0 +1,38 @@
+{
+  "shared": {
+    "messages": {
+      "required": "The “{field}” field is required.",
+      "string": "The “{field}” field must be text.",
+      "email": "Enter a valid email address.",
+      "minLength": "The “{field}” field must be at least {min} characters long.",
+      "maxLength": "The “{field}” field must be at most {max} characters long.",
+      "enum": "The value of the “{field}” field is not allowed.",
+      "number": "The “{field}” field must be a number.",
+      "withoutDecimals": "The “{field}” field must be a whole number.",
+      "positive": "The “{field}” field must be a positive number.",
+      "boolean": "The “{field}” field must be true or false.",
+      "object": "The “{field}” field is malformed.",
+      "array": "The “{field}” field must be a list.",
+      "array.minLength": "The “{field}” field must contain at least {min} item(s).",
+      "sameAs": "The “{field}” field must match the “{otherField}” field.",
+      "database.unique": "This value is already in use.",
+      "email.database.unique": "An account already exists with this email.",
+      "passwordConfirmation.sameAs": "The two passwords do not match."
+    },
+    "fields": {
+      "fullName": "full name",
+      "email": "email",
+      "password": "password",
+      "passwordConfirmation": "password confirmation",
+      "rememberMe": "remember me",
+      "locale": "language",
+      "language": "language",
+      "code": "code",
+      "answers": "answers",
+      "goal": "goal",
+      "experience": "experience",
+      "dailyMinutes": "time per day",
+      "source": "how you heard about Yekola"
+    }
+  }
+}

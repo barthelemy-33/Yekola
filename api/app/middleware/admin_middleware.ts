@@ -1,5 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
+import { apiError } from '#services/i18n'
 
 /**
  * Réserve une route aux administrateurs.
@@ -11,9 +12,7 @@ export default class AdminMiddleware {
     const user = ctx.auth.getUserOrFail()
 
     if (!user.isAdmin) {
-      return ctx.response.forbidden({
-        errors: [{ message: 'Access reserved to administrators', code: 'E_FORBIDDEN' }],
-      })
+      return ctx.response.forbidden(apiError(ctx.i18n, 'E_FORBIDDEN', 'E_FORBIDDEN'))
     }
 
     return next()

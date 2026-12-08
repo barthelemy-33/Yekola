@@ -1,0 +1,22 @@
+{
+  "E_NOT_FOUND_COURSE": "Course not found.",
+  "E_NOT_FOUND_LESSON": "Lesson not found.",
+  "E_NOT_FOUND_EXERCISE": "Exercise not found.",
+  "E_NOT_ENROLLED": "Enroll in this course first.",
+  "E_LOCKED_LESSON": "Complete the previous lesson first.",
+  "E_LOCKED_LEVEL": "Validate the previous level first.",
+  "E_FORBIDDEN": "Access reserved to administrators.",
+  "E_BAD_CSRF_TOKEN": "The page has expired. Reload it, then try again.",
+  "E_TOO_MANY_REQUESTS": "Too many attempts. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+  "E_BUSY": "Many exercises are being checked right now. Try again in a few seconds.",
+  "E_INVALID_CREDENTIALS": "Incorrect email or password.",
+  "E_UNAUTHORIZED_ACCESS": "Log in to continue.",
+  "E_SANDBOX_TIMEOUT": "Your code took too long to run: did you write an infinite loop?",
+  "E_SANDBOX_LIMIT": "Your code used too much memory, or too many nested function calls.",
+  "quiz": {
+    "unknownQuestion": "This question is not part of the lesson.",
+    "duplicateQuestion": "This question was answered twice.",
+    "unknownOption": "This answer does not belong to the question.",
+    "missingAnswer": "An answer is missing for one of the questions."
+  }
+}

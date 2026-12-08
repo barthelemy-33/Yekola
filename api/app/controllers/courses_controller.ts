@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import { apiError } from '#services/i18n'
 import {
   catalogueLanguage,
   coursePlan,
@@ -46,9 +47,7 @@ export default class CoursesController {
     const language = await catalogueLanguage(ctx)
     const course = await findPublishedCourse(language, ctx.params.slug)
     if (!course) {
-      return ctx.response.notFound({
-        errors: [{ message: 'Course not found', code: 'E_NOT_FOUND' }],
-      })
+      return ctx.response.notFound(apiError(ctx.i18n, 'E_NOT_FOUND', 'E_NOT_FOUND_COURSE'))
     }
 
     const enrollments = await enrollmentsByCourse(ctx.auth.user?.id, [course.id])
