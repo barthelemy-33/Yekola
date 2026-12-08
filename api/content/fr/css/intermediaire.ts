@@ -179,12 +179,16 @@ export default defineLevel({
           ],
         },
         {
-          question: 'Le fond (`background-color`) s’étend-il sur la marge ?',
-          explanation: 'Relis la quatrième étape.',
+          question:
+            'Sur ordinateur, quel outil du navigateur montre le contenu, le padding, la bordure et la marge d’un élément ?',
+          explanation: 'Relis la dernière étape.',
           options: [
-            { label: 'Non, la marge est un espace invisible', correct: true },
-            { label: 'Oui, comme le padding' },
-            { label: 'Oui, mais en plus clair' },
+            {
+              label: 'Les outils de développement (clic droit, puis « Inspecter »)',
+              correct: true,
+            },
+            { label: 'Le validateur du W3C' },
+            { label: 'L’historique du navigateur' },
           ],
         },
       ],
