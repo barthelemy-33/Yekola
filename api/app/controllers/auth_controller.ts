@@ -2,6 +2,7 @@ import User from '#models/user'
 import { loginValidator, signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
+import { loadAccount } from '#services/account'
 import { loginFailuresLimiter } from '#start/limiter'
 import { startSession } from '#services/sessions'
 import { sendEmailCode } from '#services/email_code_sender'
@@ -25,7 +26,7 @@ export default class AuthController {
     await sendEmailCode(user, 'verify_email')
 
     response.status(201)
-    return serialize(UserTransformer.transform(user))
+    return serialize(UserTransformer.transform(await loadAccount(user)))
   }
 
   /**
@@ -49,7 +50,7 @@ export default class AuthController {
 
     await startSession(ctx, user, rememberMe === true)
 
-    return serialize(UserTransformer.transform(user))
+    return serialize(UserTransformer.transform(await loadAccount(user)))
   }
 
   /**
@@ -64,6 +65,6 @@ export default class AuthController {
    * Utilisateur connecté.
    */
   async me({ auth, serialize }: HttpContext) {
-    return serialize(UserTransformer.transform(auth.getUserOrFail()))
+    return serialize(UserTransformer.transform(await loadAccount(auth.getUserOrFail())))
   }
 }

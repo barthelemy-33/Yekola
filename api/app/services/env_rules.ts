@@ -11,6 +11,8 @@ export type EnvValues = {
   BREVO_API_KEY?: string
   SESSION_DRIVER: string
   LIMITER_STORE: string
+  GOOGLE_CLIENT_ID?: string
+  GOOGLE_CLIENT_SECRET?: string
 }
 
 export const MIN_SECRET_LENGTH = 32
@@ -26,6 +28,10 @@ export function envProblems(values: EnvValues) {
 
   if (values.MAIL_MAILER === 'brevo' && !values.BREVO_API_KEY) {
     problems.push('MAIL_MAILER=brevo demande BREVO_API_KEY')
+  }
+
+  if (Boolean(values.GOOGLE_CLIENT_ID) !== Boolean(values.GOOGLE_CLIENT_SECRET)) {
+    problems.push('GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET vont ensemble')
   }
 
   if (values.NODE_ENV === 'production') {

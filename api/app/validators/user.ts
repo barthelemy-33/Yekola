@@ -64,3 +64,12 @@ export const resetPasswordValidator = vine.create({
 export const verifyEmailValidator = vine.create({
   code: code(),
 })
+
+/**
+ * Départ vers Google : « se souvenir de moi » et langue choisie par le
+ * visiteur (pour un nouveau compte). Lus dans l'adresse (?remember=1&lang=en).
+ */
+export const googleRedirectValidator = vine.create({
+  remember: vine.boolean().optional(),
+  lang: vine.enum(LANGUAGES).optional(),
+})

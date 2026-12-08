@@ -4,7 +4,7 @@ import type { ApiClient, ApiRequest, ApiResponse } from '@japa/api-client'
  * Cookies chiffrés par AdonisJS. Les autres (comme le cookie de session)
  * sont signés.
  */
-const ENCRYPTED_COOKIES = ['remember_web']
+const ENCRYPTED_COOKIES = ['remember_web', 'google_oauth_state']
 
 type WriteOptions = { csrfToken?: string; ip?: string }
 
@@ -37,8 +37,23 @@ export class BrowserSession {
     return this.csrfToken
   }
 
-  async get(url: string) {
+  /**
+   * `followRedirects: false` pour lire une redirection (Location) au lieu
+   * de la suivre, comme les allers-retours avec Google.
+   */
+  async get(url: string, options: { followRedirects?: boolean } = {}) {
     const request = this.#client.get(url).accept('json')
+    if (options.followRedirects === false) {
+      request.redirects(0)
+    }
+    return this.#send(request)
+  }
+
+  async delete(url: string) {
+    const request = this.#client.delete(url).accept('json')
+    if (this.csrfToken !== '') {
+      request.header('X-CSRF-TOKEN', this.csrfToken)
+    }
     return this.#send(request)
   }
 
@@ -87,6 +102,14 @@ export class BrowserSession {
 
   cookieValue(name: string) {
     return this.#cookies.get(name)
+  }
+
+  /**
+   * Pose un cookie à la main (par exemple un cookie volé, pour un test
+   * d'attaque).
+   */
+  setCookie(name: string, value: string) {
+    this.#cookies.set(name, value)
   }
 
   /**

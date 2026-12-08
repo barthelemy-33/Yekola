@@ -26,6 +26,18 @@ const routes = {
     tokens: [[0,"api"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.login']['types'],
   },
+  'auth.google.redirect': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/auth/google/redirect',
+    tokens: [[0,"api"],[0,"auth"],[0,"google"],[0,"redirect"]],
+    types: placeholder as Registry['auth.google.redirect']['types'],
+  },
+  'auth.google.callback': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/auth/google/callback',
+    tokens: [[0,"api"],[0,"auth"],[0,"google"],[0,"callback"]],
+    types: placeholder as Registry['auth.google.callback']['types'],
+  },
   'auth.password.forgot': {
     methods: ["POST"],
     pattern: '/api/auth/password/forgot',
@@ -103,6 +115,18 @@ const routes = {
     pattern: '/api/account/email/verification',
     tokens: [[0,"api"],[0,"account"],[0,"email"],[0,"verification"]],
     types: placeholder as Registry['account.email.verification']['types'],
+  },
+  'account.google.redirect': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/account/google/redirect',
+    tokens: [[0,"api"],[0,"account"],[0,"google"],[0,"redirect"]],
+    types: placeholder as Registry['account.google.redirect']['types'],
+  },
+  'account.google.unlink': {
+    methods: ["DELETE"],
+    pattern: '/api/account/google',
+    tokens: [[0,"api"],[0,"account"],[0,"google"]],
+    types: placeholder as Registry['account.google.unlink']['types'],
   },
   'account.email.verify': {
     methods: ["POST"],

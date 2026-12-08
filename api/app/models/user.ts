@@ -7,6 +7,7 @@ import { hasMany } from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import Enrollment from '#models/enrollment'
 import UserProgress from '#models/user_progress'
+import UserIdentity from '#models/user_identity'
 
 export type UserRole = 'user' | 'admin'
 
@@ -27,11 +28,47 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   @hasMany(() => UserProgress)
   declare progress: HasMany<typeof UserProgress>
 
+  @hasMany(() => UserIdentity)
+  declare identities: HasMany<typeof UserIdentity>
+
   get isAdmin() {
     return this.role === 'admin'
   }
 
   get emailVerified() {
     return Boolean(this.emailVerifiedAt)
+  }
+
+  get hasPassword() {
+    return Boolean(this.password)
+  }
+
+  /**
+   * Compte Google relié ? (les identités doivent être chargées :
+   * voir loadAccount dans app/services/account.ts)
+   */
+  get googleLinked() {
+    if (!this.identities) {
+      return false
+    }
+    for (const identity of this.identities) {
+      if (identity.provider === 'google') {
+        return true
+      }
+    }
+    return false
+  }
+
+  /**
+   * Un compte créé avec Google n'a pas de mot de passe : la connexion par
+   * mot de passe est refusée, avec le même temps de calcul qu'un mot de
+   * passe faux (on ne révèle pas que le compte n'a pas de mot de passe).
+   */
+  async verifyPassword(plainPassword: string) {
+    if (!this.password) {
+      await hash.make(plainPassword)
+      return false
+    }
+    return super.verifyPassword(plainPassword)
   }
 }

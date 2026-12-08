@@ -7,6 +7,8 @@ export type ScannedRoutes = {
     'csrf': { paramsTuple?: []; params?: {} }
     'auth.signup': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
+    'auth.google.redirect': { paramsTuple?: []; params?: {} }
+    'auth.google.callback': { paramsTuple?: []; params?: {} }
     'auth.password.forgot': { paramsTuple?: []; params?: {} }
     'auth.password.reset': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
@@ -20,6 +22,8 @@ export type ScannedRoutes = {
     'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.locale': { paramsTuple?: []; params?: {} }
     'account.email.verification': { paramsTuple?: []; params?: {} }
+    'account.google.redirect': { paramsTuple?: []; params?: {} }
+    'account.google.unlink': { paramsTuple?: []; params?: {} }
     'account.email.verify': { paramsTuple?: []; params?: {} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'onboarding.update': { paramsTuple?: []; params?: {} }
@@ -27,21 +31,27 @@ export type ScannedRoutes = {
   }
   GET: {
     'csrf': { paramsTuple?: []; params?: {} }
+    'auth.google.redirect': { paramsTuple?: []; params?: {} }
+    'auth.google.callback': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'courses.index': { paramsTuple?: []; params?: {} }
     'courses.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'account.google.redirect': { paramsTuple?: []; params?: {} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'admin.stats': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
     'csrf': { paramsTuple?: []; params?: {} }
+    'auth.google.redirect': { paramsTuple?: []; params?: {} }
+    'auth.google.callback': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'courses.index': { paramsTuple?: []; params?: {} }
     'courses.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'account.google.redirect': { paramsTuple?: []; params?: {} }
     'onboarding.show': { paramsTuple?: []; params?: {} }
     'admin.stats': { paramsTuple?: []; params?: {} }
   }
@@ -60,6 +70,9 @@ export type ScannedRoutes = {
   PUT: {
     'account.locale': { paramsTuple?: []; params?: {} }
     'onboarding.update': { paramsTuple?: []; params?: {} }
+  }
+  DELETE: {
+    'account.google.unlink': { paramsTuple?: []; params?: {} }
   }
 }
 declare module '@adonisjs/core/types/http' {

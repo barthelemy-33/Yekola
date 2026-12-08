@@ -47,6 +47,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['login']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'auth.google.redirect': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/auth/google/redirect'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user').googleRedirectValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/google_controller').default['redirect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/google_controller').default['redirect']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/google_controller').default['redirect']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'auth.google.callback': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/auth/google/callback'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/google_controller').default['callback']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/google_controller').default['callback']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/google_controller').default['callback']>>>
+    }
+  }
   'auth.password.forgot': {
     methods: ["POST"]
     pattern: '/api/auth/password/forgot'
@@ -214,6 +240,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['send']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['send']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/email_verifications_controller').default['send']>>>
+    }
+  }
+  'account.google.redirect': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/account/google/redirect'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/google_controller').default['linkRedirect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/google_controller').default['linkRedirect']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/google_controller').default['linkRedirect']>>>
+    }
+  }
+  'account.google.unlink': {
+    methods: ["DELETE"]
+    pattern: '/api/account/google'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/google_controller').default['unlink']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/google_controller').default['unlink']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/google_controller').default['unlink']>>>
     }
   }
   'account.email.verify': {

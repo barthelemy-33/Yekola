@@ -7,19 +7,19 @@ l'instant).
 
 Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 
-| #   | Étape                                                                                                                                              | État    |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                                                            | ✅      |
-| —   | Rôles utilisateur / admin, statistiques admin                                                                                                      | ✅      |
-| 1   | Tables des cours et de la progression, `content:sync`                                                                                              | ✅      |
-| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                                                                         | ✅      |
-| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                                                                     | ✅      |
-| 4   | Correction du QCM côté serveur (80 %), explications après correction                                                                               | ✅      |
-| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                                                                       | ✅      |
-| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                                                                        | ✅      |
-| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                        | ✅      |
-| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email ✅, revue de sécurité ✅ | ✅      |
-| 9   | Connexion avec Google                                                                                                                              | à faire |
+| #   | Étape                                                                                                                                              | État |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                                                            | ✅   |
+| —   | Rôles utilisateur / admin, statistiques admin                                                                                                      | ✅   |
+| 1   | Tables des cours et de la progression, `content:sync`                                                                                              | ✅   |
+| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                                                                         | ✅   |
+| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                                                                     | ✅   |
+| 4   | Correction du QCM côté serveur (80 %), explications après correction                                                                               | ✅   |
+| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                                                                       | ✅   |
+| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                                                                        | ✅   |
+| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                        | ✅   |
+| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email ✅, revue de sécurité ✅ | ✅   |
+| 9   | Connexion avec Google                                                                                                                              | ✅   |
 
 ## Étape 6 : service de progression (fait)
 
@@ -276,16 +276,54 @@ Dépendances à surveiller, par ordre de priorité :
 - **Avant chaque déploiement** : lancer `npm run audit:prod` dans `api/`, et
   appliquer en priorité les mises à jour de sécurité de QuickJS.
 
-## Étape 9 : connexion avec Google (à faire)
+## Étape 9 : connexion avec Google (fait)
 
-- Comptes sans mot de passe, et table `user_identities` (fournisseur,
-  identifiant chez le fournisseur, email, email confirmé) pour ajouter
-  d'autres fournisseurs plus tard.
-- Un compte Google peut créer un mot de passe avec le code à 6 chiffres.
-- Un seul domaine en production : le front à la racine, l'API sous `/api`,
-  derrière un reverse proxy (pas de CORS ni de cookies entre domaines). En
-  développement, un proxy Vite vers le port 3333. Callback Google :
+- `@adonisjs/ally` (pilote Google). Variables facultatives
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` et `GOOGLE_CALLBACK_URL` : sans
+  elles, les routes Google renvoient vers le front avec `E_GOOGLE_DISABLED`.
+- Un seul domaine : le front à la racine, l'API sous `/api`, derrière un
+  reverse proxy. En développement, le proxy Vite (port 5173) envoie `/api`
+  vers le port 3333, et l'adresse de retour déclarée chez Google est
+  `http://localhost:5173/api/auth/google/callback`. En production :
   `https://<domaine>/api/auth/google/callback`.
+- Données : `users.password` facultatif ; table `user_identities`
+  (`provider`, `provider_user_id` = `sub` de Google, `email`,
+  `email_verified`), un Google par compte et un compte par Google. Aucun
+  jeton Google n'est stocké.
+- Infos du compte : `hasPassword` et `googleLinked` en plus.
+- Routes :
+  - `GET /api/auth/google/redirect?remember=1&lang=fr|en` : connexion ou
+    création de compte. `lang` donne la langue d'un nouveau compte (sinon
+    la langue du navigateur, sinon le français) ;
+  - `GET /api/account/google/redirect` : relier Google depuis les réglages
+    (connecté, email vérifié) ;
+  - `GET /api/auth/google/callback` : retour de Google (30 par minute par IP),
+    toujours une redirection vers la page `/google` du front ;
+  - `DELETE /api/account/google` : délier, seulement si le compte a un mot de
+    passe (`E_LAST_LOGIN_METHOD`).
+- Règles :
+  - email non confirmé par Google : refusé (`E_GOOGLE_EMAIL_NOT_VERIFIED`) ;
+  - Google déjà relié : connexion au compte relié (le `sub` fait foi, même
+    si l'email a changé chez Google) ;
+  - compte avec le même email, **vérifié** : Google est relié, le mot de
+    passe est gardé ;
+  - compte avec le même email, **jamais vérifié** : Google est relié, l'ancien
+    mot de passe est supprimé, l'email est marqué vérifié, toutes les
+    sessions, jetons « se souvenir de moi » et codes en attente sont
+    supprimés (un pirate qui a pré-créé le compte perd tout accès : testé) ;
+  - aucun compte : création sans mot de passe, email vérifié, onboarding
+    comme les autres ;
+  - relier : email Google libre mais confirmé ; une identité déjà reliée à
+    un autre compte est refusée (`E_GOOGLE_ALREADY_LINKED`), un second
+    Google aussi (`E_GOOGLE_ACCOUNT_HAS_GOOGLE`) ;
+  - un compte Google crée son mot de passe avec le code à 6 chiffres
+    (parcours « mot de passe oublié ») ;
+  - retours simultanés : contraintes d'unicité et un nouvel essai (testé avec
+    5 appels en même temps).
+- Sécurité : `state` d'ally vérifié (CSRF), à usage unique. Les redirections
+  ne recopient plus la query string (`forwardQueryString: false`) : le `code`
+  et le `state` de Google n'arrivent jamais dans l'adresse du front. En cas
+  de panne de Google, seul le message d'erreur est journalisé.
 
 ## Plus tard : Microsoft et Apple
 
@@ -327,6 +365,13 @@ Dépendances à surveiller, par ordre de priorité :
   symboles fréquents, difficiles à trouver sur un clavier de téléphone
   (`<`, `>`, `/`, `"`, `=`, puis `{`, `}`, `;`, `(`, `)` pour CSS et JS).
   Un appui insère le symbole à la position du curseur.
+
+- **Page `/google`** : résultat du retour de Google, lu dans l'adresse :
+  `?intent=login|link&status=ok` ou `&status=error&code=E_GOOGLE_…`. Le front
+  traduit le code (les messages existent aussi dans
+  `api/resources/lang/*/errors.json`). Les boutons Google sont des liens
+  (navigation complète), pas des appels `fetch`. N'afficher « Relier Google »
+  qu'aux comptes dont l'email est vérifié (sinon l'API répond 403 en JSON).
 
 - **Numéro des étapes** : le front affiche le numéro de chaque étape d'une
   leçon (« Étape 4 sur 5 »), car les explications des QCM y renvoient
@@ -385,7 +430,7 @@ Dépendances à surveiller, par ordre de priorité :
   - mot de passe oublié par code à 6 chiffres (5 essais, expiration 10 à 15 min, haché, usage unique, sessions fermées après le changement) + service d'envoi d'emails (affichage en console en développement)
   - vérification de l'email par code à 6 chiffres (on apprend sans, mais relier Google et payer l'exigent)
   - revue de sécurité : npm audit, cookies sécurisés, variables d'environnement, journaux sans mot de passe ni token
-- [ ] Étape 9 : connexion avec Google (comptes sans mot de passe, table des identités sociales, fusion seulement si l'email est confirmé par Google)
+- [x] Étape 9 : connexion avec Google (comptes sans mot de passe, table des identités sociales, fusion seulement si l'email est confirmé par Google)
 - [ ] Étape 10 : compte et profil (modifier le nom, l'email, le mot de passe, la langue ; objectif quotidien ; supprimer son compte)
   - changement d'email : `email_verified_at` redevient vide, un code de vérification part vers la nouvelle adresse et tous les anciens codes du compte (vérification et mot de passe oublié) sont invalidés
 
