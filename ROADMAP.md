@@ -18,7 +18,7 @@ Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 | 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                             | ✅      |
 | 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                              | ✅      |
 | 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                              | ✅      |
-| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin, mot de passe oublié, vérification de l'email, revue de sécurité | en cours |
+| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié, vérification de l'email, revue de sécurité | en cours |
 | 9   | Connexion avec Google | à faire |
 
 ## Étape 6 : service de progression (fait)
@@ -139,6 +139,23 @@ chiffres, 8.5 vérification de l'email, 8.6 revue de sécurité.
 - Le `code` des erreurs ne change jamais (le front s'en sert) ; seul le
   `message` est traduit. Les erreurs du code de l'élève (SyntaxError…)
   restent celles du moteur JavaScript.
+
+### 8.3 Statistiques admin enrichies ✅
+
+`GET /api/admin/stats` (chiffres agrégés uniquement) ajoute :
+- `signupsPerWeek` : inscriptions par semaine, sur 12 semaines ;
+- `courses` : par cours publié, inscrits, progression moyenne (même calcul
+  que le parcours, `loadCourseProgressForUsers`) et élèves qui ont terminé ;
+- `dropOffs` : élèves inscrits inactifs depuis 14 jours, comptés à l'étape où
+  ils se sont arrêtés (leur « étape suivante ») ;
+- `failedQuizzes` : QCM les plus ratés par leçon (essais moins réussites,
+  une estimation : les essais refaits après une réussite comptent aussi) ;
+- `missedQuestions` : questions les plus ratées, depuis la table
+  `quiz_question_stats` (essais et erreurs par question, sans lien avec
+  l'élève, incrémentés en une requête atomique `INSERT … ON CONFLICT`).
+
+Limite connue : les progressions sont recalculées à chaque appel (deux
+requêtes par cours). À mettre en cache si le nombre d'élèves devient grand.
 
 ### Décisions pour la suite de l'étape 8
 
