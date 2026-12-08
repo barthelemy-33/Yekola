@@ -6,5 +6,25 @@
   "verify_email": {
     "subject": "Your code to verify your Yekola email",
     "text": "Hello {name},\n\nWelcome to Yekola! Here is your code to verify your email address:\n\n{code}\n\nType it in the app. It is valid for {minutes} minutes and can only be used once. You can start learning right away.\n\nDidn’t create a Yekola account? Ignore this email.\n\nThe Yekola team"
+  },
+  "change_email": {
+    "subject": "Your code to change your Yekola account email",
+    "text": "Hello {name},\n\nHere is your code to confirm the email change of your account:\n\n{code}\n\nIt is valid for {minutes} minutes and can only be used once.\n\nDidn’t ask for this? Ignore this email: nothing changes.\n\nThe Yekola team"
+  },
+  "delete_account": {
+    "subject": "Your code to delete your Yekola account",
+    "text": "Hello {name},\n\nHere is your code to confirm the deletion of your account and all your data:\n\n{code}\n\nIt is valid for {minutes} minutes and can only be used once. Deletion is permanent.\n\nDidn’t ask for this? Ignore this email: your account is not deleted.\n\nThe Yekola team"
+  },
+  "email_changed": {
+    "subject": "Your Yekola account email has changed",
+    "text": "Hello {name},\n\nThe email of your Yekola account was just replaced by {newEmail}. Other logged-in devices have been logged out.\n\nWas it you? Nothing to do.\n\nNot you? Reply to this email right away so we can help you recover your account.\n\nThe Yekola team"
+  },
+  "password_changed": {
+    "subject": "Your Yekola account password has changed",
+    "text": "Hello {name},\n\nThe password of your Yekola account was just changed. Other logged-in devices have been logged out.\n\nWas it you? Nothing to do.\n\nNot you? Choose a new password right away with “Forgot password”.\n\nThe Yekola team"
+  },
+  "account_deleted": {
+    "subject": "Your Yekola account has been deleted",
+    "text": "Hello {name},\n\nYour Yekola account and all your data (courses, progress) have been deleted. Thank you for learning with us.\n\nYou can come back anytime by creating a new account.\n\nThe Yekola team"
   }
 }

@@ -29,5 +29,9 @@
   "E_GOOGLE_ALREADY_LINKED": "Ce compte Google est déjà relié à un autre compte Yekola.",
   "E_GOOGLE_ACCOUNT_HAS_GOOGLE": "Ce compte Yekola est déjà relié à un autre compte Google. Délie-le d’abord dans les réglages.",
   "E_GOOGLE_LOGIN_REQUIRED": "Connecte-toi à Yekola, puis relie Google depuis les réglages.",
-  "E_LAST_LOGIN_METHOD": "Crée d’abord un mot de passe : sinon, tu ne pourrais plus te connecter."
+  "E_LAST_LOGIN_METHOD": "Crée d’abord un mot de passe : sinon, tu ne pourrais plus te connecter.",
+  "E_WRONG_PASSWORD": "Mot de passe incorrect.",
+  "E_NO_PASSWORD": "Ton compte n’a pas encore de mot de passe : crée-le avec le code reçu par email (« Mot de passe oublié »).",
+  "E_USE_PASSWORD": "Ton compte a un mot de passe : confirme avec lui.",
+  "E_ADMIN_ACCOUNT": "Un compte administrateur ne peut pas être supprimé depuis l’application."
 }

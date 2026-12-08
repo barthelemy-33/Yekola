@@ -1,5 +1,6 @@
 import vine from '@vinejs/vine'
 import { LANGUAGES } from '#types/content'
+import { ONBOARDING_DAILY_MINUTES } from '#types/onboarding'
 
 const email = () => vine.string().trim().toLowerCase().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(64)
@@ -72,4 +73,53 @@ export const verifyEmailValidator = vine.create({
 export const googleRedirectValidator = vine.create({
   remember: vine.boolean().optional(),
   lang: vine.enum(LANGUAGES).optional(),
+})
+
+/**
+ * Profil : nom et objectif quotidien (même colonne que la réponse
+ * d'onboarding « temps par jour »). Champs absents = inchangés.
+ */
+export const profileValidator = vine.create({
+  fullName: vine.string().trim().minLength(2).maxLength(100).optional(),
+  dailyMinutes: vine.enum(ONBOARDING_DAILY_MINUTES).nullable().optional(),
+})
+
+/**
+ * Confirmation d'une action sensible : le mot de passe, ou, pour un compte
+ * sans mot de passe (Google), le code reçu par email.
+ */
+const confirmation = {
+  password: vine.string().maxLength(64).optional(),
+  code: code().optional(),
+}
+
+/**
+ * Changement d'email
+ */
+export const changeEmailValidator = vine.create({
+  email: email(),
+  ...confirmation,
+})
+
+/**
+ * Suppression du compte
+ */
+export const deleteAccountValidator = vine.create({
+  ...confirmation,
+})
+
+/**
+ * Changement de mot de passe (compte qui en a déjà un)
+ */
+export const changePasswordValidator = vine.create({
+  currentPassword: vine.string().maxLength(64),
+  password: password(),
+  passwordConfirmation: password().sameAs('password'),
+})
+
+/**
+ * Demande d'un code de confirmation (compte sans mot de passe)
+ */
+export const confirmationCodeValidator = vine.create({
+  action: vine.enum(['change_email', 'delete_account'] as const),
 })

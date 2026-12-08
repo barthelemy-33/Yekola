@@ -32,10 +32,15 @@ export interface ApiDefinition {
   }
   account: {
     locale: typeof routes['account.locale']
+    profile: typeof routes['account.profile']
     email: {
+      update: typeof routes['account.email.update']
       verification: typeof routes['account.email.verification']
       verify: typeof routes['account.email.verify']
     }
+    password: typeof routes['account.password']
+    confirmationCode: typeof routes['account.confirmationCode']
+    destroy: typeof routes['account.destroy']
     google: {
       redirect: typeof routes['account.google.redirect']
       unlink: typeof routes['account.google.unlink']

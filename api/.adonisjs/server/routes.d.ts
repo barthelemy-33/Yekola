@@ -21,6 +21,11 @@ export type ScannedRoutes = {
     'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.locale': { paramsTuple?: []; params?: {} }
+    'account.profile': { paramsTuple?: []; params?: {} }
+    'account.email.update': { paramsTuple?: []; params?: {} }
+    'account.password': { paramsTuple?: []; params?: {} }
+    'account.confirmationCode': { paramsTuple?: []; params?: {} }
+    'account.destroy': { paramsTuple?: []; params?: {} }
     'account.email.verification': { paramsTuple?: []; params?: {} }
     'account.google.redirect': { paramsTuple?: []; params?: {} }
     'account.google.unlink': { paramsTuple?: []; params?: {} }
@@ -64,14 +69,19 @@ export type ScannedRoutes = {
     'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.quiz': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'account.confirmationCode': { paramsTuple?: []; params?: {} }
     'account.email.verification': { paramsTuple?: []; params?: {} }
     'account.email.verify': { paramsTuple?: []; params?: {} }
   }
   PUT: {
     'account.locale': { paramsTuple?: []; params?: {} }
+    'account.profile': { paramsTuple?: []; params?: {} }
+    'account.email.update': { paramsTuple?: []; params?: {} }
+    'account.password': { paramsTuple?: []; params?: {} }
     'onboarding.update': { paramsTuple?: []; params?: {} }
   }
   DELETE: {
+    'account.destroy': { paramsTuple?: []; params?: {} }
     'account.google.unlink': { paramsTuple?: []; params?: {} }
   }
 }

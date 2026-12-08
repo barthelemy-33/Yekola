@@ -2,5 +2,8 @@
   "passwordCodeSent": "If an account exists with this email, you will receive a 6-digit code. It is valid for 15 minutes.",
   "passwordChanged": "Password changed. Log in with your new password.",
   "emailCodeSent": "A new 6-digit code was sent to {email}. It is valid for 15 minutes.",
-  "emailAlreadyVerified": "Your email address is already verified."
+  "emailAlreadyVerified": "Your email address is already verified.",
+  "confirmationCodeSent": "A 6-digit code was sent to {email}. It is valid for 15 minutes.",
+  "passwordUpdated": "Password changed. Your other devices have been logged out.",
+  "accountDeleted": "Your account and all your data have been deleted."
 }

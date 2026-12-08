@@ -6,5 +6,25 @@
   "verify_email": {
     "subject": "Ton code pour vérifier ton email Yekola",
     "text": "Bonjour {name},\n\nBienvenue sur Yekola ! Voici ton code pour vérifier ton adresse email :\n\n{code}\n\nRecopie-le dans l’application. Il est valable {minutes} minutes et ne sert qu’une fois. Tu peux déjà apprendre sans attendre.\n\nTu n’as pas créé de compte Yekola ? Ignore cet email.\n\nL’équipe Yekola"
+  },
+  "change_email": {
+    "subject": "Ton code pour changer l’email de ton compte Yekola",
+    "text": "Bonjour {name},\n\nVoici ton code pour confirmer le changement d’email de ton compte :\n\n{code}\n\nIl est valable {minutes} minutes et ne sert qu’une fois.\n\nTu n’as rien demandé ? Ignore cet email : rien ne change.\n\nL’équipe Yekola"
+  },
+  "delete_account": {
+    "subject": "Ton code pour supprimer ton compte Yekola",
+    "text": "Bonjour {name},\n\nVoici ton code pour confirmer la suppression de ton compte et de toutes tes données :\n\n{code}\n\nIl est valable {minutes} minutes et ne sert qu’une fois. La suppression est définitive.\n\nTu n’as rien demandé ? Ignore cet email : ton compte n’est pas supprimé.\n\nL’équipe Yekola"
+  },
+  "email_changed": {
+    "subject": "L’email de ton compte Yekola a changé",
+    "text": "Bonjour {name},\n\nL’email de ton compte Yekola vient d’être remplacé par {newEmail}. Les autres appareils connectés ont été déconnectés.\n\nC’est toi ? Tu n’as rien à faire.\n\nCe n’est pas toi ? Réponds à cet email tout de suite pour qu’on t’aide à récupérer ton compte.\n\nL’équipe Yekola"
+  },
+  "password_changed": {
+    "subject": "Le mot de passe de ton compte Yekola a changé",
+    "text": "Bonjour {name},\n\nLe mot de passe de ton compte Yekola vient d’être changé. Les autres appareils connectés ont été déconnectés.\n\nC’est toi ? Tu n’as rien à faire.\n\nCe n’est pas toi ? Choisis tout de suite un nouveau mot de passe avec « Mot de passe oublié ».\n\nL’équipe Yekola"
+  },
+  "account_deleted": {
+    "subject": "Ton compte Yekola a été supprimé",
+    "text": "Bonjour {name},\n\nTon compte Yekola et toutes tes données (cours suivis, progression) ont été supprimés. Merci d’avoir appris avec nous.\n\nTu peux revenir quand tu veux en créant un nouveau compte.\n\nL’équipe Yekola"
   }
 }

@@ -16,6 +16,9 @@ import {
   verificationSendIpThrottle,
   verificationSendUserThrottle,
   verifyEmailIpThrottle,
+  changeEmailThrottle,
+  confirmationCodeIpThrottle,
+  confirmationCodeUserThrottle,
 } from '#start/limiter'
 
 router
@@ -98,6 +101,17 @@ router
     router
       .group(() => {
         router.put('locale', [controllers.Account, 'updateLocale']).as('locale')
+        router.put('profile', [controllers.Account, 'updateProfile']).as('profile')
+        router
+          .put('email', [controllers.Account, 'updateEmail'])
+          .as('email.update')
+          .use(changeEmailThrottle)
+        router.put('password', [controllers.Account, 'updatePassword']).as('password')
+        router
+          .post('confirmation-code', [controllers.Account, 'requestConfirmationCode'])
+          .as('confirmationCode')
+          .use([confirmationCodeIpThrottle, confirmationCodeUserThrottle])
+        router.delete('/', [controllers.Account, 'destroy']).as('destroy')
         router
           .post('email/verification', [controllers.EmailVerifications, 'send'])
           .as('email.verification')
