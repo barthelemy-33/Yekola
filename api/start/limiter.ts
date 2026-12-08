@@ -115,3 +115,33 @@ export const verificationSendIpThrottle = limiter.define('verification_send_ip',
 export const verifyEmailIpThrottle = limiter.define('verify_email_ip', (ctx) => {
   return limiter.allowRequests(20).every('15 minutes').usingKey(`verify_ip_${ctx.request.ip()}`)
 })
+
+/**
+ * Actions sensibles du compte connecté (email, mot de passe, suppression) :
+ * 5 mots de passe faux → bloqué 15 minutes (compteur par compte, remis à
+ * zéro quand le mot de passe est bon).
+ */
+export function accountPasswordLimiter() {
+  return limiter.use({ requests: 5, duration: '15 minutes', blockDuration: '15 minutes' })
+}
+
+/**
+ * Changement d'email : 3 par heure par compte. À placer APRÈS auth.
+ */
+export const changeEmailThrottle = limiter.define('change_email_user', (ctx) => {
+  const user = ctx.auth.getUserOrFail()
+  return limiter.allowRequests(3).every('1 hour').usingKey(`change_email_user_${user.id}`)
+})
+
+/**
+ * Code de confirmation (comptes sans mot de passe) : 3 par heure par compte,
+ * 10 par heure par IP. À placer APRÈS auth.
+ */
+export const confirmationCodeUserThrottle = limiter.define('confirmation_code_user', (ctx) => {
+  const user = ctx.auth.getUserOrFail()
+  return limiter.allowRequests(3).every('1 hour').usingKey(`confirm_code_user_${user.id}`)
+})
+
+export const confirmationCodeIpThrottle = limiter.define('confirmation_code_ip', (ctx) => {
+  return limiter.allowRequests(10).every('1 hour').usingKey(`confirm_code_ip_${ctx.request.ip()}`)
+})

@@ -110,6 +110,36 @@ const routes = {
     tokens: [[0,"api"],[0,"account"],[0,"locale"]],
     types: placeholder as Registry['account.locale']['types'],
   },
+  'account.profile': {
+    methods: ["PUT"],
+    pattern: '/api/account/profile',
+    tokens: [[0,"api"],[0,"account"],[0,"profile"]],
+    types: placeholder as Registry['account.profile']['types'],
+  },
+  'account.email.update': {
+    methods: ["PUT"],
+    pattern: '/api/account/email',
+    tokens: [[0,"api"],[0,"account"],[0,"email"]],
+    types: placeholder as Registry['account.email.update']['types'],
+  },
+  'account.password': {
+    methods: ["PUT"],
+    pattern: '/api/account/password',
+    tokens: [[0,"api"],[0,"account"],[0,"password"]],
+    types: placeholder as Registry['account.password']['types'],
+  },
+  'account.confirmationCode': {
+    methods: ["POST"],
+    pattern: '/api/account/confirmation-code',
+    tokens: [[0,"api"],[0,"account"],[0,"confirmation-code"]],
+    types: placeholder as Registry['account.confirmationCode']['types'],
+  },
+  'account.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/account',
+    tokens: [[0,"api"],[0,"account"]],
+    types: placeholder as Registry['account.destroy']['types'],
+  },
   'account.email.verification': {
     methods: ["POST"],
     pattern: '/api/account/email/verification',

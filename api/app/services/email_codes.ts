@@ -15,7 +15,7 @@ import env from '#start/env'
  * ⚠️ Le code en clair ne quitte ce service que pour être mis dans l'email :
  * il n'est jamais journalisé ni renvoyé par l'API.
  */
-export type CodePurpose = 'reset_password' | 'verify_email'
+export type CodePurpose = 'reset_password' | 'verify_email' | 'change_email' | 'delete_account'
 
 export const CODE_TTL_MINUTES = 15
 export const CODE_MAX_ATTEMPTS = 5

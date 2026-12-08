@@ -11,10 +11,25 @@ import { localeFor } from '#services/i18n'
 export default class DetectUserLocaleMiddleware {
   /**
    * Messages de validation (request.validateUsing) dans la langue choisie.
+   *
+   * ⚠️ Le fournisseur d'@adonisjs/i18n remplace `meta.otherField` par sa
+   * traduction, et `meta` est l'objet d'options de la règle (sameAs…),
+   * partagé par toutes les requêtes. Sans copie, après un seul « mots de
+   * passe différents », toutes les validations sameAs suivantes échouaient
+   * (inscription comprise) jusqu'au redémarrage. On lui passe donc une copie.
    */
   static {
     RequestValidator.messagesProvider = (ctx) => {
-      return ctx.i18n.createMessagesProvider()
+      const provider = ctx.i18n.createMessagesProvider()
+      return {
+        getMessage(defaultMessage, rule, field, meta) {
+          let copy = meta
+          if (meta) {
+            copy = { ...meta }
+          }
+          return provider.getMessage(defaultMessage, rule, field, copy)
+        },
+      }
     }
   }
 

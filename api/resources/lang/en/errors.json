@@ -29,5 +29,9 @@
   "E_GOOGLE_ALREADY_LINKED": "This Google account is already linked to another Yekola account.",
   "E_GOOGLE_ACCOUNT_HAS_GOOGLE": "This Yekola account is already linked to another Google account. Unlink it first in the settings.",
   "E_GOOGLE_LOGIN_REQUIRED": "Log in to Yekola, then link Google from the settings.",
-  "E_LAST_LOGIN_METHOD": "Create a password first: otherwise you could no longer log in."
+  "E_LAST_LOGIN_METHOD": "Create a password first: otherwise you could no longer log in.",
+  "E_WRONG_PASSWORD": "Wrong password.",
+  "E_NO_PASSWORD": "Your account has no password yet: create one with the code sent by email (“Forgot password”).",
+  "E_USE_PASSWORD": "Your account has a password: confirm with it.",
+  "E_ADMIN_ACCOUNT": "An administrator account cannot be deleted from the app."
 }

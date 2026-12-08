@@ -51,6 +51,10 @@ export default class PasswordsController {
       // Le code est arrivé dans la boîte mail : l'adresse est prouvée
       if (!user.emailVerifiedAt) {
         user.emailVerifiedAt = DateTime.now()
+        // Email jamais prouvé jusqu'ici : un Google relié a pu l'être par
+        // quelqu'un d'autre (email changé pour celui de la victime). Il est
+        // retiré ; le vrai propriétaire pourra relier le sien.
+        await trx.from('user_identities').where('user_id', user.id).delete()
       }
       await closeAllSessions(trx, user)
     })

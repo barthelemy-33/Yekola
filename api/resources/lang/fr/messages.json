@@ -2,5 +2,8 @@
   "passwordCodeSent": "Si un compte existe avec cet email, tu vas recevoir un code à 6 chiffres. Il est valable 15 minutes.",
   "passwordChanged": "Mot de passe changé. Connecte-toi avec ton nouveau mot de passe.",
   "emailCodeSent": "Un nouveau code à 6 chiffres a été envoyé à {email}. Il est valable 15 minutes.",
-  "emailAlreadyVerified": "Ton adresse email est déjà vérifiée."
+  "emailAlreadyVerified": "Ton adresse email est déjà vérifiée.",
+  "confirmationCodeSent": "Un code à 6 chiffres a été envoyé à {email}. Il est valable 15 minutes.",
+  "passwordUpdated": "Mot de passe changé. Tes autres appareils ont été déconnectés.",
+  "accountDeleted": "Ton compte et toutes tes données ont été supprimés."
 }

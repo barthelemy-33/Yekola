@@ -20,6 +20,7 @@ Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 | 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                        | ✅   |
 | 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email ✅, revue de sécurité ✅ | ✅   |
 | 9   | Connexion avec Google                                                                                                                              | ✅   |
+| 10  | Compte et profil : nom, objectif quotidien, email, mot de passe, suppression                                                                       | ✅   |
 
 ## Étape 6 : service de progression (fait)
 
@@ -325,6 +326,49 @@ Dépendances à surveiller, par ordre de priorité :
   et le `state` de Google n'arrivent jamais dans l'adresse du front. En cas
   de panne de Google, seul le message d'erreur est journalisé.
 
+## Étape 10 : compte et profil (fait)
+
+Routes du compte connecté (`/api/account/…`, token CSRF) :
+
+- `PUT profile { fullName?, dailyMinutes? }` : nom et objectif quotidien
+  (même colonne que la réponse d'onboarding « temps par jour » :
+  5, 10, 15 ou 30 minutes, `null` pour l'effacer).
+- `PUT locale` : langue (inchangé).
+- `PUT email { email, password | code }` : changement **immédiat**. Le
+  nouvel email n'est pas vérifié, un code part vers la nouvelle adresse,
+  **tous les anciens codes du compte sont supprimés**, les autres sessions
+  sont fermées (l'appareil courant reste connecté) et un email de prévention
+  part vers l'ancienne adresse (nouvelle adresse masquée). 3 par heure.
+- `PUT password { currentPassword, password, passwordConfirmation }` :
+  autres sessions fermées, appareil courant gardé (avec un nouveau jeton
+  « se souvenir de moi » s'il en avait un), email de prévention. Un compte
+  sans mot de passe en crée un par « mot de passe oublié » (`E_NO_PASSWORD`).
+- `DELETE / { password | code }` : suppression immédiate du compte et de
+  toutes ses données (clés étrangères en `CASCADE`), email de confirmation.
+  Refusée pour un admin (`E_ADMIN_ACCOUNT`). Les compteurs anonymes des QCM
+  restent. Les autres appareils redeviennent des visiteurs.
+- `POST confirmation-code { action: change_email | delete_account }` : pour
+  un compte sans mot de passe (Google), code envoyé à l'email actuel
+  (usages `change_email` et `delete_account`, un code ne sert qu'à son
+  action). Refusé pour un compte avec mot de passe (`E_USE_PASSWORD`).
+- Mot de passe actuel faux (`E_WRONG_PASSWORD`) : 5 essais par compte, puis
+  bloqué 15 minutes pour ces actions.
+
+Corrections de sécurité de cette étape :
+
+- **Email d'une autre personne** : un pirate pouvait mettre l'email de la
+  victime sur son compte (non vérifié) après y avoir relié son Google. Un
+  email jamais vérifié ne protège plus rien : à la connexion Google de la
+  victime, le compte est repris et le Google du pirate retiré ; une
+  réinitialisation du mot de passe qui prouve un email jamais vérifié retire
+  aussi les identités Google reliées.
+- **Validation traduite (bogue de 8.2)** : le fournisseur de messages
+  d'`@adonisjs/i18n` modifiait l'option `otherField` de la règle `sameAs`,
+  partagée par toutes les requêtes. Après un seul « mots de passe
+  différents », plus aucune inscription ni réinitialisation ne passait
+  jusqu'au redémarrage. Il reçoit maintenant une copie
+  (`detect_user_locale_middleware.ts`), et un test le vérifie.
+
 ## Plus tard : Microsoft et Apple
 
 - **Microsoft** : pas de module officiel dans `@adonisjs/ally`. Il faudrait un
@@ -431,7 +475,7 @@ Dépendances à surveiller, par ordre de priorité :
   - vérification de l'email par code à 6 chiffres (on apprend sans, mais relier Google et payer l'exigent)
   - revue de sécurité : npm audit, cookies sécurisés, variables d'environnement, journaux sans mot de passe ni token
 - [x] Étape 9 : connexion avec Google (comptes sans mot de passe, table des identités sociales, fusion seulement si l'email est confirmé par Google)
-- [ ] Étape 10 : compte et profil (modifier le nom, l'email, le mot de passe, la langue ; objectif quotidien ; supprimer son compte)
+- [x] Étape 10 : compte et profil (modifier le nom, l'email, le mot de passe, la langue ; objectif quotidien ; supprimer son compte)
   - changement d'email : `email_verified_at` redevient vide, un code de vérification part vers la nouvelle adresse et tous les anciens codes du compte (vérification et mot de passe oublié) sont invalidés
 
 ## Phase 2 : le front (web/)

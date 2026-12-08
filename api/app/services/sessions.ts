@@ -9,6 +9,9 @@ import type User from '#models/user'
  */
 const SESSION_KEY = 'session_version'
 
+/** Cookie « se souvenir de moi » du garde `web` */
+const REMEMBER_COOKIE = 'remember_web'
+
 export async function startSession(ctx: HttpContext, user: User, remember: boolean) {
   await ctx.auth.use('web').login(user, remember)
   ctx.session.put(SESSION_KEY, user.sessionVersion)
@@ -41,4 +44,14 @@ export function checkSession(ctx: HttpContext, user: User) {
     return true
   }
   return stored === user.sessionVersion
+}
+
+/**
+ * Après closeAllSessions, garde l'appareil courant connecté : nouvelle
+ * session avec le nouveau numéro, et nouveau jeton « se souvenir de moi »
+ * s'il en avait un.
+ */
+export async function keepCurrentSession(ctx: HttpContext, user: User) {
+  const remember = Boolean(ctx.request.encryptedCookie(REMEMBER_COOKIE))
+  await startSession(ctx, user, remember)
 }

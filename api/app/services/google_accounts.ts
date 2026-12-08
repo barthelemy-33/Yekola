@@ -125,9 +125,15 @@ export async function loginWithGoogle(profile: GoogleProfile, locale: Language) 
     const email = profile.email.toLowerCase()
     const existing = await User.query({ client: trx }).where('email', email).forUpdate().first()
     if (existing) {
-      if (await findGoogleOf(trx, existing.id)) {
-        // Le compte est déjà relié à un autre compte Google
-        throw new GoogleAccountError('E_GOOGLE_ACCOUNT_HAS_GOOGLE')
+      const otherGoogle = await findGoogleOf(trx, existing.id)
+      if (otherGoogle) {
+        if (existing.emailVerifiedAt) {
+          // Le compte est déjà relié à un autre compte Google
+          throw new GoogleAccountError('E_GOOGLE_ACCOUNT_HAS_GOOGLE')
+        }
+        // Email jamais prouvé : quelqu'un a pu le mettre sur son compte puis
+        // relier son propre Google. Son identité Google est retirée.
+        await trx.from('user_identities').where('id', otherGoogle.id).delete()
       }
       await insertIdentity(trx, existing.id, profile)
       if (!existing.emailVerifiedAt) {

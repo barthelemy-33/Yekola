@@ -49,8 +49,8 @@ export class BrowserSession {
     return this.#send(request)
   }
 
-  async delete(url: string) {
-    const request = this.#client.delete(url).accept('json')
+  async delete(url: string, body: Record<string, unknown> = {}) {
+    const request = this.#client.delete(url).accept('json').json(body)
     if (this.csrfToken !== '') {
       request.header('X-CSRF-TOKEN', this.csrfToken)
     }
