@@ -7,7 +7,13 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
-import { authIpThrottle, exerciseIpThrottle, exerciseUserThrottle } from '#start/limiter'
+import {
+  authIpThrottle,
+  exerciseIpThrottle,
+  exerciseUserThrottle,
+  forgotPasswordIpThrottle,
+  resetPasswordIpThrottle,
+} from '#start/limiter'
 
 router
   .group(() => {
@@ -17,6 +23,14 @@ router
       .group(() => {
         router.post('signup', [controllers.Auth, 'signup']).as('signup').use(authIpThrottle)
         router.post('login', [controllers.Auth, 'login']).as('login').use(authIpThrottle)
+        router
+          .post('password/forgot', [controllers.Passwords, 'forgot'])
+          .as('password.forgot')
+          .use(forgotPasswordIpThrottle)
+        router
+          .post('password/reset', [controllers.Passwords, 'reset'])
+          .as('password.reset')
+          .use(resetPasswordIpThrottle)
 
         router
           .group(() => {

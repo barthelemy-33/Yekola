@@ -36,6 +36,25 @@ export class CourseSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class EmailCodeSchema extends BaseModel {
+  static $columns = ['attempts', 'codeHash', 'createdAt', 'expiresAt', 'id', 'purpose', 'userId'] as const
+  $columns = EmailCodeSchema.$columns
+  @column()
+  declare attempts: number
+  @column()
+  declare codeHash: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare purpose: string
+  @column()
+  declare userId: number
+}
+
 export class EnrollmentSchema extends BaseModel {
   static $columns = ['courseId', 'id', 'lastActivityAt', 'startedAt', 'userId'] as const
   $columns = EnrollmentSchema.$columns
@@ -170,6 +189,19 @@ export class QuizOptionSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class QuizQuestionStatSchema extends BaseModel {
+  static $columns = ['attempts', 'quizQuestionId', 'updatedAt', 'wrong'] as const
+  $columns = QuizQuestionStatSchema.$columns
+  @column()
+  declare attempts: number
+  @column({ isPrimary: true })
+  declare quizQuestionId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare wrong: number
+}
+
 export class QuizQuestionSchema extends BaseModel {
   static $columns = ['createdAt', 'explanation', 'id', 'lessonId', 'position', 'question', 'updatedAt'] as const
   $columns = QuizQuestionSchema.$columns
@@ -260,7 +292,7 @@ export class UserProgressSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'fullName', 'id', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'updatedAt'] as const
+  static $columns = ['createdAt', 'email', 'fullName', 'id', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'sessionVersion', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -286,6 +318,8 @@ export class UserSchema extends BaseModel {
   declare password: string
   @column()
   declare role: string
+  @column()
+  declare sessionVersion: number
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

@@ -3,12 +3,14 @@ import { loginValidator, signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
 import { loginFailuresLimiter } from '#start/limiter'
+import { startSession } from '#services/sessions'
 
 export default class AuthController {
   /**
    * Inscription : crée le compte puis ouvre la session.
    */
-  async signup({ request, auth, response, serialize }: HttpContext) {
+  async signup(ctx: HttpContext) {
+    const { request, response, serialize } = ctx
     const { fullName, email, password, rememberMe, locale } =
       await request.validateUsing(signupValidator)
 
@@ -16,7 +18,7 @@ export default class AuthController {
     const user = await User.create({ fullName, email, password, locale: locale ?? 'fr' })
     // Recharge les valeurs par défaut posées par la base (role…)
     await user.refresh()
-    await auth.use('web').login(user, rememberMe === true)
+    await startSession(ctx, user, rememberMe === true)
 
     response.status(201)
     return serialize(UserTransformer.transform(user))
@@ -25,7 +27,8 @@ export default class AuthController {
   /**
    * Connexion : vérifie l'email et le mot de passe puis ouvre la session.
    */
-  async login({ request, auth, serialize }: HttpContext) {
+  async login(ctx: HttpContext) {
+    const { request, serialize } = ctx
     const { email, password, rememberMe } = await request.validateUsing(loginValidator)
 
     /**
@@ -40,7 +43,7 @@ export default class AuthController {
       throw throttleError
     }
 
-    await auth.use('web').login(user, rememberMe === true)
+    await startSession(ctx, user, rememberMe === true)
 
     return serialize(UserTransformer.transform(user))
   }

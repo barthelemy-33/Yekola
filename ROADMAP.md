@@ -7,19 +7,19 @@ l'instant).
 
 Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 
-| #   | Étape                                                                                                    | État    |
-| --- | -------------------------------------------------------------------------------------------------------- | ------- |
-| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                  | ✅      |
-| —   | Rôles utilisateur / admin, statistiques admin                                                            | ✅      |
-| 1   | Tables des cours et de la progression, `content:sync`                                                    | ✅      |
-| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                               | ✅      |
-| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                           | ✅      |
-| 4   | Correction du QCM côté serveur (80 %), explications après correction                                     | ✅      |
-| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                             | ✅      |
-| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                              | ✅      |
-| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                              | ✅      |
-| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié, vérification de l'email, revue de sécurité | en cours |
-| 9   | Connexion avec Google | à faire |
+| #   | Étape                                                                                                                                        | État     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                                                      | ✅       |
+| —   | Rôles utilisateur / admin, statistiques admin                                                                                                | ✅       |
+| 1   | Tables des cours et de la progression, `content:sync`                                                                                        | ✅       |
+| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                                                                   | ✅       |
+| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                                                               | ✅       |
+| 4   | Correction du QCM côté serveur (80 %), explications après correction                                                                         | ✅       |
+| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                                                                 | ✅       |
+| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                                                                  | ✅       |
+| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                  | ✅       |
+| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email, revue de sécurité | en cours |
+| 9   | Connexion avec Google                                                                                                                        | à faire  |
 
 ## Étape 6 : service de progression (fait)
 
@@ -143,6 +143,7 @@ chiffres, 8.5 vérification de l'email, 8.6 revue de sécurité.
 ### 8.3 Statistiques admin enrichies ✅
 
 `GET /api/admin/stats` (chiffres agrégés uniquement) ajoute :
+
 - `signupsPerWeek` : inscriptions par semaine, sur 12 semaines ;
 - `courses` : par cours publié, inscrits, progression moyenne (même calcul
   que le parcours, `loadCourseProgressForUsers`) et élèves qui ont terminé ;
@@ -156,6 +157,30 @@ chiffres, 8.5 vérification de l'email, 8.6 revue de sécurité.
 
 Limite connue : les progressions sont recalculées à chaque appel (deux
 requêtes par cours). À mettre en cache si le nombre d'élèves devient grand.
+
+### 8.4 Mot de passe oublié par code à 6 chiffres ✅
+
+- `POST /api/auth/password/forgot { email }` : toujours 202 avec le même
+  message. Si le compte existe, un code part par email, dans la langue du
+  compte (`resources/lang/{fr,en}/emails.json`).
+- `POST /api/auth/password/reset { email, code, password,
+passwordConfirmation }` : 422 `E_INVALID_CODE`, la même erreur pour un email
+  inconnu, un code faux ou un code expiré.
+- Codes (`app/services/email_codes.ts`, table `email_codes`, un code par
+  compte et par usage) :
+  - tirés avec `crypto.randomInt` ;
+  - stockés hachés (HMAC-SHA256 avec `EMAIL_CODE_SECRET`) ;
+  - valables 15 minutes, 5 essais puis détruits, usage unique ;
+  - une nouvelle demande remplace l'ancien code.
+- Limites :
+  - demande : 3 par heure par email (inconnus compris), 10 par heure par IP ;
+  - saisie : 20 essais par IP toutes les 15 minutes.
+- Fermeture de toutes les sessions (`app/services/sessions.ts`) : chaque
+  session garde le `session_version` du compte, et le changement de mot de
+  passe l'augmente et supprime les jetons « se souvenir de moi ».
+- En développement, lancer Mailpit (`docker run -p 8025:8025 -p 1025:1025
+axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
+  utilisent `mail.fake()`.
 
 ### Décisions pour la suite de l'étape 8
 

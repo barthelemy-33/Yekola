@@ -32,3 +32,23 @@ export const loginValidator = vine.create({
   password: vine.string(),
   rememberMe: vine.boolean().optional(),
 })
+
+/**
+ * Mot de passe oublié : demande d'un code
+ */
+export const forgotPasswordValidator = vine.create({
+  email: email(),
+})
+
+/**
+ * Mot de passe oublié : code reçu par email + nouveau mot de passe
+ */
+export const resetPasswordValidator = vine.create({
+  email: email(),
+  code: vine
+    .string()
+    .trim()
+    .regex(/^\d{6}$/),
+  password: password(),
+  passwordConfirmation: password().sameAs('password'),
+})

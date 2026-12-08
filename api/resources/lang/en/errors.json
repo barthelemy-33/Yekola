@@ -18,5 +18,6 @@
     "duplicateQuestion": "This question was answered twice.",
     "unknownOption": "This answer does not belong to the question.",
     "missingAnswer": "An answer is missing for one of the questions."
-  }
+  },
+  "E_INVALID_CODE": "Invalid or expired code. Check the email and the code, or ask for a new code."
 }

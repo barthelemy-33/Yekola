@@ -1,0 +1,6 @@
+{
+  "reset_password": {
+    "subject": "Your code to change your Yekola password",
+    "text": "Hello {name},\n\nHere is your code to choose a new password:\n\n{code}\n\nType it in the app. It is valid for {minutes} minutes and can only be used once.\n\nDidn’t ask for this? Ignore this email: your password stays the same.\n\nThe Yekola team"
+  }
+}

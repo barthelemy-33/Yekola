@@ -73,3 +73,26 @@ export const exerciseUserThrottle = limiter.define('exercise_user', (ctx) => {
 export const exerciseIpThrottle = limiter.define('exercise_ip', (ctx) => {
   return limiter.allowRequests(100).every('1 minute').usingKey(`ip_${ctx.request.ip()}`)
 })
+
+/**
+ * Mot de passe oublié — demande d'un code :
+ * - par IP : 10 demandes par heure (middleware de la route) ;
+ * - par email : 3 demandes par heure (dans le contrôleur, après validation).
+ * Le compteur par email avance que le compte existe ou non : la réponse
+ * ne révèle donc rien.
+ */
+export const forgotPasswordIpThrottle = limiter.define('forgot_password_ip', (ctx) => {
+  return limiter.allowRequests(10).every('1 hour').usingKey(`forgot_ip_${ctx.request.ip()}`)
+})
+
+export function forgotPasswordEmailLimiter() {
+  return limiter.use({ requests: 3, duration: '1 hour' })
+}
+
+/**
+ * Mot de passe oublié — saisie du code : 20 essais par IP toutes les
+ * 15 minutes. Chaque code n'accepte de toute façon que 5 essais.
+ */
+export const resetPasswordIpThrottle = limiter.define('reset_password_ip', (ctx) => {
+  return limiter.allowRequests(20).every('15 minutes').usingKey(`reset_ip_${ctx.request.ip()}`)
+})

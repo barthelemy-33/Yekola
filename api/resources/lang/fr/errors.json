@@ -18,5 +18,6 @@
     "duplicateQuestion": "Cette question a reçu deux réponses.",
     "unknownOption": "Cette réponse n’appartient pas à la question.",
     "missingAnswer": "Il manque la réponse à une question."
-  }
+  },
+  "E_INVALID_CODE": "Code invalide ou expiré. Vérifie l’email et le code, ou demande un nouveau code."
 }

@@ -26,6 +26,18 @@ const routes = {
     tokens: [[0,"api"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.login']['types'],
   },
+  'auth.password.forgot': {
+    methods: ["POST"],
+    pattern: '/api/auth/password/forgot',
+    tokens: [[0,"api"],[0,"auth"],[0,"password"],[0,"forgot"]],
+    types: placeholder as Registry['auth.password.forgot']['types'],
+  },
+  'auth.password.reset': {
+    methods: ["POST"],
+    pattern: '/api/auth/password/reset',
+    tokens: [[0,"api"],[0,"auth"],[0,"password"],[0,"reset"]],
+    types: placeholder as Registry['auth.password.reset']['types'],
+  },
   'auth.logout': {
     methods: ["POST"],
     pattern: '/api/auth/logout',
