@@ -13,6 +13,9 @@ import {
   exerciseUserThrottle,
   forgotPasswordIpThrottle,
   resetPasswordIpThrottle,
+  verificationSendIpThrottle,
+  verificationSendUserThrottle,
+  verifyEmailIpThrottle,
 } from '#start/limiter'
 
 router
@@ -87,6 +90,14 @@ router
     router
       .group(() => {
         router.put('locale', [controllers.Account, 'updateLocale']).as('locale')
+        router
+          .post('email/verification', [controllers.EmailVerifications, 'send'])
+          .as('email.verification')
+          .use([verificationSendIpThrottle, verificationSendUserThrottle])
+        router
+          .post('email/verify', [controllers.EmailVerifications, 'verify'])
+          .as('email.verify')
+          .use(verifyEmailIpThrottle)
       })
       .prefix('account')
       .as('account')

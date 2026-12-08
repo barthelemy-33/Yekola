@@ -19,5 +19,6 @@
     "unknownOption": "Cette réponse n’appartient pas à la question.",
     "missingAnswer": "Il manque la réponse à une question."
   },
-  "E_INVALID_CODE": "Code invalide ou expiré. Vérifie l’email et le code, ou demande un nouveau code."
+  "E_INVALID_CODE": "Code invalide ou expiré. Vérifie l’email et le code, ou demande un nouveau code.",
+  "E_EMAIL_NOT_VERIFIED": "Vérifie d’abord ton adresse email : recopie le code reçu par email."
 }

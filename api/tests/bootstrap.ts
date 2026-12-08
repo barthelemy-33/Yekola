@@ -5,6 +5,7 @@ import type { Config } from '@japa/runner/types'
 import { pluginAdonisJS } from '@japa/plugin-adonisjs'
 import { dbAssertions } from '@adonisjs/lucid/plugins/db'
 import testUtils from '@adonisjs/core/services/test_utils'
+import mail from '@adonisjs/mail/services/main'
 import { jsSandbox } from '#services/exercises/js_sandbox'
 import type { Registry } from '../.adonisjs/client/registry/schema.d.ts'
 
@@ -45,7 +46,14 @@ export const plugins: Config['plugins'] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [() => testUtils.db().migrate()],
+  setup: [
+    () => testUtils.db().migrate(),
+    // Aucun email ne part pendant les tests (l'inscription en envoie un).
+    // Un test qui lit les emails appelle mail.fake() pour repartir à zéro.
+    () => {
+      mail.fake()
+    },
+  ],
   // Arrête les workers du bac à sable JS, sinon le processus ne se termine pas
   teardown: [() => jsSandbox.close()],
 }

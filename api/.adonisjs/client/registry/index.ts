@@ -98,6 +98,18 @@ const routes = {
     tokens: [[0,"api"],[0,"account"],[0,"locale"]],
     types: placeholder as Registry['account.locale']['types'],
   },
+  'account.email.verification': {
+    methods: ["POST"],
+    pattern: '/api/account/email/verification',
+    tokens: [[0,"api"],[0,"account"],[0,"email"],[0,"verification"]],
+    types: placeholder as Registry['account.email.verification']['types'],
+  },
+  'account.email.verify': {
+    methods: ["POST"],
+    pattern: '/api/account/email/verify',
+    tokens: [[0,"api"],[0,"account"],[0,"email"],[0,"verify"]],
+    types: placeholder as Registry['account.email.verify']['types'],
+  },
   'onboarding.show': {
     methods: ["GET","HEAD"],
     pattern: '/api/onboarding',

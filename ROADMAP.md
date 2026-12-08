@@ -7,19 +7,19 @@ l'instant).
 
 Le backend (`api/`) est terminé avant de commencer le frontend (`web/`).
 
-| #   | Étape                                                                                                                                        | État     |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                                                      | ✅       |
-| —   | Rôles utilisateur / admin, statistiques admin                                                                                                | ✅       |
-| 1   | Tables des cours et de la progression, `content:sync`                                                                                        | ✅       |
-| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                                                                   | ✅       |
-| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                                                               | ✅       |
-| 4   | Correction du QCM côté serveur (80 %), explications après correction                                                                         | ✅       |
-| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                                                                 | ✅       |
-| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                                                                  | ✅       |
-| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                  | ✅       |
-| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email, revue de sécurité | en cours |
-| 9   | Connexion avec Google                                                                                                                        | à faire  |
+| #   | Étape                                                                                                                                           | État     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| —   | Authentification (session, CSRF, rate limiting, « se souvenir de moi »)                                                                         | ✅       |
+| —   | Rôles utilisateur / admin, statistiques admin                                                                                                   | ✅       |
+| 1   | Tables des cours et de la progression, `content:sync`                                                                                           | ✅       |
+| 2   | Onboarding (`GET` / `PUT /api/onboarding`)                                                                                                      | ✅       |
+| 3   | Langue, catalogue, inscription à un cours, contenu d'une leçon (lecture seule)                                                                  | ✅       |
+| 4   | Correction du QCM côté serveur (80 %), explications après correction                                                                            | ✅       |
+| 5   | Exercices de fin de niveau : vérification automatique (70 %), saut de niveau                                                                    | ✅       |
+| 6   | Service de progression : verrouillage, cadenas, étape suivante, pourcentage                                                                     | ✅       |
+| 7   | Contenu réel des cours HTML, CSS et JavaScript (154 leçons, relues sur MDN)                                                                     | ✅       |
+| 8   | Finitions : `content:sync` protégé ✅, messages FR/EN ✅, stats admin ✅, mot de passe oublié ✅, vérification de l'email ✅, revue de sécurité | en cours |
+| 9   | Connexion avec Google                                                                                                                           | à faire  |
 
 ## Étape 6 : service de progression (fait)
 
@@ -182,6 +182,25 @@ passwordConfirmation }` : 422 `E_INVALID_CODE`, la même erreur pour un email
 axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
   utilisent `mail.fake()`.
 
+### 8.5 Vérification de l'email ✅
+
+- Colonne `users.email_verified_at` (vide = non vérifié) et `emailVerified`
+  dans les infos du compte (`/me`, `login`, `signup`).
+- À l'inscription, un code à 6 chiffres part par email (usage
+  `verify_email`, mêmes règles qu'en 8.4). L'élève peut apprendre tout de
+  suite.
+- `POST /api/account/email/verify { code }` (connecté) : 422 `E_INVALID_CODE`
+  si le code est faux ou expiré.
+- `POST /api/account/email/verification` (connecté) : renvoie un nouveau
+  code, sauf si l'email est déjà vérifié.
+- Limites : renvoi 3 par heure par compte et 10 par heure par IP ; saisie
+  20 essais par IP toutes les 15 minutes.
+- Une réinitialisation du mot de passe réussie marque aussi l'email vérifié
+  (le code est arrivé dans la boîte mail).
+- Middleware `verifiedEmail()` : 403 `E_EMAIL_NOT_VERIFIED`. Il servira pour
+  relier Google (étape 9) et plus tard pour le paiement.
+- Les comptes jamais vérifiés sont gardés, sans suppression automatique.
+
 ### Décisions pour la suite de l'étape 8
 
 - **Langue des messages** : celle du compte, sinon `Accept-Language`, sinon
@@ -206,6 +225,10 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
 - **File d'envoi des emails** : la file en mémoire d'`@adonisjs/mail` suffit
   pour le MVP, mais un redémarrage du serveur pendant un envoi peut perdre un
   email. À remplacer par une vraie file (BullMQ ou la file d'AdonisJS).
+- **Limites par IP, au déploiement** : beaucoup d'élèves partagent la même
+  adresse IP (cybercafés, réseaux mobiles derrière un même NAT, écoles). Revoir
+  les seuils par IP avec les vrais chiffres, et vérifier que `request.ip()`
+  donne bien l'IP du client derrière le reverse proxy (`trustProxy`).
 
 ## Étape 9 : connexion avec Google (à faire)
 
@@ -235,6 +258,18 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
   autre connexion sociale.
 
 ## Pour le frontend (`web/`)
+
+- **Découverte sans compte (à valider avec le plan du front)** : un visiteur
+  peut faire la première leçon d'un cours et son QCM sans s'inscrire. Rien
+  n'est sauvegardé, et des limites par IP s'appliquent. Ensuite, on lui
+  propose de créer un compte pour garder sa progression. Les réponses
+  d'onboarding sont gardées dans le navigateur, puis enregistrées à
+  l'inscription. Pas d'exercices de code pour les visiteurs. Côté API, il
+  faudra : une route publique limitée à la première leçon, une correction du
+  QCM sans sauvegarde (les bonnes réponses ne partent toujours pas vers le
+  navigateur), et un champ `onboarding` facultatif dans
+  `POST /api/auth/signup`. Contredit « Compte obligatoire » dans CLAUDE.md : à
+  mettre à jour si c'est validé.
 
 - **Affichage du contenu** : les textes des cours (étapes, questions, réponses,
   explications, consignes) sont en Markdown simple. Le front les affiche avec
@@ -302,9 +337,11 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
   - messages d'erreur en français et en anglais selon la langue du compte
   - statistiques admin enrichies (inscriptions, cours suivis, progression moyenne, leçons où les élèves abandonnent, QCM les plus ratés, réponses d'onboarding)
   - mot de passe oublié par code à 6 chiffres (5 essais, expiration 10 à 15 min, haché, usage unique, sessions fermées après le changement) + service d'envoi d'emails (affichage en console en développement)
+  - vérification de l'email par code à 6 chiffres (on apprend sans, mais relier Google et payer l'exigent)
   - revue de sécurité : npm audit, cookies sécurisés, variables d'environnement, journaux sans mot de passe ni token
 - [ ] Étape 9 : connexion avec Google (comptes sans mot de passe, table des identités sociales, fusion seulement si l'email est confirmé par Google)
 - [ ] Étape 10 : compte et profil (modifier le nom, l'email, le mot de passe, la langue ; objectif quotidien ; supprimer son compte)
+  - changement d'email : `email_verified_at` redevient vide, un code de vérification part vers la nouvelle adresse et tous les anciens codes du compte (vérification et mot de passe oublié) sont invalidés
 
 ## Phase 2 : le front (web/)
 
@@ -322,6 +359,7 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
 ## Phase 3 : mise en ligne et premiers utilisateurs
 
 - [ ] Hébergement, nom de domaine, HTTPS, sauvegardes de la base, variables d'environnement, surveillance des erreurs
+- [ ] Revoir les limites par IP (réseaux partagés : cybercafés, réseaux mobiles) et `trustProxy` derrière le reverse proxy
 - [ ] Faire les trois cours comme un élève et noter tout ce qui est confus ou faux
 - [ ] 10 à 20 premiers utilisateurs, retours, corrections
 
@@ -330,8 +368,7 @@ axllent/mailpit`) et lire les emails sur http://localhost:8025. Les tests
 - [ ] Série de jours, points d'expérience, quête du jour (objectif lié au temps choisi à l'onboarding)
 - [ ] Rappels pour garder les utilisateurs actifs
 - [ ] Contenu en anglais (HTML, CSS, JavaScript)
-- [ ] Monétisation avec paiement Mobile Money
-- [ ] Vérification de l'adresse email
+- [ ] Monétisation avec paiement Mobile Money (email vérifié obligatoire)
 
 ## Phase 5 : plus tard
 

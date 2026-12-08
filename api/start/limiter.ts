@@ -96,3 +96,22 @@ export function forgotPasswordEmailLimiter() {
 export const resetPasswordIpThrottle = limiter.define('reset_password_ip', (ctx) => {
   return limiter.allowRequests(20).every('15 minutes').usingKey(`reset_ip_${ctx.request.ip()}`)
 })
+
+/**
+ * Vérification de l'email (utilisateur connecté) :
+ * - renvoi d'un code : 3 par heure par compte, 10 par heure par IP ;
+ * - saisie du code : 20 essais par IP toutes les 15 minutes.
+ * À placer APRÈS le middleware auth.
+ */
+export const verificationSendUserThrottle = limiter.define('verification_send_user', (ctx) => {
+  const user = ctx.auth.getUserOrFail()
+  return limiter.allowRequests(3).every('1 hour').usingKey(`verify_send_user_${user.id}`)
+})
+
+export const verificationSendIpThrottle = limiter.define('verification_send_ip', (ctx) => {
+  return limiter.allowRequests(10).every('1 hour').usingKey(`verify_send_ip_${ctx.request.ip()}`)
+})
+
+export const verifyEmailIpThrottle = limiter.define('verify_email_ip', (ctx) => {
+  return limiter.allowRequests(20).every('15 minutes').usingKey(`verify_ip_${ctx.request.ip()}`)
+})

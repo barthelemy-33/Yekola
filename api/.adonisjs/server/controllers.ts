@@ -9,6 +9,7 @@ export const controllers = {
   Auth: () => import('#controllers/auth_controller'),
   Courses: () => import('#controllers/courses_controller'),
   Csrf: () => import('#controllers/csrf_controller'),
+  EmailVerifications: () => import('#controllers/email_verifications_controller'),
   Enrollments: () => import('#controllers/enrollments_controller'),
   Exercises: () => import('#controllers/exercises_controller'),
   Lessons: () => import('#controllers/lessons_controller'),
