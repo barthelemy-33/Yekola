@@ -76,7 +76,7 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
   accents graves. `tests/functional/content/real_content.spec.ts` contrôle
   le vrai contenu (règles qui se comptent).
 - Avancement HTML : débutant (18 leçons) ✅, intermédiaire (17 leçons) ✅, difficile (16 leçons) ✅ ; relecture d’exactitude (MDN) appliquée.
-- Avancement CSS : débutant (18 leçons) ✅, intermédiaire, difficile (après fusion de `feature/css-media-checks`).
+- Avancement CSS : débutant (18 leçons) ✅, intermédiaire (17 leçons) ✅, difficile.
 
 ## Étape 5 : vérification des exercices (rappel des choix)
 
