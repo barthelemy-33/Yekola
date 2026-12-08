@@ -882,7 +882,7 @@ console.log(estMajeur(15));`,
         },
         {
           question:
-            'Complète pour que la fonction renvoie le double : `function double(n) { ___ n * 2; }`',
+            'Complète pour que la fonction renvoie le double : `function doubler(n) { ___ n * 2; }`',
           explanation: 'Relis la deuxième étape.',
           options: [
             { label: '`return`', correct: true },
@@ -1686,7 +1686,7 @@ const boutique = "Chez Maman Awa";`,
 - \`appliquerRemise(total)\` renvoie le total avec 10 % de remise **à partir de** 10 000 FC, et le total sans changement en dessous ;
 - \`totalPanier(prix)\` renvoie la somme des prix d’un tableau, avec une boucle (et \`0\` pour un tableau vide) ;
 - la variable \`boutique\` vaut \`"Chez Maman Awa"\` ;
-- le programme affiche exactement \`Total : 4000 FC\`, le total du panier \`[1000, 2500, 500]\`, et rien d’autre.`,
+- le programme affiche exactement \`Total : 4000 FC\`, le total du panier \`[1000, 2500, 500]\`. N’affiche rien d’autre que « Total : 4000 FC » : pas d’autre \`console.log\`, même pour tester.`,
     language: 'js',
     starterCode: `// 1. Le prix d’un article multiplié par la quantité
 function prixTotal(prix, quantite) {
@@ -1775,7 +1775,7 @@ function totalPanier(prix) {
         label: 'Le programme affiche exactement « Total : 4000 FC »',
         kind: 'js_console_output',
         lines: ['Total : 4000 FC'],
-        hint: 'Revois la leçon « Le texte » : attention aux espaces, et n’affiche rien d’autre.',
+        hint: 'Le programme ne doit afficher que « Total : 4000 FC » : retire tout autre `console.log`, et vérifie les espaces. Revois la leçon « Le texte ».',
       },
     ],
     solution: `// 1. Le prix d’un article multiplié par la quantité
