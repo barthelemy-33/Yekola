@@ -118,6 +118,12 @@ qui apprennent sur téléphone avec une connexion parfois lente.
 ```bash
 node ace content:sync               # toutes les langues
 node ace content:sync --language=fr # une seule langue
+node ace content:sync --dry-run     # simulation : affiche les changements, n'écrit rien
+node ace content:sync --force       # accepte d'avance les dépublications (scripts)
 ```
+
+Avant de dépublier un cours, un niveau ou une leçon, la commande les liste
+(avec le nombre d'élèves qui ont déjà de la progression dessus) et demande une
+confirmation. Sans terminal interactif, il faut `--force`.
 
 En cas d'erreur, toutes les erreurs sont listées et **rien n'est modifié**.
