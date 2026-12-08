@@ -6,6 +6,10 @@ export interface ApiDefinition {
   auth: {
     signup: typeof routes['auth.signup']
     login: typeof routes['auth.login']
+    google: {
+      redirect: typeof routes['auth.google.redirect']
+      callback: typeof routes['auth.google.callback']
+    }
     password: {
       forgot: typeof routes['auth.password.forgot']
       reset: typeof routes['auth.password.reset']
@@ -31,6 +35,10 @@ export interface ApiDefinition {
     email: {
       verification: typeof routes['account.email.verification']
       verify: typeof routes['account.email.verify']
+    }
+    google: {
+      redirect: typeof routes['account.google.redirect']
+      unlink: typeof routes['account.google.unlink']
     }
   }
   onboarding: {

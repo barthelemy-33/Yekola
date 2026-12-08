@@ -12,6 +12,11 @@ export default class UserTransformer extends BaseTransformer<User> {
       'onboardingCompletedAt',
       'createdAt',
     ])
-    return { ...fields, emailVerified: this.resource.emailVerified }
+    return {
+      ...fields,
+      emailVerified: this.resource.emailVerified,
+      hasPassword: this.resource.hasPassword,
+      googleLinked: this.resource.googleLinked,
+    }
   }
 }

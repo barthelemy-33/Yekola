@@ -12,6 +12,7 @@ export const controllers = {
   EmailVerifications: () => import('#controllers/email_verifications_controller'),
   Enrollments: () => import('#controllers/enrollments_controller'),
   Exercises: () => import('#controllers/exercises_controller'),
+  Google: () => import('#controllers/google_controller'),
   Lessons: () => import('#controllers/lessons_controller'),
   Onboarding: () => import('#controllers/onboarding_controller'),
   Passwords: () => import('#controllers/passwords_controller'),

@@ -45,8 +45,12 @@ export const http = defineConfig({
      * When enabled, all redirects automatically carry over the current
      * request's query string parameters to the redirect destination.
      * Use withQs(false) to opt out for a specific redirect.
+     *
+     * ⚠️ Désactivé : au retour de Google, la requête contient le `code` et
+     * le `state` OAuth ; ils ne doivent jamais être recopiés dans l'adresse
+     * du front (historique du navigateur, en-tête Referer).
      */
-    forwardQueryString: true,
+    forwardQueryString: false,
   },
 
   /**

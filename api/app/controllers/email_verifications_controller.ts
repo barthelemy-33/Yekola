@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon'
 import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
+import { loadAccount } from '#services/account'
 import { verifyCode } from '#services/email_codes'
 import { sendEmailCode } from '#services/email_code_sender'
 import { apiError } from '#services/i18n'
@@ -32,7 +33,7 @@ export default class EmailVerificationsController {
     const { code } = await request.validateUsing(verifyEmailValidator)
     const user = auth.getUserOrFail()
     if (user.emailVerified) {
-      return serialize(UserTransformer.transform(user))
+      return serialize(UserTransformer.transform(await loadAccount(user)))
     }
 
     const valid = await verifyCode(user.id, 'verify_email', code)
@@ -42,6 +43,6 @@ export default class EmailVerificationsController {
 
     user.emailVerifiedAt = DateTime.now()
     await user.save()
-    return serialize(UserTransformer.transform(user))
+    return serialize(UserTransformer.transform(await loadAccount(user)))
   }
 }

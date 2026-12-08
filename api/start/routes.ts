@@ -27,6 +27,14 @@ router
         router.post('signup', [controllers.Auth, 'signup']).as('signup').use(authIpThrottle)
         router.post('login', [controllers.Auth, 'login']).as('login').use(authIpThrottle)
         router
+          .get('google/redirect', [controllers.Google, 'redirect'])
+          .as('google.redirect')
+          .use(authIpThrottle)
+        router
+          .get('google/callback', [controllers.Google, 'callback'])
+          .as('google.callback')
+          .use(authIpThrottle)
+        router
           .post('password/forgot', [controllers.Passwords, 'forgot'])
           .as('password.forgot')
           .use(forgotPasswordIpThrottle)
@@ -94,6 +102,11 @@ router
           .post('email/verification', [controllers.EmailVerifications, 'send'])
           .as('email.verification')
           .use([verificationSendIpThrottle, verificationSendUserThrottle])
+        router
+          .get('google/redirect', [controllers.Google, 'linkRedirect'])
+          .as('google.redirect')
+          .use(middleware.verifiedEmail())
+        router.delete('google', [controllers.Google, 'unlink']).as('google.unlink')
         router
           .post('email/verify', [controllers.EmailVerifications, 'verify'])
           .as('email.verify')

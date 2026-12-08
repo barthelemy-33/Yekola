@@ -262,6 +262,27 @@ export class SessionSchema extends BaseModel {
   declare userId: string | null
 }
 
+export class UserIdentitySchema extends BaseModel {
+  static $columns = ['createdAt', 'email', 'emailVerified', 'id', 'provider', 'providerUserId', 'updatedAt', 'userId'] as const
+  $columns = UserIdentitySchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare email: string
+  @column()
+  declare emailVerified: boolean
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare provider: string
+  @column()
+  declare providerUserId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: number
+}
+
 export class UserProgressSchema extends BaseModel {
   static $columns = ['attempts', 'bestScore', 'completedAt', 'createdAt', 'id', 'lastCode', 'lessonId', 'levelExerciseId', 'levelId', 'updatedAt', 'userId', 'validationMethod'] as const
   $columns = UserProgressSchema.$columns
@@ -317,7 +338,7 @@ export class UserSchema extends BaseModel {
   @column()
   declare onboardingSource: OnboardingSource | null
   @column({ serializeAs: null })
-  declare password: string
+  declare password: string | null
   @column()
   declare role: string
   @column()

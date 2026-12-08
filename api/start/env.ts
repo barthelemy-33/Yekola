@@ -59,6 +59,16 @@ const env = await Env.create(new URL('../', import.meta.url), {
   |----------------------------------------------------------
   */
   EMAIL_CODE_SECRET: Env.schema.secret(),
+
+  /*
+  |----------------------------------------------------------
+  | Connexion avec Google (facultatif : sans ces variables, les routes
+  | Google renvoient E_GOOGLE_DISABLED)
+  |----------------------------------------------------------
+  */
+  GOOGLE_CLIENT_ID: Env.schema.string.optional(),
+  GOOGLE_CLIENT_SECRET: Env.schema.secret.optional(),
+  GOOGLE_CALLBACK_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 })
 
 /**
@@ -72,6 +82,8 @@ const problems = envProblems({
   BREVO_API_KEY: env.get('BREVO_API_KEY')?.release(),
   SESSION_DRIVER: env.get('SESSION_DRIVER'),
   LIMITER_STORE: env.get('LIMITER_STORE'),
+  GOOGLE_CLIENT_ID: env.get('GOOGLE_CLIENT_ID'),
+  GOOGLE_CLIENT_SECRET: env.get('GOOGLE_CLIENT_SECRET')?.release(),
 })
 if (problems.length > 0) {
   throw new Error(`Configuration invalide (.env) :\n- ${problems.join('\n- ')}`)

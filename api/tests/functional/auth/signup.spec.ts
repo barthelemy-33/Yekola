@@ -67,7 +67,7 @@ test.group('Auth | inscription', (group) => {
 
     const user = await User.findByOrFail('email', 'awa@yekola.dev')
     assert.notEqual(user.password, PASSWORD)
-    assert.isTrue(await hash.verify(user.password, PASSWORD))
+    assert.isTrue(await hash.verify(user.password!, PASSWORD))
   })
 
   test("l'email est enregistré en minuscules", async ({ client }) => {

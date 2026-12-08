@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { localeValidator } from '#validators/user'
 import UserTransformer from '#transformers/user_transformer'
+import { loadAccount } from '#services/account'
 
 export default class AccountController {
   /**
@@ -15,6 +16,6 @@ export default class AccountController {
     user.locale = locale
     await user.save()
 
-    return serialize(UserTransformer.transform(user))
+    return serialize(UserTransformer.transform(await loadAccount(user)))
   }
 }

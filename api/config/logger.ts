@@ -22,6 +22,15 @@ export const REDACTED_PATHS = [
   '*.headers.authorization',
   '*.headers["x-csrf-token"]',
   '*.headers["set-cookie"]',
+  // Jetons et secret OAuth (connexion avec Google)
+  'client_secret',
+  '*.client_secret',
+  'access_token',
+  '*.access_token',
+  'refresh_token',
+  '*.refresh_token',
+  'id_token',
+  '*.id_token',
 ]
 
 const loggerConfig = defineConfig({

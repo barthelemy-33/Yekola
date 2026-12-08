@@ -20,5 +20,14 @@
     "missingAnswer": "An answer is missing for one of the questions."
   },
   "E_INVALID_CODE": "Invalid or expired code. Check the email and the code, or ask for a new code.",
-  "E_EMAIL_NOT_VERIFIED": "Verify your email address first: type the code you received by email."
+  "E_EMAIL_NOT_VERIFIED": "Verify your email address first: type the code you received by email.",
+  "E_GOOGLE_DISABLED": "Sign-in with Google is not available right now.",
+  "E_GOOGLE_CANCELLED": "Sign-in with Google was cancelled.",
+  "E_GOOGLE_STATE": "Sign-in with Google expired. Try again.",
+  "E_GOOGLE_FAILED": "Google did not answer correctly. Try again in a moment.",
+  "E_GOOGLE_EMAIL_NOT_VERIFIED": "Your email address is not confirmed by Google. Confirm it with Google, or sign up with your email and a password.",
+  "E_GOOGLE_ALREADY_LINKED": "This Google account is already linked to another Yekola account.",
+  "E_GOOGLE_ACCOUNT_HAS_GOOGLE": "This Yekola account is already linked to another Google account. Unlink it first in the settings.",
+  "E_GOOGLE_LOGIN_REQUIRED": "Log in to Yekola, then link Google from the settings.",
+  "E_LAST_LOGIN_METHOD": "Create a password first: otherwise you could no longer log in."
 }
