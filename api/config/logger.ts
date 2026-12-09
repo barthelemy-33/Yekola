@@ -33,6 +33,14 @@ export const REDACTED_PATHS = [
   '*.id_token',
 ]
 
+/**
+ * Hors production, les journaux sont écrits tout de suite (destination synchrone).
+ */
+let destination: Awaited<ReturnType<typeof syncDestination>> | undefined
+if (!app.inProduction) {
+  destination = await syncDestination()
+}
+
 const loggerConfig = defineConfig({
   /**
    * Default logger name used by ctx.logger and app logger calls.
@@ -70,7 +78,7 @@ const loggerConfig = defineConfig({
       /**
        * Use sync destination in non-production for immediate flush.
        */
-      destination: !app.inProduction ? await syncDestination() : undefined,
+      destination,
 
       /**
        * Configure where logs are written.

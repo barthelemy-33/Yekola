@@ -392,9 +392,6 @@ Corrections de sécurité de cette étape :
   de styles pour l'écran de démarrage. La CSP du site devra les autoriser par
   leur empreinte (`'sha256-…'`), jamais avec `'unsafe-inline'`. À calculer au
   build (petit script) quand on configurera le serveur de mise en ligne.
-- **Écran de démarrage** : le Y et le point dessinés dans `index.html` sont
-  provisoires ; recopier les formes de `icone-y.svg` quand le fichier sera
-  dans `web/public`.
 - **Page Démo** (`/demo`, développement seulement) : à retirer quand les vrais
   écrans existeront, avec ses textes `demo.*` (encore présents dans le build).
 - **Code des erreurs de connexion** : `POST /api/auth/login` avec un mauvais

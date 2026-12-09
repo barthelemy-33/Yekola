@@ -73,12 +73,12 @@
         pointer-events: none;
       }
       #splash svg {
-        width: 96px;
-        height: 96px;
+        width: 84px;
+        height: 120px;
         overflow: visible;
       }
       #splash .splash-y {
-        transform-origin: 32px 36px;
+        transform-origin: 104px 150px;
         animation: splash-breathe 2.4s ease-in-out infinite;
       }
       #splash .splash-dot {
@@ -105,7 +105,7 @@
           transform: translateY(0);
         }
         45% {
-          transform: translateY(-12px);
+          transform: translateY(-36px);
         }
         60% {
           transform: translateY(0);
@@ -124,21 +124,26 @@
   <body>
     <!--
       Écran de démarrage, visible avant le chargement de React.
-      Le Y et le point reprennent icone-y.svg (formes à recopier ici quand le
-      fichier sera déposé). src/lib/splash.ts le retire en fondu.
+      Le Y reprend les formes de icone-y.svg, le point jaune celles du logo
+      (écrits ici pour être animés séparément). src/lib/splash.ts le retire en fondu.
     -->
     <div id="splash" role="status" aria-label="Chargement de Yekola">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
+      <svg viewBox="0 0 210 300" aria-hidden="true">
+        <!-- Y : formes de icone-y.svg ; point : celui du logo (logo-couleurs.svg), placé sous le Y. -->
         <path
           class="splash-y"
-          d="M14 10 L32 34 L50 10 M32 34 V56"
-          fill="none"
-          stroke="#1B86EE"
-          stroke-width="9"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+          fill="#1B86EE"
+          fill-rule="evenodd"
+          d="M166.0 14.7 L161.0 14.7 L154.3 22.7 L150.7 24.0 L141.0 37.7 L139.7 41.3 L136.3 45.0 L126.7 60.3 L124.3 67.0 L120.7 72.0 L112.0 89.0 L107.7 100.0 L105.3 102.0 L102.3 101.7 L97.3 96.7 L91.3 87.3 L81.0 68.3 L80.7 66.3 L74.7 55.0 L73.3 50.7 L70.3 45.7 L67.7 37.7 L63.7 32.3 L60.7 31.7 L59.0 30.0 L54.7 22.3 L54.7 15.7 L53.0 14.7 L49.7 14.7 L46.0 11.7 L44.3 11.3 L43.7 13.3 L45.3 17.0 L45.7 20.7 L43.7 23.7 L42.0 24.7 L39.3 24.3 L38.0 22.7 L37.3 19.7 L35.7 19.0 L30.7 24.0 L31.0 29.0 L26.3 42.0 L25.7 46.3 L20.3 54.3 L16.0 59.0 L13.7 64.0 L17.7 64.3 L20.3 66.7 L21.0 69.3 L19.0 72.7 L19.3 74.3 L21.0 76.0 L25.7 78.0 L31.0 82.7 L57.3 109.7 L66.7 116.7 L75.3 125.0 L77.0 125.7 L81.3 125.3 L85.0 127.3 L88.0 130.0 L90.0 134.0 L87.3 141.3 L78.3 158.0 L70.0 178.7 L65.3 186.0 L64.7 191.0 L59.3 200.7 L55.7 210.3 L53.0 215.0 L49.0 227.7 L45.3 232.0 L44.7 246.0 L36.3 264.7 L36.3 271.0 L34.7 281.0 L33.0 285.0 L33.3 287.7 L35.3 287.3 L40.3 281.7 L44.0 279.0 L45.7 271.3 L48.3 268.0 L53.7 264.3 L56.3 257.0 L60.7 249.3 L63.3 241.7 L67.0 236.7 L70.7 227.3 L80.0 212.3 L85.3 201.0 L87.7 198.3 L89.0 192.7 L91.7 189.7 L94.7 182.0 L98.3 177.7 L100.3 172.7 L105.3 168.3 L105.7 164.7 L109.3 159.0 L113.0 156.0 L114.7 151.7 L118.0 148.7 L119.0 146.3 L122.7 142.3 L124.3 138.0 L127.3 134.7 L128.3 131.0 L133.7 122.3 L147.0 108.0 L147.3 103.3 L153.7 95.0 L158.7 86.7 L161.0 84.3 L164.3 82.7 L172.0 76.0 L175.0 72.3 L182.3 66.7 L186.7 65.7 L189.3 63.3 L193.7 61.3 L194.0 59.7 L193.0 57.7 L188.7 56.3 L187.0 54.7 L185.3 50.0 L185.3 47.3 L186.7 45.0 L185.0 42.0 L185.7 34.7 L185.0 30.0 L183.3 28.0 L178.7 25.0 L176.3 25.0 L170.3 27.3 L168.3 27.0 L167.3 25.7 L167.3 24.0 L168.7 21.3 L168.7 18.7 L167.7 16.0Z"
         />
-        <circle class="splash-dot" cx="49" cy="53" r="6" fill="#FFC72C" />
+        <g transform="translate(-318 18)">
+          <path
+            class="splash-dot"
+            fill="#FFC72C"
+            fill-rule="evenodd"
+            d="M502.7 243.0 L500.0 242.0 L495.0 242.0 L488.0 239.7 L473.0 240.0 L468.7 241.0 L458.3 245.7 L455.0 249.3 L454.0 252.0 L455.0 262.3 L458.0 269.7 L461.0 273.0 L469.7 275.7 L479.3 275.7 L487.3 273.3 L488.7 271.7 L489.3 267.7 L493.0 262.7 L494.7 262.3 L497.0 263.7 L498.7 263.7 L500.7 262.0 L502.3 257.7 L498.3 252.3 L497.0 249.3 L497.0 247.0 L498.7 245.3 L502.0 244.3Z"
+          />
+        </g>
       </svg>
       <p id="splash-slow" aria-live="polite"></p>
     </div>

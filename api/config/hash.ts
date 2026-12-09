@@ -7,6 +7,15 @@ import { defineConfig, drivers } from '@adonisjs/core/hash'
  * This starter uses Node.js scrypt under the hood.
  * Node.js reference: https://nodejs.org/api/crypto.html#cryptoscryptpassword-salt-keylen-options-callback
  */
+/**
+ * Coût de scrypt : 16384 en vrai. Les tests utilisent un coût plus bas pour
+ * aller vite, car leurs hachages n'ont jamais à résister à une attaque.
+ */
+let scryptCost = 16384
+if (app.inTest) {
+  scryptCost = 1024
+}
+
 const hashConfig = defineConfig({
   /**
    * Default hasher used by the application.
@@ -32,7 +41,7 @@ const hashConfig = defineConfig({
        * Tests use a lower cost to run faster, since their hashes never
        * need to resist brute-force attacks.
        */
-      cost: app.inTest ? 1024 : 16384,
+      cost: scryptCost,
 
       /**
        * Block size (Node alias: r / blockSize).
