@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F4F8FC" />
+    <meta name="description" content="Yekola : apprends le numérique pas à pas." />
+    <link rel="icon" type="image/svg+xml" href="/icone-y.svg" />
+    <title>Yekola</title>
+
+    <!--
+      Thème appliqué AVANT l'affichage : pas de flash blanc en mode sombre.
+      Même logique que src/lib/theme.ts (testée dans src/lib/boot_scripts.spec.ts).
+      En production, la CSP devra autoriser ce script par son empreinte (voir ROADMAP).
+    -->
+    <script id="theme-boot">
+      ;(function () {
+        var choice = null
+        try {
+          choice = localStorage.getItem('yekola-theme')
+        } catch (e) {}
+        var dark = false
+        if (choice === 'dark') {
+          dark = true
+        } else if (choice !== 'light') {
+          dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        }
+        var theme = 'light'
+        var color = '#F4F8FC'
+        if (dark) {
+          theme = 'dark'
+          color = '#0B1D2E'
+        }
+        document.documentElement.setAttribute('data-theme', theme)
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', color)
+      })()
+    </script>
+
+    <!-- Écran de démarrage : styles écrits ici pour s'afficher avant le CSS de l'app. -->
+    <style>
+      html {
+        background: #f4f8fc;
+      }
+      html[data-theme='dark'] {
+        background: #0b1d2e;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #f4f8fc;
+        color: #5b6b7b;
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        transition: opacity 0.3s ease;
+      }
+      [data-theme='dark'] #splash {
+        background: #0b1d2e;
+        color: #9fb3c8;
+      }
+      #splash.splash-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash svg {
+        width: 96px;
+        height: 96px;
+        overflow: visible;
+      }
+      #splash .splash-y {
+        transform-origin: 32px 36px;
+        animation: splash-breathe 2.4s ease-in-out infinite;
+      }
+      #splash .splash-dot {
+        animation: splash-bounce 1.2s ease-in-out infinite;
+      }
+      #splash-slow {
+        min-height: 1.5em;
+        margin: 0;
+      }
+      @keyframes splash-breathe {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.06);
+          opacity: 0.85;
+        }
+      }
+      @keyframes splash-bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        45% {
+          transform: translateY(-12px);
+        }
+        60% {
+          transform: translateY(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash,
+        #splash .splash-y,
+        #splash .splash-dot {
+          animation: none;
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Écran de démarrage, visible avant le chargement de React.
+      Le Y et le point reprennent icone-y.svg (formes à recopier ici quand le
+      fichier sera déposé). src/lib/splash.ts le retire en fondu.
+    -->
+    <div id="splash" role="status" aria-label="Chargement de Yekola">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path
+          class="splash-y"
+          d="M14 10 L32 34 L50 10 M32 34 V56"
+          fill="none"
+          stroke="#1B86EE"
+          stroke-width="9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle class="splash-dot" cx="49" cy="53" r="6" fill="#FFC72C" />
+      </svg>
+      <p id="splash-slow" aria-live="polite"></p>
+    </div>
+
+    <!-- Message « Connexion lente » après 8 secondes, dans la langue de l'appareil. -->
+    <script id="splash-boot">
+      ;(function () {
+        var lang = null
+        try {
+          lang = localStorage.getItem('yekola-lang')
+        } catch (e) {}
+        if (lang !== 'fr' && lang !== 'en') {
+          lang = 'fr'
+          var wanted = navigator.languages || [navigator.language || '']
+          for (var i = 0; i < wanted.length; i++) {
+            var code = String(wanted[i]).toLowerCase().slice(0, 2)
+            if (code === 'fr' || code === 'en') {
+              lang = code
+              break
+            }
+          }
+        }
+        var texts = {
+          fr: { slow: 'Connexion lente… on continue', label: 'Chargement de Yekola' },
+          en: { slow: 'Slow connection… still loading', label: 'Loading Yekola' },
+        }
+        var splash = document.getElementById('splash')
+        if (splash) splash.setAttribute('aria-label', texts[lang].label)
+        window.setTimeout(function () {
+          var current = document.getElementById('splash')
+          if (!current || current.classList.contains('splash-out')) return
+          var message = document.getElementById('splash-slow')
+          if (message) message.textContent = texts[lang].slow
+        }, 8000)
+      })()
+    </script>
+
+    <noscript>Yekola a besoin de JavaScript. / Yekola needs JavaScript.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
