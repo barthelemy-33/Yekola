@@ -387,6 +387,17 @@ Corrections de sécurité de cette étape :
 
 ## Pour le frontend (`web/`)
 
+- **CSP du front en production** : `index.html` contient deux petits scripts
+  (thème appliqué avant l'affichage, message « Connexion lente ») et un bloc
+  de styles pour l'écran de démarrage. La CSP du site devra les autoriser par
+  leur empreinte (`'sha256-…'`), jamais avec `'unsafe-inline'`. À calculer au
+  build (petit script) quand on configurera le serveur de mise en ligne.
+- **Page Démo** (`/demo`, développement seulement) : à retirer quand les vrais
+  écrans existeront, avec ses textes `demo.*` (encore présents dans le build).
+- **Code des erreurs de connexion** : `POST /api/auth/login` avec un mauvais
+  mot de passe renvoie un 400 sans `code`. Le front s'appuie sur le statut ;
+  ajouter un code stable (`E_INVALID_CREDENTIALS`) en F3 si besoin.
+
 - **Découverte sans compte (à valider avec le plan du front)** : un visiteur
   peut faire la première leçon d'un cours et son QCM sans s'inscrire. Rien
   n'est sauvegardé, et des limites par IP s'appliquent. Ensuite, on lui
@@ -480,9 +491,9 @@ Corrections de sécurité de cette étape :
 
 ## Phase 2 : le front (web/)
 
-- [ ] Document de design : écrans, identité visuelle propre à Yekola (logo, mascotte, couleurs), inspiration de la structure de Duolingo sans copier ses images
-- [ ] React + Vite + Tailwind, PWA installable, mobile d'abord, proxy Vite pour les cookies
-- [ ] Traductions fr/en, gestion du token CSRF
+- [x] Document de design (`docs/design.md`) : écrans, parcours, couleurs, thème clair/sombre, animations
+- [x] F1 : création de `web/` (React, Vite, TypeScript, Tailwind v4, React Router), proxy `/api`, client API avec le token CSRF, traductions fr/en maison, thème clair/sombre sans flash, écran de démarrage et composants de chargement, ESLint (`no-ternary`, `no-array-reduce`), Vitest
+- [ ] PWA installable (F7)
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
 - [ ] Markdown affiché avec le HTML brut désactivé

@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+
+/*
+ * Palettes (docs/design.md, section 2), définies une seule fois.
+ * Changer de thème ne change que ces variables : data-theme est posé sur <html>
+ * par le script de index.html avant l'affichage, puis par src/lib/theme.ts.
+ */
+:root {
+  color-scheme: light;
+  --yk-bg: #f4f8fc;
+  --yk-surface: #ffffff;
+  --yk-surface-2: #e9f1f9;
+  --yk-border: #d8e2ec;
+  --yk-text: #12324f;
+  --yk-muted: #5b6b7b;
+  --yk-primary: #1b86ee;
+  --yk-on-primary: #ffffff;
+  --yk-link: #1270cc;
+  --yk-accent: #ffc72c;
+  --yk-on-accent: #12324f;
+  --yk-success: #1a7f4b;
+  --yk-error: #c62828;
+  --yk-locked: #a9b6c3;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --yk-bg: #0b1d2e;
+  --yk-surface: #12324f;
+  --yk-surface-2: #1a4166;
+  --yk-border: #24507a;
+  --yk-text: #eaf2fb;
+  --yk-muted: #9fb3c8;
+  --yk-link: #5aaaf5;
+  --yk-success: #4cc38a;
+  --yk-error: #ff7a7a;
+  --yk-locked: #4a6580;
+}
+
+/* Tailwind utilise les couleurs par leur nom : bg-surface, text-muted… */
+@theme inline {
+  --color-bg: var(--yk-bg);
+  --color-surface: var(--yk-surface);
+  --color-surface-2: var(--yk-surface-2);
+  --color-border: var(--yk-border);
+  --color-text: var(--yk-text);
+  --color-muted: var(--yk-muted);
+  --color-primary: var(--yk-primary);
+  --color-on-primary: var(--yk-on-primary);
+  --color-link: var(--yk-link);
+  --color-accent: var(--yk-accent);
+  --color-on-accent: var(--yk-on-accent);
+  --color-success: var(--yk-success);
+  --color-error: var(--yk-error);
+  --color-locked: var(--yk-locked);
+}
+
+@theme {
+  /* Texte des boutons : gras, 19 px minimum (contraste du blanc sur le bleu). */
+  --text-button: 1.1875rem;
+  --text-button--line-height: 1.5rem;
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@layer base {
+  html {
+    background: var(--yk-bg);
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--yk-bg);
+    color: var(--yk-text);
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      'Noto Sans',
+      sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 3px solid var(--yk-link);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Animations (docs/design.md, section « Animations ») ---------- */
+
+/* Barre de progression fine en haut, pendant les changements de page. */
+.top-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 90;
+  height: 3px;
+  pointer-events: none;
+  /* N'apparaît que si le chargement dure : pas de clignotement sur les pages rapides. */
+  animation: yk-fade-in 0.2s ease 0.15s both;
+}
+.top-progress-bar {
+  height: 100%;
+  background: var(--yk-primary);
+  transform-origin: left;
+  animation: yk-progress-trickle 8s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+.top-progress-done {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.3s ease 0.1s;
+}
+.top-progress-done .top-progress-bar {
+  animation: none;
+  transform: scaleX(1);
+}
+
+/* Squelettes : blocs gris qui scintillent doucement à la place du contenu. */
+.skeleton {
+  display: block;
+  border-radius: 0.5rem;
+  background: var(--yk-surface-2);
+  animation: yk-pulse 1.6s ease-in-out infinite;
+}
+
+/* Cercle qui tourne (boutons pendant l'envoi). */
+.spinner {
+  animation: yk-spin 0.8s linear infinite;
+}
+
+@keyframes yk-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes yk-progress-trickle {
+  0% {
+    transform: scaleX(0);
+  }
+  10% {
+    transform: scaleX(0.35);
+  }
+  100% {
+    transform: scaleX(0.9);
+  }
+}
+@keyframes yk-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes yk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * Le téléphone demande moins de mouvement : toutes les animations sont coupées.
+ * Les états restent visibles sans bouger (barre pleine, blocs gris, arc fixe).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .top-progress-bar {
+    transform: scaleX(1);
+  }
+}

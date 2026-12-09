@@ -301,10 +301,41 @@ bloc d'erreur avec « Réessayer », fenêtre de confirmation.
 **Jeu d'icônes SVG (à dessiner pour Yekola)** : mon cours, catalogue, profil,
 stats, retour, guide (livre), étoile (leçon), livre ouvert (introduction /
 rappel), drapeau (exercice), coche, croix, cadenas, copier, soleil, lune,
-langue, déconnexion. Un seul fichier de composants React, chaque icône en
+langue, déconnexion, pas de connexion. Un seul fichier de composants React, chaque icône en
 `currentColor`, sans bibliothèque d'icônes.
 
-## 9. Règles de code du front
+## 9. Animations
+
+Toutes en CSS et SVG, sans bibliothèque. Elles servent à montrer que l'app
+travaille, jamais à décorer.
+
+- **Écran de démarrage** (écrit dans `index.html`, visible avant React) : le Y
+  et le point jaune de `icone-y.svg` sur le fond du thème. Le Y **respire**
+  doucement (léger agrandissement), le point **rebondit**. L'écran disparaît
+  en **fondu** (0,3 s) dès que la première page est prête.
+- **Connexion lente** : si le démarrage dépasse **8 secondes**, le texte
+  « Connexion lente… on continue » (ou « Slow connection… still loading »)
+  apparaît sous le logo, dans la langue gardée sur l'appareil, sinon celle du
+  navigateur.
+- **Barre de progression** : fine (3 px), bleue, en haut de l'écran pendant
+  un changement de page. Elle n'apparaît qu'après 150 ms (rien ne clignote
+  sur une page rapide), avance vite puis ralentit, se remplit à la fin et
+  s'efface.
+- **Squelettes** : blocs gris (`surface-2`) qui scintillent doucement à la
+  place du contenu en chargement (liste de cours, chemin, leçon). Cachés aux
+  lecteurs d'écran ; le bloc annonce « Chargement… ».
+- **Boutons pendant l'envoi** : un cercle qui tourne à côté du texte, le
+  bouton est désactivé (pas de double envoi).
+- **Pas de connexion** : bloc avec une icône SVG, « Pas de connexion », une
+  phrase d'aide et le bouton « Réessayer » (qui tourne pendant la nouvelle
+  tentative).
+- **Mouvement réduit** : si le téléphone demande moins de mouvement
+  (`prefers-reduced-motion`), **toutes** les animations et transitions sont
+  coupées. Les états restent visibles sans bouger : logo fixe, écran retiré
+  sans fondu, barre pleine, blocs gris fixes, cercle arrêté, défilement
+  instantané.
+
+## 10. Règles de code du front
 
 - TypeScript, boucles plutôt que `reduce()`, **aucun opérateur ternaire, y
   compris dans le JSX** : on utilise des `if` avant le `return`, des petites
