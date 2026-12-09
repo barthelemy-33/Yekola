@@ -1,0 +1,316 @@
+# Yekola : document de design (MVP)
+
+Court document de référence pour le front (`web/`). À valider avant F1.
+
+## 1. Principes
+
+- **Mobile d'abord** : écran de 360 px de large, une main, petit forfait
+  internet. Le bureau est une version élargie, pas l'inverse.
+- **Léger** : polices du système, logos et icônes en SVG, aucune image lourde.
+  L'éditeur de code (CodeMirror) ne se charge que sur la page d'exercice.
+- **Clair et encourageant** : une action principale par écran, des phrases
+  courtes en tutoiement, comme dans les cours.
+- **Accessible** : contrastes WCAG AA, zones tactiles d'au moins 44 px,
+  focus visible au clavier, animations coupées si le téléphone demande moins
+  de mouvement (`prefers-reduced-motion`).
+- **Toujours un état** : chaque chargement a un squelette (formes grises),
+  chaque erreur a un message traduit et un bouton « Réessayer ».
+- **Nos propres icônes, jamais d'emoji** : un petit jeu d'icônes SVG dessiné
+  pour Yekola (trait simple, 24 px, couleur du texte via `currentColor`, donc
+  correct en clair comme en sombre). Seule exception : le « G » officiel sur
+  le bouton Google, imposé par les règles de Google.
+- **Encourager sans punir** : pas de vies, pas de monnaie virtuelle, pas de
+  classement entre élèves. Une erreur au QCM se corrige en relisant et en
+  réessayant.
+- **Inspiré, jamais copié** : la structure (chemin de nœuds, navigation)
+  s'inspire des applications d'apprentissage par étapes, mais aucun dessin,
+  couleur, personnage, icône ni texte n'est repris. Yekola utilise son logo,
+  ses couleurs, ses icônes et, plus tard, sa propre mascotte.
+
+## 2. Couleurs
+
+Trois couleurs de marque : **bleu `#1B86EE`**, **nuit `#12324F`**,
+**jaune `#FFC72C`**.
+
+### Règles de contraste (calculées)
+
+| Combinaison                    | Contraste | Usage autorisé                                     |
+| ------------------------------ | --------- | -------------------------------------------------- |
+| nuit sur blanc                 | 13,2      | tout texte                                         |
+| nuit sur jaune                 | 8,4       | tout texte (badges, mises en avant)                |
+| blanc sur bleu `#1B86EE`       | 3,7       | **texte gras ≥ 19 px seulement** (boutons), icônes |
+| blanc sur bleu foncé `#1270CC` | 5,0       | tout texte                                         |
+| jaune sur blanc                | 1,6       | **jamais de texte** : fonds, étoiles, décor        |
+
+Conséquence : les boutons principaux gardent le bleu de marque avec un texte
+blanc en gras de 19 px ou plus. Les liens et petits textes bleus utilisent le
+bleu foncé `#1270CC` en mode clair.
+
+### Palettes, définies une seule fois
+
+Les couleurs sont des variables CSS. Tailwind les utilise par leur nom
+(`bg-surface`, `text-muted`…), jamais par leur valeur. Changer de thème ne
+change que ces variables.
+
+| Variable             | Rôle                               | Clair     | Sombre    |
+| -------------------- | ---------------------------------- | --------- | --------- |
+| `--color-bg`         | fond de page                       | `#F4F8FC` | `#0B1D2E` |
+| `--color-surface`    | cartes, barres                     | `#FFFFFF` | `#12324F` |
+| `--color-surface-2`  | survol, zones secondaires          | `#E9F1F9` | `#1A4166` |
+| `--color-border`     | bordures, séparateurs              | `#D8E2EC` | `#24507A` |
+| `--color-text`       | texte principal                    | `#12324F` | `#EAF2FB` |
+| `--color-muted`      | texte secondaire                   | `#5B6B7B` | `#9FB3C8` |
+| `--color-primary`    | boutons, nœuds ouverts             | `#1B86EE` | `#1B86EE` |
+| `--color-on-primary` | texte sur bouton                   | `#FFFFFF` | `#FFFFFF` |
+| `--color-link`       | liens, petit texte bleu            | `#1270CC` | `#5AAAF5` |
+| `--color-accent`     | jaune : réussite, étoiles          | `#FFC72C` | `#FFC72C` |
+| `--color-on-accent`  | texte sur jaune                    | `#12324F` | `#12324F` |
+| `--color-success`    | bonne réponse, vérification passée | `#1A7F4B` | `#4CC38A` |
+| `--color-error`      | mauvaise réponse, erreur           | `#C62828` | `#FF7A7A` |
+| `--color-locked`     | nœuds verrouillés                  | `#A9B6C3` | `#4A6580` |
+
+Tous les textes de ces palettes atteignent au moins 4,5:1 sur leur fond. Une
+bonne ou mauvaise réponse n'est jamais indiquée **seulement** par la couleur :
+il y a toujours aussi une icône (coche ou croix, en SVG) et un mot.
+
+## 3. Thème clair, sombre ou automatique
+
+- Par défaut : **automatique**, l'app suit le réglage du téléphone
+  (`prefers-color-scheme`) et change en direct s'il change.
+- Dans les réglages : **Clair / Sombre / Automatique**. Le choix est gardé
+  sur l'appareil (`localStorage`, clé `yekola-theme`).
+- Le thème est appliqué par un petit script dans `index.html`, **avant
+  l'affichage** : pas de flash blanc en mode sombre au chargement.
+- `<meta name="theme-color">` suit le thème (barre du navigateur).
+- **Logo** : couleurs en mode clair, **blanc en mode sombre**.
+- **Éditeur CodeMirror** : deux thèmes (clair et sombre) construits sur les
+  mêmes variables, qui suivent le thème de l'app.
+- **Aperçu de l'exercice** : la page de l'élève reste sur **fond blanc dans
+  les deux thèmes**, comme dans un vrai navigateur, car c'est sa vraie page
+  qu'il construit. Seul le cadre autour de l'aperçu suit le thème.
+
+## 4. Logos (dans `web/public/`)
+
+| Fichier proposé     | Usage                                          |
+| ------------------- | ---------------------------------------------- |
+| `logo-couleurs.svg` | en-tête et pages d'accueil, mode clair         |
+| `logo-blanc.svg`    | en-tête et pages d'accueil, mode sombre        |
+| `logo-encre.svg`    | une seule couleur : sur fond jaune, impression |
+| `icone-y.svg`       | favicon, petit en-tête, base des icônes PWA    |
+
+Les icônes PWA (192 et 512 px, version « maskable ») seront produites en PNG
+à partir de `icone-y.svg` à l'étape F7. Pas de mascotte pour l'instant.
+
+## 5. Typographie
+
+- Texte : police du système (`system-ui, -apple-system, "Segoe UI", Roboto,
+sans-serif`), 16 px minimum pour le texte courant.
+- Code : police à chasse fixe du système (`ui-monospace, "Cascadia Mono",
+"Roboto Mono", monospace`), 15 px dans l'éditeur.
+- Titres en gras, peu de tailles : 24, 20 et 18 px.
+
+## 6. Navigation et parcours
+
+### Mise en page selon la largeur
+
+| Largeur                  | Mise en page                                                        |
+| ------------------------ | ------------------------------------------------------------------- |
+| téléphone (< 768 px)     | une colonne + **barre de navigation en bas**                        |
+| tablette (768 à 1199 px) | menu à gauche (icônes seules) + contenu au centre                   |
+| grand écran (≥ 1200 px)  | **3 colonnes** : menu à gauche, contenu au centre, panneau à droite |
+
+- **Menu (gauche) / barre du bas** : les mêmes entrées, chacune avec son icône
+  SVG **et** un libellé court (les icônes seules ne suffisent pas à un
+  débutant) : **Mon cours** (chemin du cours en cours), **Cours** (catalogue),
+  **Profil** (progression et réglages). L'admin a **Stats** en plus. Sur grand
+  écran, le logo est en haut du menu.
+- **Barre du bas (téléphone)** : 56 px de haut + la marge du bas des
+  téléphones à encoche (`safe-area-inset-bottom`). L'entrée active est
+  surlignée (`--color-surface-2`, icône et libellé en `--color-primary`).
+  Elle disparaît dans une leçon, un QCM ou un exercice, pour laisser la place
+  au contenu et au bouton « Continuer ».
+- **Panneau de droite (grand écran)**, des cartes empilées :
+  - visiteur : « Crée un compte pour garder ta progression », avec
+    « Créer un compte » (bouton principal) et « Se connecter » (secondaire) ;
+  - connecté : progression du cours (pourcentage, niveau en cours), et
+    « Vérifie ton email » tant que ce n'est pas fait ;
+  - plus tard (Phase 4) : série de jours et quête du jour (liée à l'objectif
+    quotidien).
+
+  Sur téléphone et tablette, ces cartes ne s'affichent pas à côté du chemin :
+  la carte visiteur apparaît en haut du chemin, les autres dans **Profil**.
+
+### Parcours
+
+```
+Visiteur ─► Accueil (choix de la langue) ─► Découvrir la 1re leçon (sans compte, après F4)
+   │                                          └─► « Crée un compte pour garder ta progression »
+   └─► Inscription / Connexion (email ou Google)
+          └─► Onboarding (4 questions, « Passer » possible)
+                 └─► Catalogue ─► Chemin du cours ─► Leçon ─► QCM
+                                        │                       └─► leçon suivante
+                                        └─► Exercice de fin de niveau ─► niveau suivant
+```
+
+Le bandeau « Vérifie ton email » s'affiche en haut tant que l'email n'est pas
+vérifié, sans bloquer l'apprentissage.
+
+## 7. Écrans
+
+**Accueil (visiteur)** : logo, une phrase (« Apprends le développement web,
+une petite leçon à la fois »), **choix de la langue** (Français / English,
+préselectionné selon le navigateur), bouton principal « Commencer », lien
+« J'ai déjà un compte ». La langue choisie est gardée dans le navigateur et
+envoyée à l'inscription (`locale`) et à la connexion Google (`?lang=`).
+
+**Inscription / Connexion** : formulaire court, bouton « Continuer avec
+Google », erreurs sous chaque champ. **Mot de passe oublié** : email, puis
+saisie du code à 6 chiffres (6 cases, collage accepté) et nouveau mot de passe.
+
+**Onboarding** : une question par écran, grandes cartes à toucher, barre de
+progression, « Passer » toujours visible.
+
+**Catalogue** : cours groupés par catégorie, carte par cours (titre, 3
+niveaux, pourcentage si inscrit), bouton « Commencer » ou « Continuer ».
+
+**Chemin d'un cours** : la colonne vertébrale de l'app.
+
+Téléphone :
+
+```
+┌──────────────────────────────────┐
+│ ┌──────────────────────────────┐ │
+│ │ <  HTML · NIVEAU DÉBUTANT     │ │  ← bannière du niveau (--color-primary)
+│ │    Les bases d'une page   [G] │ │  ← [G] = bouton Guide
+│ └──────────────────────────────┘ │
+│                                  │
+│            ┌───────────┐         │
+│            │ Commencer │         │  ← bulle au-dessus de la prochaine leçon
+│            └─────┬─────┘         │
+│               ((( * )))          │  ← prochaine leçon : plus grande, anneau
+│          ( v )                   │
+│      ( v )                       │     zigzag : chaque nœud décalé
+│          ( o )                   │     à gauche ou à droite du centre
+│               ( x )              │
+│                   ( x )          │
+│               [  E  ]            │  ← exercice de fin de niveau
+│ ─────── Niveau intermédiaire ─── │  ← séparateur de niveau
+│               ( x )              │
+├──────────────────────────────────┤
+│  [Mon cours]  [Cours]  [Profil]  │  ← barre du bas, icônes SVG + libellés
+└──────────────────────────────────┘
+Repères (icônes SVG dans l'app) : v terminé · * prochaine leçon ·
+o ouvert · x verrouillé · E exercice · G guide · < retour
+```
+
+Grand écran : même chemin au centre (420 px de large au plus), menu à gauche,
+panneau de droite (section 6).
+
+1. **Bannière du niveau**, en haut du chemin, collée en haut de l'écran
+   pendant le défilement : elle affiche le niveau **visible à l'écran** et
+   change quand on passe au niveau suivant.
+   - Ligne 1, petites capitales : flèche retour (vers le catalogue), cours et
+     niveau (« HTML · NIVEAU DÉBUTANT »).
+   - Ligne 2, en gras : le titre du niveau.
+   - Bouton **Guide** (icône livre + « Guide », icône seule sur téléphone) :
+     ouvre un panneau « Rappel du niveau » avec la liste des notions du niveau
+     (titres des leçons, déjà fournis par l'API du parcours) et un lien vers
+     l'introduction ou le rappel du niveau. Un vrai résumé rédigé par niveau
+     pourra venir plus tard dans le contenu.
+   - Fond `--color-primary`, texte `--color-on-primary` en gras (titre 20 px).
+2. **Chemin de nœuds ronds en zigzag**
+   - Nœuds de 64 px (80 px pour la prochaine leçon), espacés de 24 px.
+   - Décalage horizontal qui suit un motif régulier (0, +40, +64, +40, 0,
+     −40, −64, −40 px…) : le chemin serpente sans jamais sortir de l'écran.
+   - Icône dans chaque nœud selon le type : étoile (leçon), livre
+     (introduction ou rappel), drapeau sur un nœud plus large (exercice de fin
+     de niveau).
+   - États :
+
+     | État                        | Aspect                                                                                      |
+     | --------------------------- | ------------------------------------------------------------------------------------------- |
+     | terminé                     | `--color-primary` plein, icône coche                                                        |
+     | prochaine leçon             | plus grand, anneau `--color-accent`, bulle « Commencer »                                    |
+     | ouvert (révision)           | `--color-primary`, icône du type                                                            |
+     | verrouillé                  | `--color-locked`, icône cadenas                                                             |
+     | exercice du niveau en cours | toujours ouvert (saut de niveau), bulle « Passer le test » si les leçons ne sont pas finies |
+     | niveau sauté par test       | badge « Validé par test » dans le séparateur                                                |
+
+   - **Bulle « Commencer »** au-dessus de la prochaine leçon (« Continuer »
+     si la leçon a déjà été ouverte), avec une petite pointe vers le nœud.
+     À l'ouverture de la page, le chemin défile jusqu'à elle : en douceur,
+     ou **instantanément** si le téléphone demande moins de mouvement
+     (`prefers-reduced-motion`).
+   - **Toucher un nœud** ouvre une petite carte sous lui : titre de la leçon,
+     nombre d'étapes, et « Commencer » ou « Réviser ». Sur un nœud verrouillé :
+     « Termine d'abord la leçon précédente » (le message de l'API).
+   - Nœuds en relief léger (ombre du bas d'une teinte plus foncée), qui
+     s'enfoncent au toucher. Animations coupées avec `prefers-reduced-motion`.
+   - Accessibilité : le chemin est une **liste** (`<ol>`) ; chaque nœud est un
+     bouton avec un nom lisible (« Leçon 3, Les titres, terminée »), dans
+     l'ordre des leçons, quel que soit le zigzag visuel.
+3. **Visiteur (découverte sans compte, après F4)** : seule la première leçon
+   est ouverte ; les autres nœuds sont verrouillés avec la carte « Crée un
+   compte pour garder ta progression ».
+
+**Leçon** : en-tête « Étape 2 sur 5 » + barre de progression, texte court,
+blocs de code avec bouton « Copier », bouton « Continuer » fixé en bas, à
+portée de pouce.
+
+**QCM** : une question par écran, réponses en grandes cartes, bouton
+« Valider ». Après correction par le serveur : score, chaque question avec
+son icône (coche ou croix) et son explication, puis « Leçon suivante » (réussi, ≥ 80 %) ou
+« Réessayer » et « Relire la leçon ».
+
+**Exercice** :
+
+```
+┌──────────────────────────────┐
+│ ←  Exercice : Ma page        │
+│ [ Consigne ] [ Code ] [ Aperçu ]  ← onglets sur téléphone
+├──────────────────────────────┤
+│  <h1>Bonjour</h1>            │
+│  ...                         │
+├──────────────────────────────┤
+│  <  >  /  "  =  {  }  ;  (  )│  ← barre de symboles
+│        [ Vérifier ]          │
+└──────────────────────────────┘
+```
+
+Sur grand écran, consigne, code et aperçu sont côte à côte. Après
+vérification : score, liste des vérifications (libellés seulement) avec une
+icône coche ou croix,
+« Niveau suivant » si réussi (≥ 70 %).
+
+**Réglages** : nom, objectif quotidien, langue, thème (Clair / Sombre /
+Automatique), email, mot de passe, Google (relier / délier), supprimer mon
+compte (confirmation en deux temps).
+
+**Stats admin** (après F6) : chiffres clés en cartes, tableaux simples
+(inscriptions, cours, abandons, QCM et questions les plus ratés), sans
+bibliothèque de graphiques.
+
+## 8. Composants communs
+
+Bouton (principal, secondaire, texte, danger), champ de formulaire avec
+erreur, saisie de code à 6 chiffres, carte, bannière de niveau, nœud de
+chemin et sa bulle, barre de navigation du bas, menu latéral, barre de
+progression, bandeau, message temporaire (toast), squelette de chargement,
+bloc d'erreur avec « Réessayer », fenêtre de confirmation.
+
+**Jeu d'icônes SVG (à dessiner pour Yekola)** : mon cours, catalogue, profil,
+stats, retour, guide (livre), étoile (leçon), livre ouvert (introduction /
+rappel), drapeau (exercice), coche, croix, cadenas, copier, soleil, lune,
+langue, déconnexion. Un seul fichier de composants React, chaque icône en
+`currentColor`, sans bibliothèque d'icônes.
+
+## 9. Règles de code du front
+
+- TypeScript, boucles plutôt que `reduce()`, **aucun opérateur ternaire, y
+  compris dans le JSX** : on utilise des `if` avant le `return`, des petites
+  fonctions ou des composants.
+- Le Markdown des cours est affiché avec le HTML brut désactivé.
+- Le navigateur ne reçoit jamais les bonnes réponses ni les paramètres des
+  vérifications : le front n'affiche que ce que l'API renvoie.
+- Poids visé : moins de 150 Ko (compressé) de JavaScript au premier
+  chargement, sans l'éditeur.
