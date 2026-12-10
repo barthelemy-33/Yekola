@@ -5,7 +5,7 @@ import unicorn from 'eslint-plugin-unicorn'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'test-results', 'playwright-report'] },
   {
     files: ['**/*.{ts,tsx,js}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

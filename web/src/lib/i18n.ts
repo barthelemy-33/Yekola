@@ -58,3 +58,8 @@ export function translate(locale: Locale, key: MessageKey, vars?: Vars): string 
   }
   return text
 }
+
+/** Vrai si la clé existe (pour les clés construites, comme `google.${code}`). */
+export function isMessageKey(key: string): key is MessageKey {
+  return key in fr
+}

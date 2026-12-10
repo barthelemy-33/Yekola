@@ -1,18 +1,47 @@
+import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
 import { RootLayout } from './components/root_layout.tsx'
 import { RouteError } from './components/route_error.tsx'
+import { Guard } from './components/guard.tsx'
+import { PATHS } from './lib/redirects.ts'
 import Home from './pages/home.tsx'
 import { NotFound } from './pages/not_found.tsx'
 
-/** Les pages autres que l'accueil sont chargées à la demande (premier chargement léger). */
-const children: RouteObject[] = [
+/** Page chargée à la demande (premier chargement léger). */
+function page(load: () => Promise<{ default: ComponentType }>) {
+  return async () => ({ Component: (await load()).default })
+}
+
+/** Visiteurs seulement : un élève connecté est renvoyé vers son cours. */
+const guestPages: RouteObject[] = [
   { index: true, Component: Home },
-  { path: 'login', lazy: async () => ({ Component: (await import('./pages/login.tsx')).default }) },
+  { path: PATHS.signup, lazy: page(() => import('./pages/signup.tsx')) },
+  { path: PATHS.login, lazy: page(() => import('./pages/login.tsx')) },
+  { path: PATHS.forgot, lazy: page(() => import('./pages/forgot_password.tsx')) },
+]
+
+/** Élève connecté, même avant l'onboarding. */
+const userPages: RouteObject[] = [
+  { path: PATHS.onboarding, lazy: page(() => import('./pages/onboarding.tsx')) },
+  { path: PATHS.verifyEmail, lazy: page(() => import('./pages/verify_email.tsx')) },
+]
+
+/** L'app, après l'onboarding. */
+const appPages: RouteObject[] = [
+  { path: PATHS.learn, lazy: page(() => import('./pages/learn.tsx')) },
+]
+
+const children: RouteObject[] = [
+  { element: <Guard access="guest" />, children: guestPages },
+  { element: <Guard access="user" />, children: userPages },
+  { element: <Guard access="onboarded" />, children: appPages },
+  // Retour de Google : ouvert à tous (connexion ou liaison d'un compte).
+  { path: PATHS.google, lazy: page(() => import('./pages/google_callback.tsx')) },
 ]
 
 // Page Démo : en développement seulement, absente du build de production.
 if (import.meta.env.DEV) {
-  const demo = async () => ({ Component: (await import('./pages/demo.tsx')).default })
+  const demo = page(() => import('./pages/demo.tsx'))
   children.push({ path: 'demo', lazy: demo })
   // Même page, avec 1,5 s d'attente : pour voir la barre de progression.
   children.push({

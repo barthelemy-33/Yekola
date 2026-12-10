@@ -37,3 +37,27 @@ npm run lint
 npm test
 npm run build && npm run size   # JavaScript du premier chargement < 150 Ko gzip
 ```
+
+## Tests de bout en bout (Playwright)
+
+Ils sont à part de `npm test` et utilisent leur propre base, `yekola_e2e`,
+remise à zéro à chaque lancement (jamais la base de dev `yekola`). Ils
+utilisent Chrome installé sur la machine et lisent les codes reçus par email
+dans Mailpit.
+
+À faire une seule fois :
+
+```bash
+sudo -u postgres createdb -O yekola yekola_e2e
+```
+
+Puis, avec Mailpit lancé (`mailpit`) :
+
+```bash
+cd web
+npm run test:e2e
+```
+
+Playwright démarre lui-même l'API (port 3334, base `yekola_e2e`) et le front
+(port 5174). Les 3 parcours : inscription → onboarding → cours avec
+vérification de l'email, mauvais mot de passe, mot de passe oublié.

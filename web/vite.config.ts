@@ -10,8 +10,12 @@ export default defineConfig({
      * Le navigateur ne parle qu'à Vite : /api est renvoyé vers AdonisJS.
      * Une seule origine, donc les cookies de session marchent sans CORS.
      */
+    // YEKOLA_API_URL : autre API (tests e2e sur le port 3334).
     proxy: {
-      '/api': { target: 'http://localhost:3333', changeOrigin: false },
+      '/api': {
+        target: process.env.YEKOLA_API_URL ?? 'http://localhost:3333',
+        changeOrigin: false,
+      },
     },
   },
   test: {

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { I18nProvider } from './lib/i18n_context.tsx'
 import { ThemeProvider } from './lib/theme_context.tsx'
+import { AuthProvider } from './lib/auth_context.tsx'
 import { routes } from './router.tsx'
 import './index.css'
 
@@ -14,7 +15,9 @@ if (root) {
     <StrictMode>
       <ThemeProvider>
         <I18nProvider>
-          <RouterProvider router={router} />
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
         </I18nProvider>
       </ThemeProvider>
     </StrictMode>
