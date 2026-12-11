@@ -599,7 +599,9 @@ Corrections de sécurité de cette étape :
 - [x] F2 : compte (inscription, connexion email et Google, mot de passe oublié, onboarding, vérification de l'email avec bandeau sans blocage), code `E_INVALID_CREDENTIALS` dans l'API, tests Playwright à part (`npm run test:e2e`, base `yekola_e2e`)
 - [x] F3 : catalogue et chemin d'un cours (pages ouvertes aux visiteurs pour la suite)
 - [x] F4 : lecteur de leçon et QCM, avec retours et animations (barre de retour, « Explique ma réponse », questions ratées reprises, écran de fin, 3 sons)
+- [x] Effets de récompense dans la leçon : combo (« 3 de suite ! », barre bleu → jaune → orange, son qui monte), étoiles, coche dessinée, brillance de la barre, fin festive (score qui monte, 20 confettis, son de victoire plus long)
 - [ ] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon
+- [ ] Proposé : avancer ici XP, série de jours et objectif de série (7, 14, 30 jours), juste après le parcours d'entrée (à valider)
 - [ ] F5 : exercice avec éditeur
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
@@ -623,7 +625,7 @@ Corrections de sécurité de cette étape :
 
 ## Phase 4 : engagement et croissance
 
-- [ ] Série de jours, objectif de série (7, 14, 30 jours), points d'expérience (XP), combo de bonnes réponses, quête du jour (objectif lié au temps choisi à l'onboarding)
+- [ ] Série de jours, objectif de série (7, 14, 30 jours), points d'expérience (XP), quête du jour (objectif lié au temps choisi à l'onboarding)
 - [ ] Rappels pour garder les utilisateurs actifs
 - [ ] Contenu en anglais (HTML, CSS, JavaScript)
 - [ ] Monétisation avec paiement Mobile Money (email vérifié obligatoire)

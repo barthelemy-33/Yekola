@@ -6,6 +6,8 @@ import { makeUser, renderRoutes } from '../test/render.tsx'
 import { apiErrors, fakeApi, type FakeCall } from '../test/fake_api.ts'
 import { resetSounds } from '../lib/sounds.ts'
 import { EndScreen } from '../components/lesson/end_screen.tsx'
+import { setMedia } from '../test/media.ts'
+import { pitchFactor } from '../lib/sounds.ts'
 import type { AnswerResult, Lesson, QuizResult } from '../lib/types.ts'
 
 /** Leçon de test : 2 étapes (la 2e avec du code), 3 questions. Bonne réponse : id × 10. */
@@ -360,7 +362,7 @@ describe('lecteur de leçon : QCM', () => {
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
     // Fin : le score compte la première réponse (2 sur 3).
-    expect(await screen.findByText('66 %')).toBeInTheDocument()
+    expect(await screen.findByText('Ton score : 66 %')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
         name: 'Presque ! Il faut 80 % de bonnes réponses du premier coup pour réussir.',
@@ -379,10 +381,10 @@ describe('lecteur de leçon : QCM', () => {
       await user.click(screen.getByRole('button', { name: 'Continuer' }))
     }
 
-    expect(await screen.findByText('100 %')).toBeInTheDocument()
+    expect(await screen.findByText('Ton score : 100 %')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Parfait, aucune erreur !' })).toBeInTheDocument()
-    // Son de fin (arpège) après les 3 sons « juste ».
-    expect(tones.slice(-4)).toEqual([523, 659, 784, 1047])
+    // Son de victoire (9 notes, accord final) après les 3 sons « juste ».
+    expect(tones.slice(-9)).toEqual([523, 659, 784, 1047, 784, 1047, 1319, 1047, 784])
     expect(screen.getByRole('link', { name: 'Leçon suivante' })).toHaveAttribute(
       'href',
       '/lecons/4'
@@ -430,7 +432,7 @@ describe('lecteur de leçon : QCM', () => {
     await answer(user, '6')
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
-    expect(await screen.findByText('33 %')).toBeInTheDocument()
+    expect(await screen.findByText('Ton score : 33 %')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Revoir mes réponses' }))
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('faux')
@@ -510,6 +512,90 @@ describe('lecteur de leçon : QCM', () => {
     await answer(user, '<h1>')
     expect(sounds).toEqual([])
     expect(tones).toEqual([])
+  })
+})
+
+describe('lecteur de leçon : combo et récompenses', () => {
+  function tierOfBar() {
+    return screen
+      .getByRole('progressbar', { name: 'Avancement de la leçon' })
+      .getAttribute('data-tier')
+  }
+
+  function up(hertz: number, step: number) {
+    return Math.round(hertz * pitchFactor(step))
+  }
+
+  test('3 bonnes réponses de suite : « 3 de suite ! », barre jaune, son qui monte', async () => {
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    expect(tierOfBar()).toBe('0')
+
+    await answer(user, '<h1>')
+    expect(screen.queryByText(/de suite/)).toBeNull()
+    expect(screen.getByTestId('star-burst')).toBeInTheDocument()
+    expect(document.querySelector('.drawn-check')).not.toBeNull()
+    expect(document.querySelectorAll('.progress-shine')).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    await answer(user, '6')
+    expect(screen.queryByText(/de suite/)).toBeNull()
+    expect(tierOfBar()).toBe('0')
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    await answer(user, 'Oui')
+    expect(screen.getByText('3 de suite !')).toBeInTheDocument()
+    // Message du palier 1 (le combo monte de niveau)
+    expect(screen.getByText('Ça continue !')).toBeInTheDocument()
+    expect(tierOfBar()).toBe('1')
+    // Chaque bonne réponse de suite sonne un ton plus haut
+    expect(tones).toEqual([784, 1175, up(784, 1), up(1175, 1), up(784, 2), up(1175, 2)])
+  })
+
+  test('une erreur remet le combo à zéro : son de départ, barre bleue', async () => {
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+
+    await answer(user, '<h1>')
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    await answer(user, '3')
+    // Mauvaise réponse : pas d'étoiles, pas de reflet, croix
+    expect(screen.queryByTestId('star-burst')).toBeNull()
+    expect(document.querySelector('.drawn-check')).toBeNull()
+    expect(document.querySelectorAll('.progress-shine')).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    tones.length = 0
+    await answer(user, 'Oui')
+    expect(tones).toEqual([784, 1175])
+    expect(tierOfBar()).toBe('0')
+  })
+
+  test('moins de mouvement demandé : pas d’étoiles, la coche est là', async () => {
+    setMedia('(prefers-reduced-motion: reduce)', true)
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    await answer(user, '<h1>')
+    expect(screen.queryByTestId('star-burst')).toBeNull()
+    expect(document.querySelector('.drawn-check')).not.toBeNull()
+  })
+
+  test('réussite : confettis ; échec : aucun', async () => {
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    for (const label of ['<p>', '3', 'Oui', '<h1>', '6']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+    expect(await screen.findByText('Ton score : 33 %')).toBeInTheDocument()
+    expect(screen.queryByTestId('confetti')).toBeNull()
   })
 })
 
@@ -656,7 +742,30 @@ describe('écran de fin', () => {
   test('réussi à 80 % : « Leçon réussie », pas « Parfait »', () => {
     show(result({}))
     expect(screen.getByRole('heading', { name: 'Leçon réussie !' })).toBeInTheDocument()
-    expect(screen.getByText('80 %')).toBeInTheDocument()
+    expect(screen.getByText('Ton score : 80 %')).toBeInTheDocument()
+  })
+
+  test('le score monte de 0 jusqu’à sa valeur ; confettis (20 pièces) si réussi', async () => {
+    show(result({}))
+    const status = screen.getByRole('status')
+    // Au départ, le nombre affiché est plus petit que le score
+    expect(within(status).queryByText('80 %')).toBeNull()
+    expect(await within(status).findByText('80 %')).toHaveAttribute('aria-hidden', 'true')
+    const confetti = screen.getByTestId('confetti')
+    expect(confetti.children).toHaveLength(20)
+    expect(confetti).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  test('échec : pas de confettis', () => {
+    show(result({ passed: false, score: 40, correctCount: 2 }))
+    expect(screen.queryByTestId('confetti')).toBeNull()
+  })
+
+  test('moins de mouvement demandé : score affiché tout de suite, pas de confettis', () => {
+    setMedia('(prefers-reduced-motion: reduce)', true)
+    show(result({}))
+    expect(within(screen.getByRole('status')).getByText('80 %')).toBeInTheDocument()
+    expect(screen.queryByTestId('confetti')).toBeNull()
   })
 
   test('leçon débloquée et cours terminé annoncés ; seul bouton : retour au chemin', () => {

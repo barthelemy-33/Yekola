@@ -7,6 +7,7 @@ import { coursePath, exercisePath, lessonPath } from '../../lib/redirects.ts'
 import type { QuizQuestion, QuizResult } from '../../lib/types.ts'
 import { Button, buttonClass } from '../button.tsx'
 import { IconCheck, IconClose } from '../icons.tsx'
+import { Confetti, useCountUp } from './effects.tsx'
 
 function labelOf(question: QuizQuestion, optionId: number): string {
   for (const option of question.options) {
@@ -101,6 +102,8 @@ export function EndScreen({
 }) {
   const { t } = useI18n()
   const [reviewing, setReviewing] = useState(false)
+  // Le score monte de 0 à sa valeur (sauf si moins de mouvement demandé)
+  const shownScore = useCountUp(result.score)
 
   let message = t('end.failed', { passScore: result.passScore })
   let tone = 'text-error'
@@ -110,6 +113,12 @@ export function EndScreen({
     if (result.score === 100) {
       message = t('end.perfect')
     }
+  }
+
+  // Leçon réussie : confettis légers (le son de victoire part avec l'écran)
+  let celebration = null
+  if (result.passed) {
+    celebration = <Confetti />
   }
 
   let unlocked = null
@@ -165,9 +174,15 @@ export function EndScreen({
 
   return (
     <div className="flex flex-col gap-6 text-center">
+      {celebration}
       <div className="flex flex-col items-center gap-2" role="status">
-        <p className="text-muted">{t('end.score_label')}</p>
-        <p className={`text-6xl font-bold ${tone}`}>{result.score} %</p>
+        <p className="sr-only">{t('end.score_sr', { score: result.score })}</p>
+        <p className="text-muted" aria-hidden="true">
+          {t('end.score_label')}
+        </p>
+        <p className={`text-6xl font-bold tabular-nums ${tone}`} aria-hidden="true">
+          {shownScore} %
+        </p>
         <h1 className="text-2xl font-bold">{message}</h1>
         {unlocked}
         {completed}

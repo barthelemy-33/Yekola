@@ -8,13 +8,14 @@ import { myCourseHref } from '../lib/my_course.ts'
 import { isRetry, nextQuestion, recordAnswer, startFlow, type QuizFlow } from '../lib/quiz_flow.ts'
 import { coursePath, PATHS } from '../lib/redirects.ts'
 import { playSound } from '../lib/sounds.ts'
+import { comboTier, pitchStep, type ComboTier } from '../lib/combo.ts'
 import type { AnswerResult, Lesson } from '../lib/types.ts'
 import { useLoad } from '../lib/use_load.ts'
 import { Alert } from '../components/alert.tsx'
 import { Button, buttonClass } from '../components/button.tsx'
 import { IconClose } from '../components/icons.tsx'
 import { NoConnection } from '../components/no_connection.tsx'
-import { ProgressBar } from '../components/path/progress_card.tsx'
+import { LessonProgressBar } from '../components/lesson/effects.tsx'
 import { VisitorCard } from '../components/side_panel.tsx'
 import { SkeletonCard } from '../components/skeleton.tsx'
 import { EndScreen } from '../components/lesson/end_screen.tsx'
@@ -28,6 +29,17 @@ import { QuestionView } from '../components/lesson/question_view.tsx'
  * serveur), puis l'écran de fin. Sections 7 et 10 de docs/design.md.
  */
 
+/**
+ * Avancement : `tier` (combo) change la couleur de la barre, `shine` fait
+ * passer un reflet à chaque nouvelle valeur (bonne réponse).
+ */
+interface Progress {
+  done: number
+  total: number
+  tier?: ComboTier
+  shine?: number
+}
+
 /** Cadre plein écran : en-tête (fermer + avancement), contenu, bas d'écran fixe. */
 function LessonFrame({
   closeTo,
@@ -36,7 +48,7 @@ function LessonFrame({
   footer,
 }: {
   closeTo: string
-  progress: { done: number; total: number } | null
+  progress: Progress | null
   children: ReactNode
   footer?: ReactNode
 }) {
@@ -47,7 +59,14 @@ function LessonFrame({
     if (progress.total > 0) {
       percent = Math.round((progress.done * 100) / progress.total)
     }
-    bar = <ProgressBar percent={percent} label={t('lesson.progress')} />
+    bar = (
+      <LessonProgressBar
+        percent={percent}
+        label={t('lesson.progress')}
+        tier={progress.tier ?? 0}
+        shine={progress.shine ?? 0}
+      />
+    )
   }
   let bottom = null
   if (footer) {
@@ -157,12 +176,14 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     setError('')
     try {
       const answer = await sendAnswer(lesson.id, questionId, selected)
+      const next = recordAnswer(flow, selected, answer)
       if (answer.correct) {
-        playSound('correct')
+        // Un peu plus haut à chaque bonne réponse de suite
+        playSound('correct', pitchStep(next.streak))
       } else {
         playSound('wrong')
       }
-      setFlow(recordAnswer(flow, selected, answer))
+      setFlow(next)
       setChecked({ optionId: selected, answer })
     } catch (caught) {
       // La même réponse pourra être renvoyée : le serveur ne la comptera qu'une fois.
@@ -195,7 +216,10 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   if (phase === 'end' && flow.result) {
     return (
-      <LessonFrame closeTo={closeTo} progress={{ done: total, total }}>
+      <LessonFrame
+        closeTo={closeTo}
+        progress={{ done: total, total, tier: comboTier(flow.streak) }}
+      >
         <EndScreen
           result={flow.result}
           courseSlug={lesson.course.slug}
@@ -236,6 +260,11 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       </Footer>
     )
     let shown = null
+    // Reflet sur la barre après chaque bonne réponse
+    let shine = 0
+    if (checked && checked.answer.correct) {
+      shine = flow.answers
+    }
     if (checked) {
       shown = {
         optionId: checked.optionId,
@@ -253,6 +282,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           key={flow.answers}
           correct={checked.answer.correct}
           count={flow.answers - 1}
+          streak={flow.streak}
           correctLabel={correctLabel}
           explanation={checked.answer.explanation}
           onContinue={continueQuiz}
@@ -263,7 +293,12 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     return (
       <LessonFrame
         closeTo={closeTo}
-        progress={{ done: lesson.steps.length + flow.resolved.length, total }}
+        progress={{
+          done: lesson.steps.length + flow.resolved.length,
+          total,
+          tier: comboTier(flow.streak),
+          shine,
+        }}
         footer={footer}
       >
         <h1 className="sr-only">{lesson.title}</h1>

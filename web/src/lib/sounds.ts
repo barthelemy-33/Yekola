@@ -16,6 +16,8 @@ interface Note {
   /** Début, en secondes après le lancement. */
   at: number
   duration: number
+  /** Part du volume (1 par défaut) : plus bas pour les notes jouées ensemble. */
+  level?: number
 }
 
 const MELODIES: Record<Sound, { wave: OscillatorType; notes: Note[] }> = {
@@ -35,14 +37,20 @@ const MELODIES: Record<Sound, { wave: OscillatorType; notes: Note[] }> = {
       { frequency: 247, at: 0.11, duration: 0.2 },
     ],
   },
-  // Petit arpège : leçon terminée.
+  // Leçon réussie : arpège qui monte, petite reprise, puis accord tenu
+  // (environ 1,4 s, toujours au volume doux).
   done: {
     wave: 'sine',
     notes: [
       { frequency: 523, at: 0, duration: 0.12 },
       { frequency: 659, at: 0.1, duration: 0.12 },
       { frequency: 784, at: 0.2, duration: 0.12 },
-      { frequency: 1047, at: 0.3, duration: 0.3 },
+      { frequency: 1047, at: 0.3, duration: 0.18 },
+      { frequency: 784, at: 0.5, duration: 0.1 },
+      { frequency: 1047, at: 0.6, duration: 0.1 },
+      { frequency: 1319, at: 0.72, duration: 0.65, level: 0.45 },
+      { frequency: 1047, at: 0.72, duration: 0.65, level: 0.45 },
+      { frequency: 784, at: 0.72, duration: 0.65, level: 0.45 },
     ],
   },
 }
@@ -86,8 +94,16 @@ export function resetSounds() {
   context = null
 }
 
-/** Joue un son, si les sons sont activés. Ne fait jamais planter la leçon. */
-export function playSound(sound: Sound) {
+/** Un ton (2 demi-tons) plus haut par pas. */
+export function pitchFactor(step: number): number {
+  return Math.pow(2, (step * 2) / 12)
+}
+
+/**
+ * Joue un son, si les sons sont activés. Ne fait jamais planter la leçon.
+ * `step` monte le son d'un ton par pas (combo de bonnes réponses).
+ */
+export function playSound(sound: Sound, step = 0) {
   if (!soundsEnabled()) {
     return
   }
@@ -102,10 +118,10 @@ export function playSound(sound: Sound) {
       const oscillator = audio.createOscillator()
       const gain = audio.createGain()
       oscillator.type = melody.wave
-      oscillator.frequency.value = note.frequency
+      oscillator.frequency.value = Math.round(note.frequency * pitchFactor(step))
       // Attaque et fin en douceur : pas de « clic ».
       gain.gain.setValueAtTime(0, start + note.at)
-      gain.gain.linearRampToValueAtTime(VOLUME, start + note.at + 0.01)
+      gain.gain.linearRampToValueAtTime(VOLUME * (note.level ?? 1), start + note.at + 0.01)
       gain.gain.exponentialRampToValueAtTime(0.0001, start + note.at + note.duration)
       oscillator.connect(gain)
       gain.connect(audio.destination)

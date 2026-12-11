@@ -21,6 +21,8 @@
   --yk-success: #1a7f4b;
   --yk-error: #c62828;
   --yk-locked: #a9b6c3;
+  /* Combo de bonnes réponses, palier le plus haut (section 10) */
+  --yk-combo: #f57c00;
 }
 
 :root[data-theme='dark'] {
@@ -35,6 +37,7 @@
   --yk-success: #4cc38a;
   --yk-error: #ff7a7a;
   --yk-locked: #4a6580;
+  --yk-combo: #ffa040;
 }
 
 /* Tailwind utilise les couleurs par leur nom : bg-surface, text-muted… */
@@ -257,6 +260,164 @@
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+/* ---------- Récompenses de la leçon (docs/design.md, section 10) ---------- */
+
+/* Barre d'avancement : bleue, puis jaune et orange avec le combo. */
+.lesson-progress {
+  height: 0.875rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--yk-surface-2);
+}
+.lesson-progress-fill {
+  --fill: var(--yk-primary);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--fill);
+  transition:
+    width 0.35s ease,
+    background-color 0.3s ease;
+}
+.lesson-progress[data-tier='1'] .lesson-progress-fill {
+  --fill: var(--yk-accent);
+}
+.lesson-progress[data-tier='2'] .lesson-progress-fill {
+  --fill: var(--yk-combo);
+}
+/* Brillance : un reflet fixe en haut, et un reflet qui passe à chaque bonne réponse. */
+.progress-gloss {
+  position: absolute;
+  inset: 2px 6px auto;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.35);
+}
+.progress-shine {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  opacity: 0;
+  animation: yk-shine 0.7s ease-out;
+}
+@keyframes yk-shine {
+  from {
+    transform: translateX(-100%);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(260%);
+    opacity: 0;
+  }
+}
+
+/* Coche qui se dessine (sans animation : déjà dessinée). */
+.drawn-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: yk-draw 0.35s ease-out 0.05s both;
+}
+@keyframes yk-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Étoiles autour de la coche : partent du centre et s'effacent. */
+.star-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+.burst-star {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  fill: var(--yk-accent);
+  opacity: 0;
+  animation: yk-star 0.6s ease-out;
+}
+@keyframes yk-star {
+  from {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* « 3 de suite ! » : apparaît en grandissant un peu. */
+.combo-badge {
+  animation: yk-pop 0.3s ease-out;
+}
+@keyframes yk-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Confettis légers : tombent en tournant et s'effacent. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+.confetti-piece {
+  position: absolute;
+  top: -1rem;
+  width: 0.5rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: yk-confetti 1.8s ease-in both;
+}
+.confetti-primary {
+  background: var(--yk-primary);
+}
+.confetti-accent {
+  background: var(--yk-accent);
+}
+.confetti-success {
+  background: var(--yk-success);
+}
+.confetti-orange {
+  background: var(--yk-combo);
+}
+.confetti-pink {
+  background: #f06292;
+}
+@keyframes yk-confetti {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--drift), 70vh) rotate(var(--turn));
+    opacity: 0;
   }
 }
 
