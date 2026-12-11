@@ -433,15 +433,14 @@ Corrections de sécurité de cette étape :
   « Continuer », « Explique ma réponse », secousse ou rebond, questions ratées
   reprises à la fin, écran de fin avec le pourcentage et « Revoir mes
   réponses ». Trois sons courts à nous. Pas de cœurs, pas d'énergie, pas
-  d'abonnement à vendre pendant la leçon. **À trancher avant F4** : le retour
-  « juste / faux » question par question demande une correction question par
-  question côté API (aujourd'hui `POST /api/lessons/:id/quiz` corrige le QCM
-  en entier, et ne donne la bonne réponse que si le QCM est réussi). Pour
-  garder la règle « les bonnes réponses ne partent jamais vers le
-  navigateur », la barre rouge donne l'explication, pas la bonne réponse,
-  sauf décision contraire. Il faut aussi
-  décider si le score de 80 % compte la première réponse ou la reprise des
-  questions ratées.
+  d'abonnement à vendre pendant la leçon. **Décidé pour F4** : correction question
+  par question côté API (une route qui corrige une réponse et renvoie juste /
+  faux, la bonne réponse et l'explication), mais c'est toujours le serveur qui
+  compte les réponses et valide la leçon. Après une mauvaise réponse au QCM,
+  la barre rouge montre la bonne réponse et l'explication ; pour les exercices
+  de code (F5), seulement l'explication, jamais la solution. Le score de 80 %
+  compte la première réponse de chaque question : la reprise des questions
+  ratées ne le change pas.
 
 - **Affichage du contenu** : les textes des cours (étapes, questions, réponses,
   explications, consignes) sont en Markdown simple. Le front les affiche avec
