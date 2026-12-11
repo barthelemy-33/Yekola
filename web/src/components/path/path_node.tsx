@@ -1,0 +1,182 @@
+import type { Ref } from 'react'
+import { Link } from 'react-router'
+import { useAuth } from '../../lib/auth_context.tsx'
+import { useI18n } from '../../lib/i18n_context.tsx'
+import { nodeKindLabel, nodeName, type PathNode } from '../../lib/course_path.ts'
+import { exercisePath, lessonPath } from '../../lib/redirects.ts'
+import { Button, buttonClass } from '../button.tsx'
+import { VisitorCard } from '../side_panel.tsx'
+import { IconBook, IconCheck, IconFlag, IconLock, IconStar } from '../icons.tsx'
+
+function NodeIcon({ node }: { node: PathNode }) {
+  const size = 'size-8'
+  if (node.state === 'completed') {
+    return <IconCheck className={size} />
+  }
+  if (node.state === 'locked') {
+    return <IconLock className={size} />
+  }
+  if (node.kind === 'exercise') {
+    return <IconFlag className={size} />
+  }
+  if (node.kind === 'intro' || node.kind === 'rappel') {
+    return <IconBook className={size} />
+  }
+  return <IconStar className={size} />
+}
+
+function nodeClass(node: PathNode): string {
+  let shape = 'size-16 rounded-full'
+  if (node.kind === 'exercise') {
+    shape = 'h-16 w-24 rounded-2xl'
+  }
+  if (node.state === 'next') {
+    shape = 'size-20 rounded-full'
+    if (node.kind === 'exercise') {
+      shape = 'h-20 w-28 rounded-2xl'
+    }
+  }
+  let state = ''
+  if (node.state === 'locked') {
+    state = 'path-node-locked'
+  }
+  if (node.state === 'next') {
+    state = 'path-node-next'
+  }
+  return `path-node grid place-items-center ${shape} ${state}`
+}
+
+interface NodeCardProps {
+  node: PathNode
+  id: string
+  preview: boolean
+  enrolling: boolean
+  onEnroll: () => void
+}
+
+/** Action de la carte d'un nœud, selon qui regarde et l'état du nœud. */
+function NodeAction({ node, preview, enrolling, onEnroll }: Omit<NodeCardProps, 'id'>) {
+  const { t } = useI18n()
+  const { user } = useAuth()
+  if (!user) {
+    return <VisitorCard />
+  }
+  if (preview) {
+    return (
+      <Button onClick={onEnroll} loading={enrolling}>
+        {t('path.enroll')}
+      </Button>
+    )
+  }
+  if (node.state === 'locked') {
+    let message = t('path.locked_lesson')
+    if (node.type === 'exercise') {
+      message = t('path.locked_level')
+    }
+    return <p className="text-muted">{message}</p>
+  }
+  if (node.type === 'exercise') {
+    let label = t('path.action.test')
+    if (node.state === 'completed') {
+      label = t('path.action.retest')
+    }
+    return (
+      <Link to={exercisePath(node.id)} className={buttonClass('primary')}>
+        {label}
+      </Link>
+    )
+  }
+  let label = t('path.action.start')
+  let variant: 'primary' | 'secondary' = 'primary'
+  if (node.state === 'completed') {
+    label = t('path.action.review')
+    variant = 'secondary'
+  }
+  return (
+    <Link to={lessonPath(node.id)} className={buttonClass(variant)}>
+      {label}
+    </Link>
+  )
+}
+
+function NodeCard({ node, id, ...rest }: NodeCardProps) {
+  const { t } = useI18n()
+  return (
+    <div
+      id={id}
+      // Centrée sur l'écran, quel que soit le décalage du nœud.
+      style={{ transform: `translateX(${-node.offset}px)` }}
+      className="mt-4 flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border-2 border-border bg-surface p-4 text-center shadow-sm"
+    >
+      <p className="text-sm font-bold text-muted uppercase">{nodeKindLabel(node, t)}</p>
+      <p className="text-lg font-bold">{node.title}</p>
+      <NodeAction node={node} {...rest} />
+    </div>
+  )
+}
+
+interface PathNodeItemProps {
+  node: PathNode
+  expanded: boolean
+  onToggle: () => void
+  preview: boolean
+  enrolling: boolean
+  onEnroll: () => void
+  /** Posé sur la prochaine leçon : le chemin défile jusqu'à elle. */
+  nodeRef?: Ref<HTMLButtonElement>
+}
+
+/** Un nœud du chemin : bulle éventuelle, bouton rond, carte au toucher. */
+export function PathNodeItem({
+  node,
+  expanded,
+  onToggle,
+  nodeRef,
+  ...cardProps
+}: PathNodeItemProps) {
+  const { t } = useI18n()
+  const cardId = `card-${node.key}`
+
+  let bubble = null
+  if (node.bubble) {
+    let text = t('path.bubble.start')
+    if (node.bubble === 'test') {
+      text = t('path.bubble.test')
+    }
+    bubble = (
+      <span
+        aria-hidden="true"
+        className="path-bubble mb-3 rounded-xl border-2 border-border bg-surface px-3 py-1.5 text-sm font-bold text-primary uppercase"
+      >
+        {text}
+      </span>
+    )
+  }
+
+  let card = null
+  if (expanded) {
+    card = <NodeCard node={node} id={cardId} {...cardProps} />
+  }
+
+  return (
+    <li
+      className="flex flex-col items-center"
+      style={{ transform: `translateX(${node.offset}px)` }}
+      data-state={node.state}
+    >
+      {bubble}
+      <button
+        ref={nodeRef}
+        type="button"
+        aria-label={nodeName(node, t)}
+        aria-expanded={expanded}
+        aria-controls={cardId}
+        onClick={onToggle}
+        className={nodeClass(node)}
+      >
+        <NodeIcon node={node} />
+      </button>
+      {card}
+    </li>
+  )
+}

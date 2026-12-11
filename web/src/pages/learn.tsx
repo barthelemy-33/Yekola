@@ -1,42 +1,45 @@
-import { useState } from 'react'
-import { useAuth, useUser } from '../lib/auth_context.tsx'
+import { useCallback } from 'react'
+import { useUser } from '../lib/auth_context.tsx'
 import { useI18n } from '../lib/i18n_context.tsx'
-import { Logo } from '../components/logo.tsx'
-import { Button } from '../components/button.tsx'
-import { Alert } from '../components/alert.tsx'
-import { EmailBanner } from '../components/email_banner.tsx'
+import { fetchCourses, pickCurrentCourse, readCurrentCourse } from '../lib/courses.ts'
+import { useLoad } from '../lib/use_load.ts'
+import { CourseList, CourseListSkeleton } from '../components/course_list.tsx'
+import { CoursePath } from '../components/path/course_path.tsx'
+import { NoConnection } from '../components/no_connection.tsx'
+import { AccountCards, MobileAccountCards, PageWithPanel } from '../components/side_panel.tsx'
 
-/** « Mon cours » provisoire : le vrai chemin arrive en F3. */
+/**
+ * « Mon cours » : le chemin du dernier cours ouvert sur l'appareil, sinon du
+ * premier cours suivi. Sans cours suivi : bonjour et le catalogue.
+ */
 export default function Learn() {
-  const { t } = useI18n()
-  const { logout } = useAuth()
+  const { t, locale } = useI18n()
   const user = useUser()
-  const [leaving, setLeaving] = useState(false)
-  const [error, setError] = useState('')
+  const load = useCallback(() => fetchCourses(user, locale), [user, locale])
+  const courses = useLoad(load)
 
-  async function handleLogout() {
-    setLeaving(true)
-    setError('')
-    try {
-      await logout()
-    } catch {
-      setError(t('offline.text'))
-      setLeaving(false)
+  if (!courses.loading && courses.data) {
+    const slug = pickCurrentCourse(readCurrentCourse(), courses.data)
+    if (slug) {
+      return <CoursePath key={slug} slug={slug} />
+    }
+  }
+
+  let body = <CourseListSkeleton label={t('catalogue.loading')} />
+  if (!courses.loading) {
+    if (courses.data) {
+      body = <CourseList courses={courses.data} />
+    } else {
+      body = <NoConnection onRetry={courses.reload} />
     }
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 pt-6 pb-10">
-      <header className="flex items-center justify-between">
-        <Logo className="h-10" />
-        <Button variant="secondary" onClick={handleLogout} loading={leaving}>
-          {t('common.logout')}
-        </Button>
-      </header>
-      <EmailBanner />
-      <Alert>{error}</Alert>
-      <h1 className="text-2xl font-bold">{t('learn.hello', { name: user.fullName })}</h1>
-      <p className="text-muted">{t('learn.soon')}</p>
-    </main>
+    <PageWithPanel wide panel={<AccountCards />}>
+      <MobileAccountCards />
+      <h1 className="text-3xl font-bold">{t('learn.hello', { name: user.fullName })}</h1>
+      <p className="text-muted">{t('learn.choose')}</p>
+      {body}
+    </PageWithPanel>
   )
 }

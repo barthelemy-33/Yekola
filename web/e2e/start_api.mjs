@@ -40,6 +40,17 @@ if (fresh.status !== 0) {
   process.exit(1)
 }
 
+// Le vrai contenu des cours (HTML, CSS, JavaScript), pour les parcours du catalogue.
+const sync = spawnSync('node', ['ace', 'content:sync', '--force'], {
+  cwd: apiDir,
+  env,
+  stdio: 'inherit',
+})
+if (sync.status !== 0) {
+  console.error('Synchronisation du contenu impossible sur yekola_e2e.')
+  process.exit(1)
+}
+
 const server = spawn('node', ['ace', 'serve'], { cwd: apiDir, env, stdio: 'inherit' })
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {

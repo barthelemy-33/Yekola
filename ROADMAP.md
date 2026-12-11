@@ -424,6 +424,13 @@ Corrections de sécurité de cette étape :
   - Quand on le fera : mettre à jour la règle « Compte obligatoire » de
     CLAUDE.md.
 
+- **Chemin d'un cours, à compléter avec F4** : le plan du cours
+  (`GET /api/courses/:slug`) ne donne ni le nombre d'étapes d'une leçon ni si
+  elle a déjà été ouverte. En F3, la carte d'un nœud affiche donc le type et le
+  titre (sans « 5 étapes »), et la bulle dit toujours « Commencer ». En F4 :
+  ajouter `stepsCount` (et éventuellement `started`) au plan, puis afficher
+  « Continuer » sur une leçon commencée.
+
 - **Onboarding, plus tard** : une petite icône SVG de notre style sur chaque
   réponse des 4 questions. Pas d'emojis : leur aspect change selon le
   téléphone, et certains vieux Android affichent un carré vide.
@@ -433,15 +440,14 @@ Corrections de sécurité de cette étape :
   « Continuer », « Explique ma réponse », secousse ou rebond, questions ratées
   reprises à la fin, écran de fin avec le pourcentage et « Revoir mes
   réponses ». Trois sons courts à nous. Pas de cœurs, pas d'énergie, pas
-  d'abonnement à vendre pendant la leçon. **À trancher avant F4** : le retour
-  « juste / faux » question par question demande une correction question par
-  question côté API (aujourd'hui `POST /api/lessons/:id/quiz` corrige le QCM
-  en entier, et ne donne la bonne réponse que si le QCM est réussi). Pour
-  garder la règle « les bonnes réponses ne partent jamais vers le
-  navigateur », la barre rouge donne l'explication, pas la bonne réponse,
-  sauf décision contraire. Il faut aussi
-  décider si le score de 80 % compte la première réponse ou la reprise des
-  questions ratées.
+  d'abonnement à vendre pendant la leçon. **Décidé pour F4** : correction question
+  par question côté API (une route qui corrige une réponse et renvoie juste /
+  faux, la bonne réponse et l'explication), mais c'est toujours le serveur qui
+  compte les réponses et valide la leçon. Après une mauvaise réponse au QCM,
+  la barre rouge montre la bonne réponse et l'explication ; pour les exercices
+  de code (F5), seulement l'explication, jamais la solution. Le score de 80 %
+  compte la première réponse de chaque question : la reprise des questions
+  ratées ne le change pas.
 
 - **Affichage du contenu** : les textes des cours (étapes, questions, réponses,
   explications, consignes) sont en Markdown simple. Le front les affiche avec
@@ -537,7 +543,7 @@ Corrections de sécurité de cette étape :
 - [x] Document de design (`docs/design.md`) : écrans, parcours, couleurs, thème clair/sombre, animations
 - [x] F1 : création de `web/` (React, Vite, TypeScript, Tailwind v4, React Router), proxy `/api`, client API avec le token CSRF, traductions fr/en maison, thème clair/sombre sans flash, écran de démarrage et composants de chargement, ESLint (`no-ternary`, `no-array-reduce`), Vitest
 - [x] F2 : compte (inscription, connexion email et Google, mot de passe oublié, onboarding, vérification de l'email avec bandeau sans blocage), code `E_INVALID_CREDENTIALS` dans l'API, tests Playwright à part (`npm run test:e2e`, base `yekola_e2e`)
-- [ ] F3 : catalogue et chemin d'un cours (pages ouvertes aux visiteurs pour la suite)
+- [x] F3 : catalogue et chemin d'un cours (pages ouvertes aux visiteurs pour la suite)
 - [ ] F4 : lecteur de leçon et QCM, avec retours et animations (barre de retour, « Explique ma réponse », questions ratées reprises, écran de fin, 3 sons)
 - [ ] Nouveau parcours d'entrée, après F4 : landing, onboarding et 1re leçon sans compte, « Créer un profil / Plus tard », compte obligatoire à la 2e leçon
 - [ ] F5 : exercice avec éditeur

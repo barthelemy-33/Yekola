@@ -51,7 +51,7 @@ users, courses, enrollments, levels, lessons, lesson_steps, quizzes (rattachés 
 - api/ : AdonisJS (TypeScript) + PostgreSQL
 - web/ : React + Vite + Tailwind CSS (PWA)
 - Éditeur de code dans le navigateur : CodeMirror 6, avec un aperçu dans une iframe isolée (`sandbox="allow-scripts"`). Choisi pour sa légèreté, son bon usage sur téléphone et son fonctionnement hors ligne (Monaco et Sandpack sont trop lourds pour notre public).
-- Vérification des exercices : le serveur est le seul arbitre. Le navigateur ne reçoit que les libellés des vérifications, jamais leurs paramètres, et ne montre que l'aperçu du code. Les bonnes réponses des QCM et les solutions ne sont jamais envoyées au navigateur.
+- Vérification des exercices : le serveur est le seul arbitre. Le navigateur ne reçoit que les libellés des vérifications, jamais leurs paramètres, et ne montre que l'aperçu du code. Les solutions des exercices ne sont jamais envoyées au navigateur (après un échec, seulement l'explication). Pour les QCM, la bonne réponse d'une question n'est envoyée qu'après la réponse de l'élève à cette question, avec l'explication ; c'est toujours le serveur qui compte les réponses et valide la leçon (80 % sur la première réponse de chaque question).
 
 ## Façon de travailler
 

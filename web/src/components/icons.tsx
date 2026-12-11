@@ -97,3 +97,100 @@ export function IconMail({ className }: IconProps) {
     </Icon>
   )
 }
+
+/* ---------- Navigation ---------- */
+
+/** Mon cours : un chemin qui serpente entre deux points. */
+export function IconPath({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="5" r="2" />
+      <path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16" />
+    </Icon>
+  )
+}
+
+/** Cours (catalogue) : quatre cases. */
+export function IconCourses({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
+    </Icon>
+  )
+}
+
+/** Profil : une tête et des épaules. */
+export function IconUser({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </Icon>
+  )
+}
+
+/* ---------- Chemin d'un cours ---------- */
+
+/** Leçon : étoile pleine. */
+export function IconStar({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path
+        d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"
+        fill="currentColor"
+      />
+    </Icon>
+  )
+}
+
+/** Introduction, rappel et Guide : livre ouvert. */
+export function IconBook({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M12 6.5C10.3 5 7.7 4.5 3 4.5v14c4.7 0 7.3.5 9 2 1.7-1.5 4.3-2 9-2v-14c-4.7 0-7.3.5-9 2z" />
+      <path d="M12 6.5v14" />
+    </Icon>
+  )
+}
+
+/** Exercice de fin de niveau : drapeau. */
+export function IconFlag({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M5 21V4" />
+      <path d="M5 4h12l-2.5 4.5L17 13H5" fill="currentColor" />
+    </Icon>
+  )
+}
+
+/** Terminé : coche. */
+export function IconCheck({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M4.5 12.5l5 5 10-11" />
+    </Icon>
+  )
+}
+
+/** Verrouillé : cadenas. */
+export function IconLock({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </Icon>
+  )
+}
+
+/** Fermer : croix. */
+export function IconClose({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Icon>
+  )
+}

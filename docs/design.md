@@ -390,10 +390,11 @@ payante » pendant une leçon.
 - Réglage **« Sons »** dans le profil (F6). **Vibration** courte sur Android
   seulement, avec son propre réglage (F7).
 
-**À trancher avant F4** (voir ROADMAP.md) : correction question par question
-côté API ; la barre rouge donne l'explication mais pas la bonne réponse (les
-bonnes réponses ne partent jamais vers le navigateur), sauf décision
-contraire ; le score de 80 % compte-t-il la première réponse ou la reprise ?
+**Décidé pour F4** (voir ROADMAP.md) : correction question par question côté
+API, mais c'est toujours le serveur qui compte les réponses et valide la
+leçon. Après une mauvaise réponse au QCM, la barre rouge montre **la bonne
+réponse et l'explication**. Le score de 80 % compte **la première réponse**
+de chaque question : la reprise des questions ratées ne le change pas.
 
 **Plus tard (Phase 4)** : série de jours, objectif de série (7, 14, 30
 jours), XP, combo de bonnes réponses.
@@ -404,7 +405,8 @@ jours), XP, combo de bonnes réponses.
   compris dans le JSX** : on utilise des `if` avant le `return`, des petites
   fonctions ou des composants.
 - Le Markdown des cours est affiché avec le HTML brut désactivé.
-- Le navigateur ne reçoit jamais les bonnes réponses ni les paramètres des
-  vérifications : le front n'affiche que ce que l'API renvoie.
+- Le navigateur ne reçoit jamais les solutions ni les paramètres des
+  vérifications, et la bonne réponse d'une question de QCM seulement après la
+  réponse de l'élève : le front n'affiche que ce que l'API renvoie.
 - Poids visé : moins de 150 Ko (compressé) de JavaScript au premier
   chargement, sans l'éditeur.
