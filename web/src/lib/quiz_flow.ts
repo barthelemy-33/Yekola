@@ -25,11 +25,20 @@ export interface QuizFlow {
   resolved: number[]
   /** Nombre de réponses données (pour varier les messages). */
   answers: number
+  /** Bonnes réponses de suite (combo), reprises comprises ; zéro après une erreur. */
+  streak: number
   result: QuizResult | null
 }
 
 export function startFlow(questionIds: number[]): QuizFlow {
-  return { queue: [...questionIds], firstAnswers: {}, resolved: [], answers: 0, result: null }
+  return {
+    queue: [...questionIds],
+    firstAnswers: {},
+    resolved: [],
+    answers: 0,
+    streak: 0,
+    result: null,
+  }
 }
 
 /** Vrai si la question à l'écran est une reprise (déjà répondue une fois). */
@@ -58,7 +67,11 @@ export function recordAnswer(flow: QuizFlow, optionId: number, answer: AnswerRes
   if (answer.correct && !resolved.includes(answer.questionId)) {
     resolved = [...resolved, answer.questionId]
   }
-  return { ...flow, firstAnswers, resolved, result, answers: flow.answers + 1 }
+  let streak = 0
+  if (answer.correct) {
+    streak = flow.streak + 1
+  }
+  return { ...flow, firstAnswers, resolved, result, answers: flow.answers + 1, streak }
 }
 
 /** Passe à la question suivante ; une question pas encore réussie revient à la fin. */

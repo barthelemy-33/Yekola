@@ -3,6 +3,9 @@ import type { QuizQuestion } from '../../lib/types.ts'
 import { IconCheck, IconClose } from '../icons.tsx'
 import { useI18n } from '../../lib/i18n_context.tsx'
 
+/** Décalage entre l'entrée de deux réponses. */
+export const ENTER_DELAY_MS = 70
+
 /** Correction affichée sur les réponses (après « Valider »). */
 export interface Checked {
   optionId: number
@@ -27,10 +30,11 @@ function optionClass(optionId: number, selected: number | null, checked: Checked
     }
     return `${base} border-border bg-surface opacity-60`
   }
+  // Avant la correction : les réponses entrent l'une après l'autre.
   if (optionId === selected) {
-    return `${base} border-primary bg-surface-2 font-bold`
+    return `${base} answer-enter border-primary bg-surface-2 font-bold`
   }
-  return `${base} border-border bg-surface`
+  return `${base} answer-enter border-border bg-surface`
 }
 
 /**
@@ -51,7 +55,13 @@ export function QuestionView({
 }) {
   const { t } = useI18n()
   const options = []
+  let position = 0
   for (const option of question.options) {
+    // Décalage d'entrée : seulement avant la correction (pas pour le rebond ou la secousse).
+    let enterDelay = undefined
+    if (checked === null) {
+      enterDelay = { animationDelay: `${position * ENTER_DELAY_MS}ms` }
+    }
     let mark = null
     if (checked && option.id === checked.correctOptionId) {
       mark = <IconCheck className="size-6 shrink-0 text-success" />
@@ -66,6 +76,7 @@ export function QuestionView({
           disabled={checked !== null}
           onClick={() => onSelect(option.id)}
           className={optionClass(option.id, selected, checked)}
+          style={enterDelay}
         >
           <span className="min-w-0 flex-1">
             <Markdown text={option.label} />
@@ -74,6 +85,7 @@ export function QuestionView({
         </button>
       </li>
     )
+    position++
   }
   return (
     <div className="flex flex-col gap-5">

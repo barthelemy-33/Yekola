@@ -6,6 +6,7 @@ import { ApiError } from '../../lib/api.ts'
 import { enroll, fetchPlan, storeCurrentCourse } from '../../lib/courses.ts'
 import { levelNodes } from '../../lib/course_path.ts'
 import { prefersReducedMotion } from '../../lib/motion.ts'
+import { clearLessonDone, readLessonDone } from '../../lib/just_done.ts'
 import { PATHS } from '../../lib/redirects.ts'
 import type { CoursePlan, PlanLevel } from '../../lib/types.ts'
 import { useLoad } from '../../lib/use_load.ts'
@@ -187,6 +188,11 @@ function PathContent({
   const { visible, containerRef } = useVisibleLevel(levelIndexOfNext(plan))
   const nextRef = useRef<HTMLButtonElement>(null)
   const guideRef = useRef<HTMLButtonElement>(null)
+  // Leçon tout juste réussie : son nœud fait un éclat de lumière, une seule fois.
+  const [justDone] = useState(readLessonDone)
+  useEffect(() => {
+    clearLessonDone()
+  }, [])
 
   // « Mon cours » rouvrira ce cours.
   useEffect(() => {
@@ -234,6 +240,7 @@ function PathContent({
             }
           }}
           nodeRef={nodeRef}
+          celebrate={node.type === 'lesson' && node.state === 'completed' && node.id === justDone}
           preview={plan.preview}
           enrolling={enrolling}
           onEnroll={onEnroll}

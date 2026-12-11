@@ -15,6 +15,7 @@ import { ProgressBar } from '../components/path/progress_card.tsx'
 import { AccountCards, MobileAccountCards, PageWithPanel } from '../components/side_panel.tsx'
 import { SkeletonCard } from '../components/skeleton.tsx'
 import { ThemeSwitch } from '../components/theme_switch.tsx'
+import { MotionSettings } from '../components/effects_switch.tsx'
 
 /** Cours suivis, avec leur progression. */
 function MyCourses({ user }: { user: User }) {
@@ -62,7 +63,7 @@ function MyCourses({ user }: { user: User }) {
   return <ul className="flex flex-col gap-3">{items}</ul>
 }
 
-/** Profil simple (F3) : compte, cours suivis, thème, langue, déconnexion. Le reste en F6. */
+/** Profil simple : compte, cours suivis, thème, langue, effets, vibrations, déconnexion. Le reste en F6. */
 export default function Profile() {
   const { t } = useI18n()
   const { user, logout } = useAuth()
@@ -124,6 +125,7 @@ export default function Profile() {
           <h3 className="font-bold">{t('settings.language')}</h3>
           <LanguageSwitch />
         </div>
+        <MotionSettings />
       </section>
       {logoutButton}
     </PageWithPanel>

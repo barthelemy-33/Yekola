@@ -7,6 +7,7 @@ import { exercisePath, lessonPath } from '../../lib/redirects.ts'
 import { Button, buttonClass } from '../button.tsx'
 import { VisitorCard } from '../side_panel.tsx'
 import { IconBook, IconCheck, IconFlag, IconLock, IconStar } from '../icons.tsx'
+import { LightBurst } from '../lesson/effects.tsx'
 
 function NodeIcon({ node }: { node: PathNode }) {
   const size = 'size-8'
@@ -132,6 +133,8 @@ interface PathNodeItemProps {
   onEnroll: () => void
   /** Posé sur la prochaine leçon : le chemin défile jusqu'à elle. */
   nodeRef?: Ref<HTMLButtonElement>
+  /** Leçon tout juste réussie : éclat de lumière autour du nœud. */
+  celebrate?: boolean
 }
 
 /** Un nœud du chemin : bulle éventuelle, bouton rond, carte au toucher. */
@@ -140,6 +143,7 @@ export function PathNodeItem({
   expanded,
   onToggle,
   nodeRef,
+  celebrate = false,
   ...cardProps
 }: PathNodeItemProps) {
   const { t } = useI18n()
@@ -164,6 +168,11 @@ export function PathNodeItem({
     )
   }
 
+  let burst = null
+  if (celebrate) {
+    burst = <LightBurst />
+  }
+
   let card = null
   if (expanded) {
     card = <NodeCard node={node} id={cardId} {...cardProps} />
@@ -176,17 +185,20 @@ export function PathNodeItem({
       data-state={node.state}
     >
       {bubble}
-      <button
-        ref={nodeRef}
-        type="button"
-        aria-label={nodeName(node, t)}
-        aria-expanded={expanded}
-        aria-controls={cardId}
-        onClick={onToggle}
-        className={nodeClass(node)}
-      >
-        <NodeIcon node={node} />
-      </button>
+      <span className="relative grid place-items-center">
+        {burst}
+        <button
+          ref={nodeRef}
+          type="button"
+          aria-label={nodeName(node, t)}
+          aria-expanded={expanded}
+          aria-controls={cardId}
+          onClick={onToggle}
+          className={nodeClass(node)}
+        >
+          <NodeIcon node={node} />
+        </button>
+      </span>
       {card}
     </li>
   )

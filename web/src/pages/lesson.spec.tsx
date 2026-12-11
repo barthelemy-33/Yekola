@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { routes } from '../router.tsx'
 import { makeUser, renderRoutes } from '../test/render.tsx'
 import { apiErrors, fakeApi, type FakeCall } from '../test/fake_api.ts'
 import { resetSounds } from '../lib/sounds.ts'
 import { EndScreen } from '../components/lesson/end_screen.tsx'
+import { setMedia } from '../test/media.ts'
+import { pitchFactor } from '../lib/sounds.ts'
+import { PATTERNS, setVibrationsEnabled } from '../lib/vibration.ts'
+import { fakeVibrate, removeVibrate } from '../test/vibrate.ts'
 import type { AnswerResult, Lesson, QuizResult } from '../lib/types.ts'
 
 /** Leçon de test : 2 étapes (la 2e avec du code), 3 questions. Bonne réponse : id × 10. */
@@ -134,6 +138,9 @@ function quizServer(lesson = makeLesson(), next: QuizResult['next'] = null) {
   })
   return api
 }
+
+// QCM joué en entier (jusqu'à 5 réponses) : sous la charge de toute la suite, 5 s ne suffisent pas toujours.
+vi.setConfig({ testTimeout: 15_000 })
 
 /** Contextes audio créés, et notes jouées (en hertz). */
 const sounds: string[] = []
@@ -360,7 +367,7 @@ describe('lecteur de leçon : QCM', () => {
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
     // Fin : le score compte la première réponse (2 sur 3).
-    expect(await screen.findByText('66 %')).toBeInTheDocument()
+    expect(await screen.findByText('Ton score : 66 %')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
         name: 'Presque ! Il faut 80 % de bonnes réponses du premier coup pour réussir.',
@@ -379,10 +386,10 @@ describe('lecteur de leçon : QCM', () => {
       await user.click(screen.getByRole('button', { name: 'Continuer' }))
     }
 
-    expect(await screen.findByText('100 %')).toBeInTheDocument()
+    expect(await screen.findByText('Ton score : 100 %')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Parfait, aucune erreur !' })).toBeInTheDocument()
-    // Son de fin (arpège) après les 3 sons « juste ».
-    expect(tones.slice(-4)).toEqual([523, 659, 784, 1047])
+    // Son de victoire (9 notes, accord final) après les 3 sons « juste ».
+    expect(tones.slice(-9)).toEqual([523, 659, 784, 1047, 784, 1047, 1319, 1047, 784])
     expect(screen.getByRole('link', { name: 'Leçon suivante' })).toHaveAttribute(
       'href',
       '/lecons/4'
@@ -430,7 +437,7 @@ describe('lecteur de leçon : QCM', () => {
     await answer(user, '6')
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
-    expect(await screen.findByText('33 %')).toBeInTheDocument()
+    expect(await screen.findByText('Ton score : 33 %')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Revoir mes réponses' }))
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('faux')
@@ -510,6 +517,168 @@ describe('lecteur de leçon : QCM', () => {
     await answer(user, '<h1>')
     expect(sounds).toEqual([])
     expect(tones).toEqual([])
+  })
+})
+
+describe('lecteur de leçon : combo et récompenses', () => {
+  function tierOfBar() {
+    return screen
+      .getByRole('progressbar', { name: 'Avancement de la leçon' })
+      .getAttribute('data-tier')
+  }
+
+  function up(hertz: number, step: number) {
+    return Math.round(hertz * pitchFactor(step))
+  }
+
+  test('3 bonnes réponses de suite : « 3 de suite ! », barre jaune, son qui monte', async () => {
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    expect(tierOfBar()).toBe('0')
+
+    await answer(user, '<h1>')
+    expect(screen.queryByText(/de suite/)).toBeNull()
+    expect(screen.getByTestId('star-burst')).toBeInTheDocument()
+    expect(document.querySelector('.drawn-check')).not.toBeNull()
+    expect(document.querySelectorAll('.progress-shine')).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    await answer(user, '6')
+    expect(screen.queryByText(/de suite/)).toBeNull()
+    expect(tierOfBar()).toBe('0')
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    await answer(user, 'Oui')
+    expect(screen.getByText('3 de suite !')).toBeInTheDocument()
+    // Message du palier 1 (le combo monte de niveau)
+    expect(screen.getByText('Ça continue !')).toBeInTheDocument()
+    expect(tierOfBar()).toBe('1')
+    // Chaque bonne réponse de suite sonne un ton plus haut
+    expect(tones).toEqual([784, 1175, up(784, 1), up(1175, 1), up(784, 2), up(1175, 2)])
+  })
+
+  test('une erreur remet le combo à zéro : son de départ, barre bleue', async () => {
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+
+    await answer(user, '<h1>')
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    await answer(user, '3')
+    // Mauvaise réponse : pas d'étoiles, pas de reflet, croix
+    expect(screen.queryByTestId('star-burst')).toBeNull()
+    expect(document.querySelector('.drawn-check')).toBeNull()
+    expect(document.querySelectorAll('.progress-shine')).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    tones.length = 0
+    await answer(user, 'Oui')
+    expect(tones).toEqual([784, 1175])
+    expect(tierOfBar()).toBe('0')
+  })
+
+  test('moins de mouvement demandé : pas d’étoiles, la coche est là', async () => {
+    setMedia('(prefers-reduced-motion: reduce)', true)
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    await answer(user, '<h1>')
+    expect(screen.queryByTestId('star-burst')).toBeNull()
+    expect(document.querySelector('.drawn-check')).not.toBeNull()
+  })
+
+  test('réussite : confettis ; échec : aucun', async () => {
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    for (const label of ['<p>', '3', 'Oui', '<h1>', '6']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+    expect(await screen.findByText('Ton score : 33 %')).toBeInTheDocument()
+    expect(screen.queryByTestId('confetti')).toBeNull()
+  })
+})
+
+describe('lecteur de leçon : vibrations et éclat sur le chemin', () => {
+  afterEach(() => {
+    removeVibrate()
+  })
+
+  test('Android : courte vibration à chaque bonne réponse, aucune sur une erreur', async () => {
+    const vibrations = fakeVibrate()
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    await answer(user, '<h1>')
+    expect(vibrations.mock.calls).toEqual([[PATTERNS.correct]])
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    await answer(user, '3')
+    expect(vibrations).toHaveBeenCalledTimes(1)
+  })
+
+  test('leçon réussie : longue vibration, et son nœud brillera sur le chemin', async () => {
+    const vibrations = fakeVibrate()
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    for (const label of ['<h1>', '6', 'Oui']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+    await screen.findByRole('heading', { name: 'Parfait, aucune erreur !' })
+    expect(vibrations.mock.calls).toEqual([
+      [PATTERNS.correct],
+      [PATTERNS.correct],
+      [PATTERNS.correct],
+      [PATTERNS.done],
+    ])
+    expect(sessionStorage.getItem('yekola-lecon-reussie')).toBe('3')
+  })
+
+  test('leçon ratée : pas de longue vibration, pas d’éclat', async () => {
+    const vibrations = fakeVibrate()
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    // 1 juste sur 3, puis les deux reprises justes : 3 courtes vibrations
+    for (const label of ['<p>', '3', 'Oui', '<h1>', '6']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+    await screen.findByRole('button', { name: 'Réessayer' })
+    expect(vibrations.mock.calls).toEqual([
+      [PATTERNS.correct],
+      [PATTERNS.correct],
+      [PATTERNS.correct],
+    ])
+    expect(sessionStorage.getItem('yekola-lecon-reussie')).toBeNull()
+  })
+
+  test('réglage « Vibrations » coupé : rien ne vibre', async () => {
+    const vibrations = fakeVibrate()
+    setVibrationsEnabled(false)
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    await answer(user, '<h1>')
+    expect(vibrations).not.toHaveBeenCalled()
+  })
+
+  test('ouvrir une autre leçon oublie l’éclat de la précédente', async () => {
+    sessionStorage.setItem('yekola-lecon-reussie', '2')
+    quizServer()
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    await screen.findByRole('button', { name: 'Continuer' })
+    expect(sessionStorage.getItem('yekola-lecon-reussie')).toBeNull()
   })
 })
 
@@ -594,13 +763,60 @@ describe('chemin du cours : étapes et « Continuer »', () => {
     const user = userEvent.setup()
 
     const node = await screen.findByRole('button', { name: /Les titres, prochaine leçon/ })
-    expect(node.parentElement).toHaveTextContent('Continuer')
+    expect(node.closest('li')).toHaveTextContent('Continuer')
     await user.click(node)
     expect(screen.getByText('5 étapes')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Continuer' })).toHaveAttribute('href', '/lecons/3')
 
     await user.click(screen.getByRole('button', { name: /Les paragraphes, verrouillée/ }))
     expect(screen.getByText('3 étapes')).toBeInTheDocument()
+  })
+
+  test('prochaine leçon : onde douce autour du nœud', async () => {
+    const { makePlan } = await import('../test/courses.ts')
+    Element.prototype.scrollIntoView = vi.fn()
+    fakeApi({ 'GET /courses/html': { status: 200, body: { data: makePlan() } } })
+    renderRoutes(routes, '/cours/html', { user: makeUser() })
+    const node = await screen.findByRole('button', { name: /Les titres, prochaine leçon/ })
+    expect(node).toHaveClass('path-node-next')
+    expect(document.querySelectorAll('.path-node-next')).toHaveLength(1)
+  })
+
+  test('leçon tout juste réussie : éclat de lumière sur son nœud, une seule fois', async () => {
+    const { makePlan } = await import('../test/courses.ts')
+    Element.prototype.scrollIntoView = vi.fn()
+    sessionStorage.setItem('yekola-lecon-reussie', '2')
+    fakeApi({ 'GET /courses/html': { status: 200, body: { data: makePlan() } } })
+    const first = renderRoutes(routes, '/cours/html', { user: makeUser() })
+    const done = await screen.findByRole('button', { name: /Ma première page/ })
+    const bursts = screen.getAllByTestId('light-burst')
+    expect(bursts).toHaveLength(1)
+    expect(done.closest('li')).toContainElement(bursts[0] ?? null)
+    expect(sessionStorage.getItem('yekola-lecon-reussie')).toBeNull()
+
+    // Revenir sur le chemin : plus d'éclat
+    first.unmount()
+    renderRoutes(routes, '/cours/html', { user: makeUser() })
+    await screen.findByRole('button', { name: /Ma première page/ })
+    expect(screen.queryByTestId('light-burst')).toBeNull()
+  })
+
+  test('éclat seulement sur une leçon terminée, jamais avec moins de mouvement', async () => {
+    const { makePlan } = await import('../test/courses.ts')
+    Element.prototype.scrollIntoView = vi.fn()
+    // Leçon 3 : pas encore terminée (c'est la prochaine)
+    sessionStorage.setItem('yekola-lecon-reussie', '3')
+    fakeApi({ 'GET /courses/html': { status: 200, body: { data: makePlan() } } })
+    const first = renderRoutes(routes, '/cours/html', { user: makeUser() })
+    await screen.findByRole('button', { name: /Les titres/ })
+    expect(screen.queryByTestId('light-burst')).toBeNull()
+    first.unmount()
+
+    setMedia('(prefers-reduced-motion: reduce)', true)
+    sessionStorage.setItem('yekola-lecon-reussie', '2')
+    renderRoutes(routes, '/cours/html', { user: makeUser() })
+    await screen.findByRole('button', { name: /Ma première page/ })
+    expect(screen.queryByTestId('light-burst')).toBeNull()
   })
 
   test('leçon jamais ouverte : bulle et carte « Commencer »', async () => {
@@ -610,7 +826,7 @@ describe('chemin du cours : étapes et « Continuer »', () => {
     renderRoutes(routes, '/cours/html', { user: makeUser() })
     const user = userEvent.setup()
     const node = await screen.findByRole('button', { name: /Les titres, prochaine leçon/ })
-    expect(node.parentElement).toHaveTextContent('Commencer')
+    expect(node.closest('li')).toHaveTextContent('Commencer')
     await user.click(node)
     expect(screen.getByRole('link', { name: 'Commencer' })).toHaveAttribute('href', '/lecons/3')
   })
@@ -656,7 +872,34 @@ describe('écran de fin', () => {
   test('réussi à 80 % : « Leçon réussie », pas « Parfait »', () => {
     show(result({}))
     expect(screen.getByRole('heading', { name: 'Leçon réussie !' })).toBeInTheDocument()
-    expect(screen.getByText('80 %')).toBeInTheDocument()
+    expect(screen.getByText('Ton score : 80 %')).toBeInTheDocument()
+  })
+
+  test('le score monte de 0 jusqu’à sa valeur, chiffre par chiffre ; 36 confettis si réussi', async () => {
+    show(result({}))
+    const score = screen.getByTestId('score')
+    expect(score).toHaveAttribute('aria-hidden', 'true')
+    // Au départ, le nombre affiché est plus petit que le score
+    expect(score.textContent).not.toBe('80 %')
+    await waitFor(() => expect(score.textContent).toBe('80 %'))
+    // Chaque chiffre est à part : il saute quand il change
+    const digits = score.querySelectorAll('.score-digit')
+    expect([...digits].map((digit) => digit.textContent)).toEqual(['8', '0'])
+    const confetti = screen.getByTestId('confetti')
+    expect(confetti.children).toHaveLength(36)
+    expect(confetti).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  test('échec : pas de confettis', () => {
+    show(result({ passed: false, score: 40, correctCount: 2 }))
+    expect(screen.queryByTestId('confetti')).toBeNull()
+  })
+
+  test('moins de mouvement demandé : score affiché tout de suite, pas de confettis', () => {
+    setMedia('(prefers-reduced-motion: reduce)', true)
+    show(result({}))
+    expect(screen.getByTestId('score').textContent).toBe('80 %')
+    expect(screen.queryByTestId('confetti')).toBeNull()
   })
 
   test('leçon débloquée et cours terminé annoncés ; seul bouton : retour au chemin', () => {

@@ -73,4 +73,16 @@ describe('déroulé du QCM', () => {
     flow = recordAnswer(flow, 10, answer(1, true))
     expect(flow.resolved).toEqual([1])
   })
+
+  test('combo : +1 par bonne réponse (reprises comprises), zéro après une erreur', () => {
+    let flow = startFlow([1, 2, 3])
+    expect(flow.streak).toBe(0)
+    flow = recordAnswer(flow, 10, answer(1, true))
+    flow = recordAnswer(nextQuestion(flow), 20, answer(2, true))
+    expect(flow.streak).toBe(2)
+    flow = recordAnswer(nextQuestion(flow), 31, answer(3, false))
+    expect(flow.streak).toBe(0)
+    flow = recordAnswer(nextQuestion(flow), 30, answer(3, true))
+    expect(flow.streak).toBe(1)
+  })
 })

@@ -352,11 +352,19 @@ payante » pendant une leçon.
 **Pendant la leçon**
 
 - **Barre de progression** en haut, qui se remplit à chaque étape et à chaque
-  question (couleur `accent`), avec « Étape 2 sur 5 » pour les lecteurs
-  d'écran.
+  question, avec « Étape 2 sur 5 » pour les lecteurs d'écran. Un reflet clair
+  sur le dessus, et un **éclat de lumière** qui la traverse après chaque bonne
+  réponse.
+- **Étapes** : chaque nouvelle étape arrive en **glissant** depuis la droite
+  (0,32 s) au lieu d'apparaître d'un coup.
+- **Réponses du QCM** : elles **entrent l'une après l'autre** (70 ms d'écart),
+  en montant avec un petit rebond.
 - **Barre de retour** qui monte du bas après chaque réponse :
-  - juste : fond `success`, icône coche, un message tiré au hasard dans une
-    petite liste (« Bien joué ! », « Exact ! », « Tu as tout compris ! »…) ;
+  - juste : la barre monte avec un **rebond élastique** (elle dépasse un peu,
+    puis revient), fond `success`, **coche qui se dessine** (trait SVG),
+    **explosion de 12 étoiles** en deux cercles autour d'elle, un message tiré
+    au hasard dans une petite liste (« Bien joué ! », « Exact ! », « Tu as
+    tout compris ! »…) ;
   - faux : fond `error`, icône croix, message bienveillant (« Pas tout à
     fait… », « Presque ! »…) ;
   - le bouton **« Continuer »** est dans la barre, à portée de pouce ;
@@ -364,32 +372,58 @@ payante » pendant une leçon.
   - la barre est annoncée aux lecteurs d'écran (`role="status"`).
 - **« Explique ma réponse »** dans la barre : ouvre l'explication de la
   question (elle existe déjà pour chaque question de QCM).
-- **Animations** : petite **secousse** horizontale de la carte choisie quand
-  c'est faux, petit **rebond** quand c'est juste, barre de retour qui monte en
-  glissant. Seulement du déplacement (`transform`) et du fondu (`opacity`),
-  rapides (200 à 300 ms), pour rester fluides sur les téléphones modestes.
-  Tout est coupé avec « réduire les animations ».
+- **Carte de réponse** : la bonne réponse **grossit puis se calme** (0,45 s) ;
+  la mauvaise **tremble** nettement (4 allers-retours, 0,4 s).
+- **Vibration** (Android seulement : l'iPhone ne le permet pas aux sites) :
+  courte (25 ms) à chaque bonne réponse.
+- **Combo de bonnes réponses** (compté dans la leçon, remis à zéro par une
+  erreur) :
+
+  | Bonnes réponses de suite | Couleur de la barre de progression | Messages |
+  | --- | --- | --- |
+  | 0 à 2 | bleu (`primary`) | « Bien joué ! », « Exact ! »… |
+  | 3 et 4 | jaune (`accent`) | « Tu enchaînes ! », « Belle série ! »… |
+  | 5 et plus | orange (`combo` : #f57c00 clair, #ffa040 sombre) | « Rien ne t'arrête ! », « Tu es inarrêtable ! »… |
+
+  - dès 3 de suite, une pastille **« 3 de suite ! »** apparaît dans la barre
+    verte avec un petit « pop » ;
+  - le **son de bonne réponse monte d'un ton** à chaque bonne réponse de
+    suite (Web Audio, 6 tons au plus), puis repart du bas après une erreur.
 - **Questions ratées reprises** à la fin de la leçon, jusqu'à ce qu'elles
   soient justes.
 
 **Écran de fin de leçon**
 
-- Pourcentage de réussite, message selon le résultat, bouton **« Revoir mes
-  réponses »** (chaque question avec coche ou croix et son explication).
+- Pourcentage de réussite qui **monte de 0 au score** (0,9 s), chaque
+  **chiffre qui change saute** un peu, message selon le résultat, bouton **« Revoir mes réponses »** (chaque question avec coche
+  ou croix et son explication). Les lecteurs d'écran entendent directement
+  « Ton score : 90 % ».
+- Leçon réussie : **36 confettis légers** (petits rectangles en CSS, aux
+  couleurs de Yekola) qui tombent une fois, le son de victoire et une
+  **vibration plus longue** (Android).
 - Puis « Leçon suivante », ou « Réessayer » sous 80 %.
 - **Le même écran sert au nouveau parcours d'entrée** (après F4) : à la fin de
   la première leçon sans compte, il affiche « C'est le moment de créer ton
   profil » avec « Créer un profil » et « Plus tard ».
 
+**Chemin du cours**
+
+- La **prochaine leçon** est entourée d'un anneau jaune, d'où part
+  doucement une **onde** (2,4 s, sans fin).
+- Au retour sur le chemin juste après avoir réussi une leçon, son nœud fait
+  un **éclat de lumière** (halo qui grandit et 10 rayons qui partent), une
+  seule fois.
+
 **Sons**
 
-- Trois sons très courts, créés pour Yekola : **bonne réponse**, **mauvaise
-  réponse**, **leçon terminée**. Quelques Ko chacun, chargés seulement quand
-  une leçon commence (jamais au premier chargement de l'app).
+- Trois sons créés pour Yekola et joués par Web Audio (aucun fichier à
+  télécharger) : **bonne réponse** (court, plus haut avec le combo),
+  **mauvaise réponse**, **leçon réussie** (petite mélodie d'environ 1,4 s
+  finie par un accord).
 - Joués seulement après que l'élève a touché l'écran (règle des navigateurs,
   et pas de son surprise).
-- Réglage **« Sons »** dans le profil (F6). **Vibration** courte sur Android
-  seulement, avec son propre réglage (F7).
+- Tous les sons respectent le réglage **« Sons »** (gardé sur l'appareil,
+  son écran de réglage arrive avec F6).
 
 **Décidé pour F4** (voir ROADMAP.md) : correction question par question côté
 API, mais c'est toujours le serveur qui compte les réponses et valide la
@@ -397,8 +431,27 @@ leçon. Après une mauvaise réponse au QCM, la barre rouge montre **la bonne
 réponse et l'explication**. Le score de 80 % compte **la première réponse**
 de chaque question : la reprise des questions ratées ne le change pas.
 
-**Plus tard (Phase 4)** : série de jours, objectif de série (7, 14, 30
-jours), XP, combo de bonnes réponses.
+**Légèreté** : toutes les animations n'utilisent que le déplacement, la
+taille (`transform`) et le fondu (`opacity`), pour rester fluides sur les
+téléphones modestes. Jamais plus d'une **quarantaine d'éléments animés** en
+même temps (36 confettis au plus).
+
+**Réglages du profil**
+
+- **Effets : Normal / Réduits** (gardé sur l'appareil, posé sur
+  `<html data-effects="reduced">`).
+- **Vibrations : Activées / Désactivées** (affiché seulement si le téléphone
+  sait vibrer).
+
+**Moins de mouvement** : si le téléphone demande de réduire les animations
+(`prefers-reduced-motion`) **ou** si l'élève choisit « Effets : réduits »,
+plus rien ne bouge : pas d'étoiles, pas de confettis, pas d'éclat de
+lumière, le score s'affiche tout de suite, et toutes les autres animations
+sont coupées (la coche est affichée déjà dessinée). Les couleurs du combo,
+la pastille, les sons et les vibrations restent.
+
+**Plus tard (Phase 4, proposé juste après le parcours d'entrée)** : série de
+jours, objectif de série (7, 14, 30 jours), XP.
 
 ## 11. Règles de code du front
 
