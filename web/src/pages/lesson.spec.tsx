@@ -7,7 +7,7 @@ import { apiErrors, fakeApi, type FakeCall } from '../test/fake_api.ts'
 import { resetSounds } from '../lib/sounds.ts'
 import { EndScreen } from '../components/lesson/end_screen.tsx'
 import { setMedia } from '../test/media.ts'
-import { pitchFactor } from '../lib/sounds.ts'
+import { synthFrequencies } from '../lib/sounds.ts'
 import type { AnswerResult, Lesson, QuizResult } from '../lib/types.ts'
 
 /** Leçon de test : 2 étapes (la 2e avec du code), 3 questions. Bonne réponse : id × 10. */
@@ -311,7 +311,7 @@ describe('lecteur de leçon : QCM', () => {
     expect(within(bar).getByText('Bien joué !')).toBeInTheDocument()
     expect(within(bar).queryByText(/Bonne réponse/)).toBeNull()
     expect(sounds).toEqual(['contexte'])
-    expect(tones).toEqual([784, 1175])
+    expect(tones).toEqual(synthFrequencies('correct'))
     expect(api.callsTo('POST /lessons/3/quiz/answer')[0]?.body).toEqual({
       questionId: 1,
       optionId: 10,
@@ -331,7 +331,7 @@ describe('lecteur de leçon : QCM', () => {
     await reachQuiz(user)
 
     await answer(user, '<p>')
-    expect(tones).toEqual([330, 247])
+    expect(tones).toEqual(synthFrequencies('wrong'))
     const bar = screen.getByRole('status')
     expect(within(bar).getByText('Presque !')).toBeInTheDocument()
     expect(within(bar).getByText(/Bonne réponse :/)).toHaveTextContent('Bonne réponse : <h1>')
@@ -384,7 +384,8 @@ describe('lecteur de leçon : QCM', () => {
     expect(await screen.findByText('Ton score : 100 %')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Parfait, aucune erreur !' })).toBeInTheDocument()
     // Son de victoire (9 notes, accord final) après les 3 sons « juste ».
-    expect(tones.slice(-9)).toEqual([523, 659, 784, 1047, 784, 1047, 1319, 1047, 784])
+    const victory = synthFrequencies('done')
+    expect(tones.slice(-victory.length)).toEqual(victory)
     expect(screen.getByRole('link', { name: 'Leçon suivante' })).toHaveAttribute(
       'href',
       '/lecons/4'
@@ -522,10 +523,6 @@ describe('lecteur de leçon : combo et récompenses', () => {
       .getAttribute('data-tier')
   }
 
-  function up(hertz: number, step: number) {
-    return Math.round(hertz * pitchFactor(step))
-  }
-
   test('3 bonnes réponses de suite : « 3 de suite ! », barre jaune, son qui monte', async () => {
     quizServer()
     renderRoutes(routes, '/lecons/3', { user: makeUser() })
@@ -551,7 +548,11 @@ describe('lecteur de leçon : combo et récompenses', () => {
     expect(screen.getByText('Ça continue !')).toBeInTheDocument()
     expect(tierOfBar()).toBe('1')
     // Chaque bonne réponse de suite sonne un ton plus haut
-    expect(tones).toEqual([784, 1175, up(784, 1), up(1175, 1), up(784, 2), up(1175, 2)])
+    expect(tones).toEqual([
+      ...synthFrequencies('correct'),
+      ...synthFrequencies('correct', 1),
+      ...synthFrequencies('correct', 2),
+    ])
   })
 
   test('une erreur remet le combo à zéro : son de départ, barre bleue', async () => {
@@ -570,7 +571,7 @@ describe('lecteur de leçon : combo et récompenses', () => {
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
     tones.length = 0
     await answer(user, 'Oui')
-    expect(tones).toEqual([784, 1175])
+    expect(tones).toEqual(synthFrequencies('correct'))
     expect(tierOfBar()).toBe('0')
   })
 

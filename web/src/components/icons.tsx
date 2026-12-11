@@ -194,3 +194,12 @@ export function IconClose({ className }: IconProps) {
     </Icon>
   )
 }
+
+/** Écouter : triangle de lecture. */
+export function IconPlay({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M8 5.5v13l10.5-6.5z" />
+    </Icon>
+  )
+}
