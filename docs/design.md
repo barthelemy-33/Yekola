@@ -403,9 +403,15 @@ payante » pendant une leçon.
 **Sons**
 
 - Trois sons créés pour Yekola et joués par Web Audio (aucun fichier à
-  télécharger) : **bonne réponse** (court, plus haut avec le combo),
-  **mauvaise réponse**, **leçon réussie** (petite mélodie d'environ 1,4 s
-  finie par un accord).
+  télécharger), aux **timbres chauds** plutôt que des « bips » (ondes pures
+  avec quelques harmoniques, frappe en 5 ms puis chute naturelle) :
+  - **bonne réponse** au **marimba** : deux notes qui montent (do, sol),
+    un ton plus haut à chaque bonne réponse de suite (combo, 6 tons au plus) ;
+  - **mauvaise réponse** en **cloche douce** : deux notes qui descendent,
+    aigus adoucis par un filtre ;
+  - **leçon réussie** au **marimba** : arpège qui monte, petite reprise et
+    accord qui résonne (environ 1,4 s).
+- Même volume doux pour les trois (0,12).
 - Joués seulement après que l'élève a touché l'écran (règle des navigateurs,
   et pas de son surprise).
 - Tous les sons respectent le réglage **« Sons »** (gardé sur l'appareil,
