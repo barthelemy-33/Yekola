@@ -1,31 +1,16 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import db from '@adonisjs/lucid/services/db'
 import { shuffle } from '#services/shuffle'
 import { lessonAccessError, loadLessonForUser } from '#services/lesson_access'
-import { checkAnswers, gradeQuiz, type GradableQuestion } from '#services/quiz_grader'
-import { lessonProgressOf, recordQuizAttempt, touchEnrollment } from '#services/lesson_progress'
-import { quizSubmissionValidator } from '#validators/quiz'
-import { recordQuestionStats } from '#services/quiz_question_stats'
-import type Lesson from '#models/lesson'
-import { loadCourseProgress, unlockedLesson } from '#services/course_progress'
-
-function gradableQuestions(lesson: Lesson) {
-  const questions: GradableQuestion[] = []
-  for (const question of lesson.questions) {
-    const options = []
-    for (const option of question.options) {
-      options.push({ id: option.id, isCorrect: option.isCorrect })
-    }
-    questions.push({ id: question.id, explanation: question.explanation, options })
-  }
-  return questions
-}
+import { lessonProgressOf, markLessonOpened } from '#services/lesson_progress'
+import { quizAnswerValidator } from '#validators/quiz'
+import { answerQuestion, startAttempt } from '#services/quiz_attempts'
 
 export default class LessonsController {
   /**
-   * Contenu d'une leçon (lecture seule) : étapes, puis questions du QCM
-   * avec leurs réponses possibles, SANS bonne réponse ni explication
-   * (révélées après la correction), et la progression de l'élève.
+   * Contenu d'une leçon : étapes, puis questions du QCM avec leurs réponses
+   * possibles, SANS bonne réponse ni explication (données question par
+   * question, après la réponse de l'élève), et la progression de l'élève.
+   * Marque la leçon comme « déjà ouverte ».
    * L'ordre des réponses est mélangé à chaque affichage : l'élève répond
    * avec l'identifiant de la réponse, jamais avec sa position.
    *
@@ -65,6 +50,9 @@ export default class LessonsController {
       })
     }
 
+    // « Déjà ouverte » pour le chemin du cours.
+    await markLessonOpened(user.id, lesson.id)
+
     return {
       data: {
         id: lesson.id,
@@ -82,56 +70,50 @@ export default class LessonsController {
   }
 
   /**
-   * Correction du QCM, côté serveur. Tentatives illimitées.
-   * Renvoie aussi l'étape suivante (`next`) et, à la première réussite
-   * seulement, la leçon débloquée (`unlocked`).
-   * 200 dans tous les cas où la correction a eu lieu (réussite ou échec).
-   * 422 si les réponses ne correspondent pas exactement aux questions.
+   * Démarre un essai du QCM (l'essai laissé à moitié ne compte plus).
+   * 201 avec le nombre de questions.
    */
-  async submitQuiz({ auth, params, request, response, i18n }: HttpContext) {
+  async startQuiz({ auth, params, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
     const access = await loadLessonForUser(user, params.id)
     if (access.status !== 'ok') {
       return lessonAccessError(response, i18n, access)
     }
-    const lesson = access.lesson
+    const data = await startAttempt(user.id, access.lesson)
+    return response.created({ data })
+  }
 
-    const { answers } = await request.validateUsing(quizSubmissionValidator)
-    const questions = gradableQuestions(lesson)
-    const answerErrors = checkAnswers(questions, answers)
-    if (answerErrors.length > 0) {
-      const errors = []
-      for (const error of answerErrors) {
-        errors.push({
-          field: error.field,
-          rule: error.rule,
-          message: i18n.t(`errors.${error.rule}`),
-        })
-      }
-      return response.unprocessableEntity({ errors })
+  /**
+   * Réponse à UNE question, corrigée par le serveur : juste ou faux, bonne
+   * réponse et explication. Seule la première réponse à chaque question
+   * compte ; la dernière première réponse termine le QCM (`result`).
+   * Une réponse renvoyée à l'identique reçoit le même résultat (200).
+   * 422 si la question n'est pas dans la leçon, ou la réponse pas dans la question.
+   */
+  async answerQuiz({ auth, params, request, response, i18n }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const access = await loadLessonForUser(user, params.id)
+    if (access.status !== 'ok') {
+      return lessonAccessError(response, i18n, access)
     }
-
-    const grade = gradeQuiz(questions, answers, lesson.quizPassScore)
-
-    const progress = await db.transaction(async (trx) => {
-      const recorded = await recordQuizAttempt(trx, user.id, lesson.id, grade.score, grade.passed)
-      await recordQuestionStats(trx, grade.results)
-      await touchEnrollment(trx, access.enrollment.id)
-      return recorded
+    const { questionId, optionId } = await request.validateUsing(quizAnswerValidator)
+    const outcome = await answerQuestion({
+      userId: user.id,
+      lesson: access.lesson,
+      enrollmentId: access.enrollment.id,
+      before: access.progress,
+      questionId,
+      optionId,
     })
-
-    // Étape suivante, et leçon débloquée (seulement à la première réussite)
-    const after = await loadCourseProgress(user.id, lesson.level.course.id)
-    const unlocked = unlockedLesson(access.progress, after)
-
-    return {
-      data: {
-        ...grade,
-        progress,
-        next: after.next,
-        courseCompleted: after.courseCompleted,
-        unlocked,
-      },
+    if (outcome.status === 'invalid') {
+      let field = 'optionId'
+      if (outcome.rule === 'quiz.unknownQuestion') {
+        field = 'questionId'
+      }
+      return response.unprocessableEntity({
+        errors: [{ field, rule: outcome.rule, message: i18n.t(`errors.${outcome.rule}`) }],
+      })
     }
+    return { data: outcome.answer }
   }
 }

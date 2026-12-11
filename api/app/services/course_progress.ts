@@ -1,5 +1,6 @@
 import Level from '#models/level'
 import UserProgress from '#models/user_progress'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import type { Difficulty, LessonKind, ValidationMethod } from '#types/content'
 
 /*
@@ -250,11 +251,15 @@ async function loadCourseStructure(courseId: number): Promise<CourseStructure> {
 /**
  * Lignes de progression terminées des élèves donnés, sur ce cours.
  */
-async function loadCompletedRows(structure: CourseStructure, userIds: number[]) {
+async function loadCompletedRows(
+  structure: CourseStructure,
+  userIds: number[],
+  client?: TransactionClientContract
+) {
   if (userIds.length === 0 || structure.levelIds.length === 0) {
     return []
   }
-  return UserProgress.query()
+  return UserProgress.query({ client })
     .whereIn('user_id', userIds)
     .whereNotNull('completed_at')
     .where((query) => {
@@ -289,11 +294,19 @@ function addRow(input: ProgressInput, row: UserProgress) {
   }
 }
 
-export async function loadCourseProgress(userId: number | null, courseId: number) {
+/**
+ * `client` : transaction en cours, pour voir une progression pas encore validée
+ * (fin d'un QCM : leçon suivante et leçon débloquée dans la même transaction).
+ */
+export async function loadCourseProgress(
+  userId: number | null,
+  courseId: number,
+  client?: TransactionClientContract
+) {
   const structure = await loadCourseStructure(courseId)
   const input = emptyInput(structure)
   if (userId !== null) {
-    for (const row of await loadCompletedRows(structure, [userId])) {
+    for (const row of await loadCompletedRows(structure, [userId], client)) {
       addRow(input, row)
     }
   }

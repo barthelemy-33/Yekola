@@ -10,6 +10,8 @@ import { controllers } from '#generated/controllers'
 import {
   authIpThrottle,
   exerciseIpThrottle,
+  quizIpThrottle,
+  quizUserThrottle,
   exerciseUserThrottle,
   forgotPasswordIpThrottle,
   resetPasswordIpThrottle,
@@ -76,10 +78,15 @@ router
       .as('lessons.show')
       .use(middleware.auth())
     router
-      .post('lessons/:id/quiz', [controllers.Lessons, 'submitQuiz'])
+      .post('lessons/:id/quiz/start', [controllers.Lessons, 'startQuiz'])
       .where('id', router.matchers.number())
-      .as('lessons.quiz')
-      .use(middleware.auth())
+      .as('lessons.quiz.start')
+      .use([middleware.auth(), quizIpThrottle, quizUserThrottle])
+    router
+      .post('lessons/:id/quiz/answer', [controllers.Lessons, 'answerQuiz'])
+      .where('id', router.matchers.number())
+      .as('lessons.quiz.answer')
+      .use([middleware.auth(), quizIpThrottle, quizUserThrottle])
 
     /**
      * Exercice de fin de niveau : connecté, inscrit, niveau ouvert

@@ -1,4 +1,5 @@
 import QuizQuestion from '#models/quiz_question'
+import type { BrowserSession } from '#tests/helpers/browser_session'
 import ContentSync from '#services/content/content_sync'
 import { sampleContent } from '#tests/helpers/content'
 import type { QuestionContent } from '#types/content'
@@ -68,4 +69,25 @@ export async function buildAnswers(lessonId: number, wrongCount = 0) {
     index++
   }
   return { answers, correctOptionIds }
+}
+
+/**
+ * Joue un QCM complet comme le front : démarrer, puis une réponse par
+ * question, dans l'ordre. Renvoie la dernière réponse (celle qui porte le
+ * résultat du QCM, dans `data.result`), ou la première réponse en erreur.
+ */
+export async function takeQuiz(browser: BrowserSession, lessonId: number, wrongCount = 0) {
+  const { answers, correctOptionIds } = await buildAnswers(lessonId, wrongCount)
+  const start = await browser.post(`/api/lessons/${lessonId}/quiz/start`)
+  if (start.status() !== 201) {
+    return { response: start, answers, correctOptionIds }
+  }
+  let response = start
+  for (const answer of answers) {
+    response = await browser.post(`/api/lessons/${lessonId}/quiz/answer`, answer)
+    if (response.status() !== 200) {
+      break
+    }
+  }
+  return { response, answers, correctOptionIds }
 }

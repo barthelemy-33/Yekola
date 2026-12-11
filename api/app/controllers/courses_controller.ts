@@ -6,6 +6,7 @@ import {
   courseSummary,
   enrollmentsByCourse,
   findPublishedCourse,
+  openedLessonIds,
   publishedCourses,
 } from '#services/catalogue'
 import { loadCourseProgress } from '#services/course_progress'
@@ -55,11 +56,13 @@ export default class CoursesController {
 
     // Inscrit : sa progression. Sinon : aperçu, état d'un nouvel élève.
     let userId: number | null = null
+    let opened = new Set<number>()
     if (ctx.auth.user && enrollment) {
       userId = ctx.auth.user.id
+      opened = await openedLessonIds(userId, course)
     }
     const progress = await loadCourseProgress(userId, course.id)
 
-    return { data: coursePlan(course, enrollment, progress) }
+    return { data: coursePlan(course, enrollment, progress, opened) }
   }
 }

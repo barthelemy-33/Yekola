@@ -2,7 +2,7 @@ import { test } from '@japa/runner'
 import { BrowserSession } from '#tests/helpers/browser_session'
 import { createUser, isolateEachTest, login } from '#tests/helpers/auth'
 import { enrollInDb, findLessonId } from '#tests/helpers/catalogue'
-import { buildAnswers } from '#tests/helpers/quiz'
+import { takeQuiz } from '#tests/helpers/quiz'
 import { completeLessonInDb } from '#tests/helpers/progress'
 import { HTML_SOLUTION, JS_SOLUTION, exerciseIdOf, seedThreeLevels } from '#tests/helpers/exercises'
 
@@ -18,9 +18,8 @@ async function enrolledStudent(client: Client) {
 
 async function passQuiz(browser: BrowserSession, slug: string, wrongCount = 0) {
   const id = await findLessonId('html', slug)
-  const { answers } = await buildAnswers(id, wrongCount)
-  const response = await browser.post(`/api/lessons/${id}/quiz`, { answers })
-  return response.body().data
+  const { response } = await takeQuiz(browser, id, wrongCount)
+  return response.body().data.result
 }
 
 async function submitExercise(
