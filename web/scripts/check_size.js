@@ -1,7 +1,7 @@
 /**
  * Vérifie le poids du JavaScript au premier chargement (après `npm run build`).
  * On compte le script d'entrée et les modules préchargés par dist/index.html,
- * compressés en gzip. Limite : 150 Ko (docs/design.md, section 10).
+ * compressés en gzip. Limite : 150 Ko (docs/design.md, section 11).
  */
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
