@@ -30,7 +30,11 @@ export interface PathNode {
   /** Décalage horizontal en px. */
   offset: number
   /** Bulle au-dessus du nœud. */
-  bubble: 'start' | 'test' | null
+  bubble: 'start' | 'continue' | 'test' | null
+  /** Nombre d'étapes (0 pour l'exercice). */
+  stepsCount: number
+  /** Leçon déjà ouverte par l'élève. */
+  started: boolean
 }
 
 function stateOf(status: ItemStatus, isNext: boolean): NodeState {
@@ -58,6 +62,9 @@ export function levelNodes(level: PlanLevel, next: NextStep | null): PathNode[] 
     let bubble: PathNode['bubble'] = null
     if (isNext) {
       bubble = 'start'
+      if (lesson.started) {
+        bubble = 'continue'
+      }
     }
     nodes.push({
       key: `lesson-${lesson.id}`,
@@ -69,6 +76,8 @@ export function levelNodes(level: PlanLevel, next: NextStep | null): PathNode[] 
       state: stateOf(lesson.status, isNext),
       offset: zigzagOffset(nodes.length),
       bubble,
+      stepsCount: lesson.stepsCount,
+      started: lesson.started,
     })
   }
   const exercise = level.exercise
@@ -90,6 +99,8 @@ export function levelNodes(level: PlanLevel, next: NextStep | null): PathNode[] 
       state: stateOf(exercise.status, isNext),
       offset: 0,
       bubble,
+      stepsCount: 0,
+      started: false,
     })
   }
   return nodes

@@ -87,6 +87,9 @@ function NodeAction({ node, preview, enrolling, onEnroll }: Omit<NodeCardProps, 
     )
   }
   let label = t('path.action.start')
+  if (node.started) {
+    label = t('path.action.continue')
+  }
   let variant: 'primary' | 'secondary' = 'primary'
   if (node.state === 'completed') {
     label = t('path.action.review')
@@ -101,6 +104,10 @@ function NodeAction({ node, preview, enrolling, onEnroll }: Omit<NodeCardProps, 
 
 function NodeCard({ node, id, ...rest }: NodeCardProps) {
   const { t } = useI18n()
+  let steps = null
+  if (node.stepsCount > 0) {
+    steps = <p className="text-muted">{t('path.steps', { count: node.stepsCount })}</p>
+  }
   return (
     <div
       id={id}
@@ -110,6 +117,7 @@ function NodeCard({ node, id, ...rest }: NodeCardProps) {
     >
       <p className="text-sm font-bold text-muted uppercase">{nodeKindLabel(node, t)}</p>
       <p className="text-lg font-bold">{node.title}</p>
+      {steps}
       <NodeAction node={node} {...rest} />
     </div>
   )
@@ -140,6 +148,9 @@ export function PathNodeItem({
   let bubble = null
   if (node.bubble) {
     let text = t('path.bubble.start')
+    if (node.bubble === 'continue') {
+      text = t('path.bubble.continue')
+    }
     if (node.bubble === 'test') {
       text = t('path.bubble.test')
     }

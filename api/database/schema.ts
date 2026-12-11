@@ -170,6 +170,40 @@ export class LevelSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class QuizAttemptAnswerSchema extends BaseModel {
+  static $columns = ['answerOrder', 'attemptId', 'correct', 'createdAt', 'optionId', 'questionId'] as const
+  $columns = QuizAttemptAnswerSchema.$columns
+  @column()
+  declare answerOrder: number
+  @column({ isPrimary: true })
+  declare attemptId: number
+  @column()
+  declare correct: boolean
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare optionId: number
+  @column()
+  declare questionId: number
+}
+
+export class QuizAttemptSchema extends BaseModel {
+  static $columns = ['finishedAt', 'id', 'lessonId', 'result', 'startedAt', 'userId'] as const
+  $columns = QuizAttemptSchema.$columns
+  @column.dateTime()
+  declare finishedAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare lessonId: number
+  @column()
+  declare result: any | null
+  @column.dateTime()
+  declare startedAt: DateTime
+  @column()
+  declare userId: number
+}
+
 export class QuizOptionSchema extends BaseModel {
   static $columns = ['createdAt', 'id', 'isCorrect', 'label', 'position', 'questionId', 'updatedAt'] as const
   $columns = QuizOptionSchema.$columns

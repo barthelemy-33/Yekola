@@ -46,6 +46,10 @@ export interface PlanLesson {
   kind: LessonKind
   position: number
   status: ItemStatus
+  /** Nombre d'étapes de la leçon. */
+  stepsCount: number
+  /** Déjà ouverte par l'élève (toujours faux en aperçu). */
+  started: boolean
 }
 
 export interface PlanExercise {
@@ -85,4 +89,70 @@ export interface CoursePlan {
   preview: boolean
   progress: { percent: number; next: NextStep | null; courseCompleted: boolean }
   levels: PlanLevel[]
+}
+
+/* ---------- Leçon (GET /api/lessons/:id) et QCM ---------- */
+
+export interface LessonStep {
+  position: number
+  type: 'explication' | 'exemple'
+  content: string
+  code: string | null
+  codeLanguage: 'html' | 'css' | 'js' | null
+}
+
+export interface QuizQuestion {
+  id: number
+  question: string
+  position: number
+  options: { id: number; label: string }[]
+}
+
+export interface LessonProgress {
+  attempts: number
+  bestScore: number | null
+  completedAt: string | null
+}
+
+export interface Lesson {
+  id: number
+  title: string
+  kind: LessonKind
+  position: number
+  quizPassScore: number
+  course: { slug: string; title: string }
+  level: { difficulty: Difficulty; title: string }
+  steps: LessonStep[]
+  quiz: QuizQuestion[]
+  progress: LessonProgress | null
+}
+
+/** Résultat du QCM, renvoyé avec la réponse qui le termine. */
+export interface QuizResult {
+  passed: boolean
+  score: number
+  passScore: number
+  correctCount: number
+  total: number
+  results: {
+    questionId: number
+    correct: boolean
+    explanation: string | null
+    correctOptionId: number
+  }[]
+  progress: LessonProgress
+  next: NextStep | null
+  courseCompleted: boolean
+  unlocked: { id: number; title: string } | null
+}
+
+/** Correction d'une réponse (POST /api/lessons/:id/quiz/answer). */
+export interface AnswerResult {
+  questionId: number
+  correct: boolean
+  correctOptionId: number
+  explanation: string | null
+  counted: boolean
+  remaining: number
+  result: QuizResult | null
 }

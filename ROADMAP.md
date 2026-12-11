@@ -450,11 +450,21 @@ Corrections de sécurité de cette étape :
   (`GET /api/courses/:slug`) donne maintenant `stepsCount` et `started` pour
   chaque leçon (`started` : l'élève inscrit l'a déjà ouverte, c'est-à-dire
   qu'une ligne `user_progress` existe, créée à la première ouverture avec 0
-  tentative). Reste à les afficher côté front (« 5 étapes », « Continuer »).
+  tentative). Affichés côté front en F4 : « 5 étapes » sur la carte, bulle et
+  bouton « Continuer » pour une leçon déjà ouverte.
 
 - **Onboarding, plus tard** : une petite icône SVG de notre style sur chaque
   réponse des 4 questions. Pas d'emojis : leur aspect change selon le
   téléphone, et certains vieux Android affichent un carré vide.
+
+- **Lecteur de leçon (F4, front)** : page plein écran `/lecons/:id`, chargée
+  à la demande (5 Ko gzip). Étapes une par une, puis QCM question par question
+  corrigé par le serveur ; une réponse perdue par le réseau se renvoie telle
+  quelle. Blocs de code : police de 14 px gardée, lignes jamais coupées,
+  défilement horizontal du bloc seul (pas de la page) avec lueur sur le bord
+  et indication « Glisse pour voir la suite » tant que l'élève n'a pas glissé.
+  Sons Web Audio (volume 0,12), activés par défaut, clé `yekola-sons` (le
+  réglage viendra en F6). Pas de reprise à l'étape, pas de coloration du code.
 
 - **Leçon : retours et animations (F4)** : détaillés dans `docs/design.md`.
   Barre de progression, barre de retour verte ou rouge avec messages variés et
@@ -572,7 +582,7 @@ Corrections de sécurité de cette étape :
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
-- [ ] Markdown affiché avec le HTML brut désactivé
+- [x] Markdown affiché avec le HTML brut désactivé (F4 : afficheur maison, seulement **gras**, *italique* et `code`, les seuls utilisés par les cours ; un test affiche toutes les leçons des 3 cours)
 - [ ] Animations légères en CSS/SVG (cadenas qui s'ouvre, validation)
 - [ ] Étape « à toi d'essayer » (éditeur libre sans correction)
 - [ ] Mode hors ligne pour les leçons déjà chargées
