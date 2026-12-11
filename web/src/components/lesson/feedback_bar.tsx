@@ -97,10 +97,16 @@ export function FeedbackBar({
     )
   }
 
+  // Bonne réponse : la barre monte avec un rebond élastique.
+  let motion = 'feedback-bar'
+  if (correct) {
+    motion = 'feedback-spring'
+  }
+
   return (
     <div
       role="status"
-      className={`feedback-bar flex flex-col gap-3 border-t-4 bg-surface px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ${tone}`}
+      className={`${motion} flex flex-col gap-3 border-t-4 bg-surface px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ${tone}`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="flex items-center gap-2 text-xl font-bold">

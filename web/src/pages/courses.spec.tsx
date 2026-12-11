@@ -8,6 +8,8 @@ import { makePlan, makeSummary } from '../test/courses.ts'
 import { setMedia } from '../test/media.ts'
 import { REDUCED_MOTION_QUERY } from '../lib/motion.ts'
 import { WIDE_QUERY } from '../lib/use_media.ts'
+import { vibrationsEnabled } from '../lib/vibration.ts'
+import { fakeVibrate, removeVibrate } from '../test/vibrate.ts'
 
 function currentUrl(router: { state: { location: { pathname: string; search: string } } }) {
   return router.state.location.pathname + router.state.location.search
@@ -75,6 +77,11 @@ describe('catalogue', () => {
     await waitFor(() => expect(currentUrl(router)).toBe('/cours/css'))
     expect(api.callsTo('POST /courses/css/enroll')).toHaveLength(1)
     expect(api.callsTo('POST /courses/css/enroll')[0]?.headers['X-CSRF-TOKEN']).toBe('jeton')
+    // Le catalogue a aussi un titre « CSS » (sa carte) : on attend qu'il soit parti,
+    // sinon le titre trouvé peut être celui du catalogue, retiré juste après.
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Commencer le cours CSS' })).toBeNull()
+    )
     expect(await screen.findByRole('heading', { name: 'CSS' })).toBeInTheDocument()
   })
 
@@ -470,6 +477,48 @@ describe('Profil et leçon', () => {
     await user.click(screen.getByRole('button', { name: 'Sombre' }))
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
     expect(screen.getByRole('button', { name: 'Sombre' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('profil : réglage « Effets » (normal / réduits), gardé et appliqué tout de suite', async () => {
+    fakeApi({ 'GET /courses': { status: 200, body: { data: [] } } })
+    renderRoutes(routes, '/profil', { user: makeUser() })
+    const group = await screen.findByRole('group', { name: 'Effets' })
+    const normal = within(group).getByRole('button', { name: 'Normal' })
+    const reduced = within(group).getByRole('button', { name: 'Réduits' })
+    expect(normal).toHaveAttribute('aria-pressed', 'true')
+
+    const user = userEvent.setup()
+    await user.click(reduced)
+    expect(reduced).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement).toHaveAttribute('data-effects', 'reduced')
+    expect(localStorage.getItem('yekola-effets')).toBe('reduced')
+    await user.click(normal)
+    expect(document.documentElement).not.toHaveAttribute('data-effects')
+  })
+
+  test('profil : réglage « Vibrations » seulement si le téléphone sait vibrer', async () => {
+    fakeApi({ 'GET /courses': { status: 200, body: { data: [] } } })
+    const iphone = renderRoutes(routes, '/profil', { user: makeUser() })
+    await screen.findByRole('group', { name: 'Effets' })
+    expect(screen.queryByRole('group', { name: 'Vibrations' })).toBeNull()
+    iphone.unmount()
+
+    fakeVibrate()
+    try {
+      renderRoutes(routes, '/profil', { user: makeUser() })
+      const group = await screen.findByRole('group', { name: 'Vibrations' })
+      const on = within(group).getByRole('button', { name: 'Activées' })
+      const off = within(group).getByRole('button', { name: 'Désactivées' })
+      expect(on).toHaveAttribute('aria-pressed', 'true')
+      const user = userEvent.setup()
+      await user.click(off)
+      expect(off).toHaveAttribute('aria-pressed', 'true')
+      expect(vibrationsEnabled()).toBe(false)
+      await user.click(on)
+      expect(vibrationsEnabled()).toBe(true)
+    } finally {
+      removeVibrate()
+    }
   })
 
   test('profil élève sans cours : lien vers le catalogue', async () => {

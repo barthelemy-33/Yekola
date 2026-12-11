@@ -32,6 +32,13 @@ export const fr = {
   'settings.theme.dark': 'Sombre',
   'settings.theme.auto': 'Automatique',
   'settings.language': 'Langue',
+  'settings.effects': 'Effets',
+  'settings.effects.hint': 'Animations des leçons : étoiles, confettis, rebonds.',
+  'settings.effects.normal': 'Normal',
+  'settings.effects.reduced': 'Réduits',
+  'settings.vibrations': 'Vibrations',
+  'settings.vibrations.on': 'Activées',
+  'settings.vibrations.off': 'Désactivées',
 
   'demo.title': 'Démo (développement)',
   'demo.welcome': 'Bonjour {name}, tu as {count} leçons à faire.',

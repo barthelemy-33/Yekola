@@ -221,35 +221,76 @@
   border-radius: 3px;
 }
 
-/* Retours sur une réponse : petits, rapides, seulement transform et opacity. */
+/*
+ * Entrées et retours sur une réponse : courts, seulement transform et opacity.
+ * Ressort (cubic-bezier qui dépasse un peu, puis revient) pour donner de la vie.
+ */
+.answer-enter {
+  animation: yk-rise-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.step-enter {
+  animation: yk-slide-in 0.32s ease-out both;
+}
 .answer-shake {
-  animation: yk-shake 0.3s ease;
+  animation: yk-shake 0.4s ease;
 }
 .answer-bounce {
-  animation: yk-bounce 0.25s ease;
+  animation: yk-grow 0.45s ease-out;
 }
 .feedback-bar {
   animation: yk-slide-up 0.2s ease-out;
+}
+.feedback-spring {
+  animation: yk-spring 0.5s ease-out;
+}
+@keyframes yk-rise-in {
+  from {
+    transform: translateY(14px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes yk-slide-in {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 @keyframes yk-shake {
   0%,
   100% {
     transform: translateX(0);
   }
-  25% {
+  15% {
+    transform: translateX(-10px);
+  }
+  35% {
+    transform: translateX(9px);
+  }
+  55% {
     transform: translateX(-6px);
   }
   75% {
-    transform: translateX(6px);
+    transform: translateX(4px);
   }
 }
-@keyframes yk-bounce {
+@keyframes yk-grow {
   0%,
   100% {
     transform: scale(1);
   }
-  50% {
-    transform: scale(1.04);
+  40% {
+    transform: scale(1.08);
+  }
+  70% {
+    transform: scale(0.98);
   }
 }
 @keyframes yk-slide-up {
@@ -260,6 +301,24 @@
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+@keyframes yk-spring {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(-10px);
+  }
+  75% {
+    transform: translateY(4px);
+  }
+  100% {
+    transform: translateY(0);
   }
 }
 
@@ -349,6 +408,13 @@
   opacity: 0;
   animation: yk-star 0.6s ease-out;
 }
+.burst-star-outer {
+  left: -4.5px;
+  top: -4.5px;
+  width: 9px;
+  height: 9px;
+  animation: yk-star 0.7s ease-out 0.08s;
+}
 @keyframes yk-star {
   from {
     transform: translate(0, 0) scale(0.4);
@@ -421,6 +487,70 @@
   }
 }
 
+/* Score de fin : chaque chiffre qui change saute un peu. */
+.score-digit {
+  display: inline-block;
+  animation: yk-digit 0.22s ease-out;
+}
+@keyframes yk-digit {
+  from {
+    transform: translateY(-35%) scale(1.15);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Éclat de lumière sur le chemin : halo qui grandit, rayons qui partent. */
+.light-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+.light-glow {
+  position: absolute;
+  left: -48px;
+  top: -48px;
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, var(--yk-accent), transparent);
+  animation: yk-glow 0.9s ease-out both;
+}
+.light-ray {
+  position: absolute;
+  left: -2px;
+  top: -9px;
+  width: 4px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--yk-accent);
+  animation: yk-ray 0.8s ease-out both;
+}
+@keyframes yk-glow {
+  from {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes yk-ray {
+  from {
+    transform: rotate(var(--angle)) translateY(-34px) scaleY(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--angle)) translateY(-64px) scaleY(1);
+    opacity: 0;
+  }
+}
+
 /*
  * Le téléphone demande moins de mouvement : toutes les animations sont coupées.
  * Les états restent visibles sans bouger (barre pleine, blocs gris, arc fixe).
@@ -436,6 +566,17 @@
   .top-progress-bar {
     transform: scaleX(1);
   }
+}
+/* Même chose avec « Effets : réduits » dans le profil. */
+:root[data-effects='reduced'] *,
+:root[data-effects='reduced'] *::before,
+:root[data-effects='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-effects='reduced'] .top-progress-bar {
+  transform: scaleX(1);
 }
 
 /* ---------- Chemin d'un cours (docs/design.md, section 7) ---------- */
@@ -462,8 +603,9 @@
 :root[data-theme='dark'] .path-node-locked {
   --node-shadow: #354b61;
 }
-/* Prochaine leçon : anneau jaune autour du nœud. */
+/* Prochaine leçon : anneau jaune autour du nœud, et une onde douce qui s'en éloigne. */
 .path-node-next {
+  position: relative;
   box-shadow:
     0 6px 0 var(--node-shadow),
     0 0 0 6px var(--yk-bg),
@@ -474,6 +616,27 @@
     0 2px 0 var(--node-shadow),
     0 0 0 6px var(--yk-bg),
     0 0 0 11px var(--yk-accent);
+}
+.path-node-next::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+  border-radius: inherit;
+  border: 3px solid var(--yk-accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: yk-ring 2.4s ease-out infinite;
+}
+@keyframes yk-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
 }
 
 /* Bulle « Commencer » au-dessus d'un nœud, avec sa petite pointe. */

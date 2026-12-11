@@ -31,6 +31,13 @@ export const en: Messages = {
   'settings.theme.dark': 'Dark',
   'settings.theme.auto': 'Automatic',
   'settings.language': 'Language',
+  'settings.effects': 'Effects',
+  'settings.effects.hint': 'Lesson animations: stars, confetti, bounces.',
+  'settings.effects.normal': 'Normal',
+  'settings.effects.reduced': 'Reduced',
+  'settings.vibrations': 'Vibrations',
+  'settings.vibrations.on': 'On',
+  'settings.vibrations.off': 'Off',
 
   'demo.title': 'Demo (development)',
   'demo.welcome': 'Hello {name}, you have {count} lessons to do.',

@@ -7,7 +7,7 @@ import { coursePath, exercisePath, lessonPath } from '../../lib/redirects.ts'
 import type { QuizQuestion, QuizResult } from '../../lib/types.ts'
 import { Button, buttonClass } from '../button.tsx'
 import { IconCheck, IconClose } from '../icons.tsx'
-import { Confetti, useCountUp } from './effects.tsx'
+import { Confetti, ScoreDigits, useCountUp } from './effects.tsx'
 
 function labelOf(question: QuizQuestion, optionId: number): string {
   for (const option of question.options) {
@@ -180,8 +180,12 @@ export function EndScreen({
         <p className="text-muted" aria-hidden="true">
           {t('end.score_label')}
         </p>
-        <p className={`text-6xl font-bold tabular-nums ${tone}`} aria-hidden="true">
-          {shownScore} %
+        <p
+          className={`text-6xl font-bold tabular-nums ${tone}`}
+          aria-hidden="true"
+          data-testid="score"
+        >
+          <ScoreDigits value={shownScore} /> %
         </p>
         <h1 className="text-2xl font-bold">{message}</h1>
         {unlocked}

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { installMatchMedia, resetMedia } from './media.ts'
 import { resetCsrfToken } from '../lib/api.ts'
+import { resetEffects } from '../lib/motion.ts'
 
 installMatchMedia()
 
@@ -13,6 +14,7 @@ beforeEach(() => {
   localStorage.clear()
   resetMedia()
   resetCsrfToken()
+  resetEffects()
   document.documentElement.removeAttribute('data-theme')
   // Navigateur en français par défaut (jsdom est en anglais).
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-FR'])

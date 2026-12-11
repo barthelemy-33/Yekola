@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../lib/api.ts'
 import { useAuth } from '../lib/auth_context.tsx'
@@ -8,6 +8,8 @@ import { myCourseHref } from '../lib/my_course.ts'
 import { isRetry, nextQuestion, recordAnswer, startFlow, type QuizFlow } from '../lib/quiz_flow.ts'
 import { coursePath, PATHS } from '../lib/redirects.ts'
 import { playSound } from '../lib/sounds.ts'
+import { vibrate } from '../lib/vibration.ts'
+import { clearLessonDone, markLessonDone } from '../lib/just_done.ts'
 import { comboTier, pitchStep, type ComboTier } from '../lib/combo.ts'
 import type { AnswerResult, Lesson } from '../lib/types.ts'
 import { useLoad } from '../lib/use_load.ts'
@@ -180,6 +182,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       if (answer.correct) {
         // Un peu plus haut à chaque bonne réponse de suite
         playSound('correct', pitchStep(next.streak))
+        vibrate('correct')
       } else {
         playSound('wrong')
       }
@@ -203,6 +206,9 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setPhase('end')
       if (next.result.passed) {
         playSound('done')
+        vibrate('done')
+        // Au retour sur le chemin, son nœud fera un éclat de lumière.
+        markLessonDone(lesson.id)
       }
     }
   }
@@ -371,6 +377,10 @@ function LessonMessage({
 }
 
 function LessonLoader({ lessonId }: { lessonId: number }) {
+  // Une autre leçon s'ouvre : l'éclat de la précédente n'a plus de sens.
+  useEffect(() => {
+    clearLessonDone()
+  }, [])
   const { t } = useI18n()
   const { user } = useAuth()
   const load = useCallback(() => fetchLesson(lessonId), [lessonId])

@@ -1,20 +1,18 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { ComboTier } from '../../lib/combo.ts'
-import { useMediaQuery } from '../../lib/use_media.ts'
+import { useReducedMotion } from '../../lib/motion.ts'
 
 /*
  * Effets de récompense de la leçon (docs/design.md, section 10).
- * Seulement du déplacement et du fondu, courts. Quand le téléphone demande
- * moins de mouvement, les effets qui ne servent qu'à décorer (étoiles,
- * confettis, score qui monte) ne sont pas affichés du tout, et le CSS coupe
+ * Seulement du déplacement, de la taille et du fondu, courts. Quand le
+ * téléphone demande moins de mouvement (ou « Effets : réduits » dans le
+ * profil), les effets qui ne servent qu'à décorer (étoiles, confettis, score
+ * qui monte, éclat de lumière) ne sont pas affichés du tout, et le CSS coupe
  * les autres animations (la coche est alors déjà dessinée).
  */
 
-export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-
-export function useReducedMotion(): boolean {
-  return useMediaQuery(REDUCED_MOTION_QUERY)
-}
+/** Jamais plus d'une quarantaine d'éléments animés en même temps. */
+export const MAX_PIECES = 40
 
 /**
  * Barre d'avancement de la leçon. Sa couleur suit le combo (bleu, jaune,
@@ -72,17 +70,30 @@ export function DrawnCheck({ className }: { className?: string }) {
   )
 }
 
-/** Directions des 6 étoiles (en pixels), autour de la coche. */
-const STAR_DIRECTIONS = [
-  [0, -30],
-  [26, -15],
-  [26, 15],
-  [0, 30],
-  [-26, 15],
-  [-26, -15],
-] as const
+/** Étoile à 5 branches (24 × 24). */
+const STAR_PATH = 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z'
 
-/** Petite explosion d'étoiles autour de la coche (bonne réponse). */
+/**
+ * 12 étoiles en deux cercles : 6 proches (30 px), puis 6 plus loin (48 px),
+ * plus petites et un peu après, entre les premières.
+ */
+export const STARS: { dx: number; dy: number; outer: boolean }[] = []
+for (let index = 0; index < 12; index++) {
+  const outer = index >= 6
+  let radius = 30
+  let angle = (index * 60 * Math.PI) / 180
+  if (outer) {
+    radius = 48
+    angle = ((index * 60 + 30) * Math.PI) / 180
+  }
+  STARS.push({
+    dx: Math.round(Math.sin(angle) * radius),
+    dy: Math.round(-Math.cos(angle) * radius),
+    outer,
+  })
+}
+
+/** Explosion d'étoiles autour de la coche (bonne réponse). */
 export function StarBurst() {
   const reduced = useReducedMotion()
   if (reduced) {
@@ -90,11 +101,15 @@ export function StarBurst() {
   }
   const stars = []
   let index = 0
-  for (const [dx, dy] of STAR_DIRECTIONS) {
-    const style = { '--dx': `${dx}px`, '--dy': `${dy}px` } as CSSProperties
+  for (const star of STARS) {
+    const style = { '--dx': `${star.dx}px`, '--dy': `${star.dy}px` } as CSSProperties
+    let className = 'burst-star'
+    if (star.outer) {
+      className = 'burst-star burst-star-outer'
+    }
     stars.push(
-      <svg key={index} viewBox="0 0 24 24" className="burst-star" style={style}>
-        <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z" />
+      <svg key={index} viewBox="0 0 24 24" className={className} style={style}>
+        <path d={STAR_PATH} />
       </svg>
     )
     index++
@@ -106,11 +121,11 @@ export function StarBurst() {
   )
 }
 
-const CONFETTI_COUNT = 20
+export const CONFETTI_COUNT = 36
 const CONFETTI_COLORS = ['primary', 'accent', 'success', 'orange', 'pink'] as const
 
 /**
- * Confettis légers (20 pièces) pour une leçon réussie. Positions calculées
+ * Confettis légers (36 pièces) pour une leçon réussie. Positions calculées
  * (pas de hasard) : même rendu à chaque fois, rien à recalculer.
  */
 export function Confetti() {
@@ -124,7 +139,7 @@ export function Confetti() {
       'left': `${(index * 37 + 7) % 100}%`,
       '--drift': `${((index * 53) % 80) - 40}px`,
       '--turn': `${180 + ((index * 71) % 360)}deg`,
-      'animationDelay': `${(index % 5) * 0.09}s`,
+      'animationDelay': `${(index % 6) * 0.08}s`,
     } as CSSProperties
     const color = CONFETTI_COLORS[index % CONFETTI_COLORS.length]
     pieces.push(<span key={index} className={`confetti-piece confetti-${color}`} style={style} />)
@@ -171,4 +186,49 @@ export function useCountUp(target: number): number {
     return target
   }
   return value
+}
+
+/**
+ * Score affiché chiffre par chiffre : chaque chiffre qui change saute un
+ * peu (il est recréé, donc son animation repart).
+ */
+export function ScoreDigits({ value }: { value: number }) {
+  const text = String(value)
+  const digits = []
+  for (let index = 0; index < text.length; index++) {
+    // Clé : position depuis la droite et chiffre (les unités restent les unités).
+    const fromRight = text.length - 1 - index
+    const digit = text.charAt(index)
+    digits.push(
+      <span key={`${fromRight}-${digit}`} className="score-digit">
+        {digit}
+      </span>
+    )
+  }
+  return <>{digits}</>
+}
+
+/** Nombre de rayons de l'éclat de lumière. */
+export const LIGHT_RAYS = 10
+
+/**
+ * Éclat de lumière autour d'un nœud du chemin, quand on vient de terminer
+ * sa leçon : un halo qui grandit et des rayons qui partent, une seule fois.
+ */
+export function LightBurst() {
+  const reduced = useReducedMotion()
+  if (reduced) {
+    return null
+  }
+  const rays = []
+  for (let index = 0; index < LIGHT_RAYS; index++) {
+    const style = { '--angle': `${(index * 360) / LIGHT_RAYS}deg` } as CSSProperties
+    rays.push(<span key={index} className="light-ray" style={style} />)
+  }
+  return (
+    <span className="light-burst" aria-hidden="true" data-testid="light-burst">
+      <span className="light-glow" />
+      {rays}
+    </span>
+  )
 }
