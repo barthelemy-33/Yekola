@@ -489,15 +489,6 @@ describe('Profil et leçon', () => {
     expect(api.calls).toHaveLength(0)
   })
 
-  test('leçon : « arrive bientôt », sans barre de navigation, ouverte aux visiteurs', async () => {
-    fakeApi({})
-    renderRoutes(routes, '/lecons/3')
-    expect(
-      await screen.findByRole('heading', { name: 'La leçon arrive bientôt' })
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('navigation')).toBeNull()
-  })
-
   test('exercice : « arrive bientôt », retour vers Mon cours', async () => {
     fakeApi({})
     renderRoutes(routes, '/exercices/7', { user: makeUser() })

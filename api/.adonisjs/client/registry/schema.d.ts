@@ -177,17 +177,30 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['show']>>>
     }
   }
-  'lessons.quiz': {
+  'lessons.quiz.start': {
     methods: ["POST"]
-    pattern: '/api/lessons/:id/quiz'
+    pattern: '/api/lessons/:id/quiz/start'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/quiz').quizSubmissionValidator)>>
+      body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/quiz').quizSubmissionValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['submitQuiz']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['submitQuiz']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['submitQuiz']>>> | { status: 422; response: { errors: SimpleError[] } }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['startQuiz']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['startQuiz']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['startQuiz']>>>
+    }
+  }
+  'lessons.quiz.answer': {
+    methods: ["POST"]
+    pattern: '/api/lessons/:id/quiz/answer'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/quiz').quizAnswerValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/quiz').quizAnswerValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['answerQuiz']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['answerQuiz']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/lessons_controller').default['answerQuiz']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'exercises.show': {

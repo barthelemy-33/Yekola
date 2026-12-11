@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -23,5 +24,12 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.spec.{ts,tsx}'],
     restoreMocks: true,
+    alias: {
+      // Le test du contenu lit les vrais fichiers de cours de l'api : leur
+      // seule dépendance est cette aide, qui renvoie son argument tel quel.
+      '#services/content/define': fileURLToPath(
+        new URL('../api/app/services/content/define.ts', import.meta.url)
+      ),
+    },
   },
 })

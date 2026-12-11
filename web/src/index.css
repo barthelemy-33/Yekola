@@ -163,6 +163,103 @@
   }
 }
 
+/* ---------- Leçon (docs/design.md, sections 7 et 10) ---------- */
+
+/* Code dans le texte : police à chasse fixe, fond léger, jamais coupé au milieu d'un mot. */
+.inline-code {
+  font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Roboto Mono', Menlo, monospace;
+  font-size: 0.92em;
+  padding: 0.05em 0.35em;
+  border-radius: 0.35em;
+  background: var(--yk-surface-2);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Bloc de code : jusqu'à 105 caractères par ligne dans les cours. Sur un
+ * écran de 360 px, on ne réduit pas la police (14 px) et on ne coupe pas les
+ * lignes (le code resterait faux) : le bloc défile horizontalement.
+ * - lueur claire sur le bord tant qu'il reste du code à voir (pur CSS),
+ *   visible aussi en thème sombre ;
+ * - barre de défilement fine (sur téléphone, elle n'apparaît qu'en glissant :
+ *   d'où l'indication « Glisse pour voir la suite » du composant) ;
+ * - « overscroll-behavior » : glisser dans le code ne déclenche pas le
+ *   retour arrière du navigateur.
+ */
+.code-block {
+  --code-bg: #0f2740;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Roboto Mono', Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #eaf2fb;
+  white-space: pre;
+  tab-size: 2;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #5b7a99 transparent;
+  background:
+    linear-gradient(to right, var(--code-bg) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--code-bg) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(125 175 230 / 0.5), transparent) left / 0.75rem 100%
+      no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(125 175 230 / 0.5), transparent) right / 0.75rem
+      100% no-repeat scroll,
+    var(--code-bg);
+}
+.code-block::-webkit-scrollbar {
+  height: 6px;
+}
+.code-block::-webkit-scrollbar-thumb {
+  background: #5b7a99;
+  border-radius: 3px;
+}
+
+/* Retours sur une réponse : petits, rapides, seulement transform et opacity. */
+.answer-shake {
+  animation: yk-shake 0.3s ease;
+}
+.answer-bounce {
+  animation: yk-bounce 0.25s ease;
+}
+.feedback-bar {
+  animation: yk-slide-up 0.2s ease-out;
+}
+@keyframes yk-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+@keyframes yk-bounce {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes yk-slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 /*
  * Le téléphone demande moins de mouvement : toutes les animations sont coupées.
  * Les états restent visibles sans bouger (barre pleine, blocs gris, arc fixe).

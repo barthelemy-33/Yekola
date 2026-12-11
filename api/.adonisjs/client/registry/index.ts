@@ -86,11 +86,17 @@ const routes = {
     tokens: [[0,"api"],[0,"lessons"],[1,"id"]],
     types: placeholder as Registry['lessons.show']['types'],
   },
-  'lessons.quiz': {
+  'lessons.quiz.start': {
     methods: ["POST"],
-    pattern: '/api/lessons/:id/quiz',
-    tokens: [[0,"api"],[0,"lessons"],[1,"id"],[0,"quiz"]],
-    types: placeholder as Registry['lessons.quiz']['types'],
+    pattern: '/api/lessons/:id/quiz/start',
+    tokens: [[0,"api"],[0,"lessons"],[1,"id"],[0,"quiz"],[0,"start"]],
+    types: placeholder as Registry['lessons.quiz.start']['types'],
+  },
+  'lessons.quiz.answer': {
+    methods: ["POST"],
+    pattern: '/api/lessons/:id/quiz/answer',
+    tokens: [[0,"api"],[0,"lessons"],[1,"id"],[0,"quiz"],[0,"answer"]],
+    types: placeholder as Registry['lessons.quiz.answer']['types'],
   },
   'exercises.show': {
     methods: ["GET","HEAD"],

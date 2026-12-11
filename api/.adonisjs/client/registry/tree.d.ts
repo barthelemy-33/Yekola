@@ -24,7 +24,10 @@ export interface ApiDefinition {
   }
   lessons: {
     show: typeof routes['lessons.show']
-    quiz: typeof routes['lessons.quiz']
+    quiz: {
+      start: typeof routes['lessons.quiz.start']
+      answer: typeof routes['lessons.quiz.answer']
+    }
   }
   exercises: {
     show: typeof routes['exercises.show']

@@ -44,7 +44,7 @@ const openPages: RouteObject[] = [
 
 /** Leçon et exercice : plein écran, sans barre de navigation. */
 const fullScreenPages: RouteObject[] = [
-  { path: PATHS.lesson, lazy: page(() => import('./pages/coming_soon.tsx')) },
+  { path: PATHS.lesson, lazy: page(() => import('./pages/lesson.tsx')) },
   { path: PATHS.exercise, lazy: page(() => import('./pages/coming_soon.tsx')) },
 ]
 

@@ -17,7 +17,8 @@ export type ScannedRoutes = {
     'courses.show': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'lessons.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'lessons.quiz': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'lessons.quiz.start': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'lessons.quiz.answer': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.locale': { paramsTuple?: []; params?: {} }
@@ -67,7 +68,8 @@ export type ScannedRoutes = {
     'auth.password.reset': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'courses.enroll': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
-    'lessons.quiz': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'lessons.quiz.start': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'lessons.quiz.answer': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'exercises.submit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'account.confirmationCode': { paramsTuple?: []; params?: {} }
     'account.email.verification': { paramsTuple?: []; params?: {} }

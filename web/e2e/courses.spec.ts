@@ -4,7 +4,7 @@ import { uniqueEmail } from './helpers.ts'
 /**
  * Visiteur : catalogue → aperçu du chemin HTML → « Crée un profil » →
  * inscription → onboarding → « Mon cours » rouvre HTML → s'inscrire au cours
- * → la prochaine leçon s'ouvre (« arrive bientôt » en attendant F4).
+ * → la prochaine leçon s'ouvre dans le lecteur.
  */
 test('du catalogue au chemin du cours, de visiteur à élève', async ({ page }) => {
   await page.goto('/cours')
@@ -52,7 +52,7 @@ test('du catalogue au chemin du cours, de visiteur à élève', async ({ page })
   await page.getByRole('button', { name: /prochaine leçon$/ }).click()
   await page.getByRole('link', { name: 'Commencer', exact: true }).click()
   await expect(page).toHaveURL(/\/lecons\/\d+$/)
-  await expect(page.getByRole('heading', { name: 'La leçon arrive bientôt' })).toBeVisible()
+  await expect(page.getByText(/^Étape 1 sur \d+$/)).toBeVisible()
 
   // Le catalogue montre maintenant le cours suivi.
   await page.goto('/cours')
