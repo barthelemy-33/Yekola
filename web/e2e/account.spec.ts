@@ -13,6 +13,7 @@ test("inscription → onboarding → cours, puis vérification de l'email", asyn
 
   await page.goto('/')
   await page.getByRole('link', { name: 'Commencer' }).click()
+  await expect(page.getByRole('heading', { name: 'Crée ton compte' })).toBeVisible()
   await page.getByLabel('Ton nom').fill('Mado Kabeya')
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Mot de passe', { exact: true }).fill('motdepasse123')
@@ -48,6 +49,7 @@ test('mauvais mot de passe : message clair, on reste sur la connexion', async ({
   await createAccount(request, { fullName: 'Awa Mbuyi', email, password: 'motdepasse123' })
 
   await page.goto('/connexion')
+  await expect(page.getByRole('heading', { name: 'Connexion' })).toBeVisible()
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Mot de passe', { exact: true }).fill('pas-le-bon')
   await page.getByRole('button', { name: 'Me connecter' }).click()
@@ -66,6 +68,8 @@ test('mot de passe oublié : code par email, nouveau mot de passe, connexion', a
 
   await page.goto('/connexion')
   await page.getByRole('link', { name: 'Mot de passe oublié ?' }).click()
+  // La page est chargée à la demande : attendre qu'elle soit là avant de remplir.
+  await expect(page.getByRole('heading', { name: 'Mot de passe oublié' })).toBeVisible()
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Recevoir le code' }).click()
 

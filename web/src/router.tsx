@@ -54,5 +54,12 @@ if (import.meta.env.DEV) {
 children.push({ path: '*', Component: NotFound })
 
 export const routes: RouteObject[] = [
-  { path: '/', Component: RootLayout, errorElement: <RouteError />, children },
+  {
+    path: '/',
+    Component: RootLayout,
+    // Premier chargement d'une page à la demande : l'écran de démarrage la couvre déjà.
+    HydrateFallback: () => null,
+    errorElement: <RouteError />,
+    children,
+  },
 ]
