@@ -3,6 +3,9 @@
  * télécharger. Volume doux. Le contexte audio n'est créé qu'au premier son,
  * toujours joué juste après un toucher de l'élève (règle des navigateurs).
  * Réglage « Sons » (F6) : gardé sur l'appareil, activé par défaut.
+ *
+ * Timbres chauds plutôt que des « bips » : bonne réponse et victoire au
+ * marimba, mauvaise réponse en cloche douce.
  */
 
 export type Sound = 'correct' | 'wrong' | 'done'
@@ -11,46 +14,87 @@ const SOUNDS_KEY = 'yekola-sons'
 /** Volume général, doux (0 à 1). */
 export const VOLUME = 0.12
 
+/**
+ * Un harmonique du timbre : fréquence (multiple de la note), part du volume,
+ * et durée de la chute (part de la durée de la note).
+ */
+interface Overtone {
+  ratio: number
+  level: number
+  decay: number
+}
+
 interface Note {
   frequency: number
   /** Début, en secondes après le lancement. */
   at: number
+  /** Durée de la chute du son principal, en secondes. */
   duration: number
   /** Part du volume (1 par défaut) : plus bas pour les notes jouées ensemble. */
   level?: number
 }
 
-const MELODIES: Record<Sound, { wave: OscillatorType; notes: Note[] }> = {
-  // Deux notes qui montent : c'est juste.
+interface Timbre {
+  partials: Overtone[]
+  /** Filtre qui adoucit les aigus (hertz), si besoin. */
+  lowpass?: number
+}
+
+/**
+ * Marimba : lame de bois frappée. Harmoniques 4× et 10× très courtes
+ * (le « toc » boisé), puis le son principal qui s'éteint vite.
+ */
+const MARIMBA: Timbre = {
+  partials: [
+    { ratio: 1, level: 1, decay: 1 },
+    { ratio: 4, level: 0.3, decay: 0.25 },
+    { ratio: 10, level: 0.08, decay: 0.08 },
+  ],
+}
+
+/**
+ * Cloche douce : harmoniques un peu décalées (comme une petite cloche),
+ * chute plus longue, aigus adoucis par un filtre.
+ */
+const BELL: Timbre = {
+  partials: [
+    { ratio: 1, level: 1, decay: 1 },
+    { ratio: 2.76, level: 0.35, decay: 0.5 },
+    { ratio: 5.4, level: 0.12, decay: 0.25 },
+  ],
+  lowpass: 3500,
+}
+
+const SOUNDS: Record<Sound, { timbre: Timbre; notes: Note[] }> = {
+  // Marimba, deux notes qui montent (do, sol) : c'est juste.
   correct: {
-    wave: 'sine',
+    timbre: MARIMBA,
     notes: [
-      { frequency: 784, at: 0, duration: 0.09 },
-      { frequency: 1175, at: 0.08, duration: 0.16 },
+      { frequency: 523, at: 0, duration: 0.22 },
+      { frequency: 784, at: 0.09, duration: 0.3 },
     ],
   },
-  // Deux notes graves qui descendent, sans agressivité : c'est faux.
+  // Cloche douce, deux notes qui descendent, sans agressivité : c'est faux.
   wrong: {
-    wave: 'triangle',
+    timbre: BELL,
     notes: [
-      { frequency: 330, at: 0, duration: 0.12 },
-      { frequency: 247, at: 0.11, duration: 0.2 },
+      { frequency: 392, at: 0, duration: 0.35 },
+      { frequency: 311, at: 0.14, duration: 0.5 },
     ],
   },
-  // Leçon réussie : arpège qui monte, petite reprise, puis accord tenu
-  // (environ 1,4 s, toujours au volume doux).
+  // Marimba, leçon réussie : arpège qui monte, petite reprise, accord qui résonne.
   done: {
-    wave: 'sine',
+    timbre: MARIMBA,
     notes: [
-      { frequency: 523, at: 0, duration: 0.12 },
-      { frequency: 659, at: 0.1, duration: 0.12 },
-      { frequency: 784, at: 0.2, duration: 0.12 },
-      { frequency: 1047, at: 0.3, duration: 0.18 },
-      { frequency: 784, at: 0.5, duration: 0.1 },
-      { frequency: 1047, at: 0.6, duration: 0.1 },
-      { frequency: 1319, at: 0.72, duration: 0.65, level: 0.45 },
-      { frequency: 1047, at: 0.72, duration: 0.65, level: 0.45 },
-      { frequency: 784, at: 0.72, duration: 0.65, level: 0.45 },
+      { frequency: 523, at: 0, duration: 0.25 },
+      { frequency: 659, at: 0.1, duration: 0.25 },
+      { frequency: 784, at: 0.2, duration: 0.25 },
+      { frequency: 1047, at: 0.3, duration: 0.3 },
+      { frequency: 784, at: 0.5, duration: 0.2 },
+      { frequency: 1047, at: 0.6, duration: 0.2 },
+      { frequency: 1047, at: 0.72, duration: 0.7, level: 0.45 },
+      { frequency: 784, at: 0.72, duration: 0.7, level: 0.45 },
+      { frequency: 523, at: 0.72, duration: 0.7, level: 0.45 },
     ],
   },
 }
@@ -99,6 +143,18 @@ export function pitchFactor(step: number): number {
   return Math.pow(2, (step * 2) / 12)
 }
 
+/** Fréquences jouées (un oscillateur par harmonique), dans l'ordre. */
+export function synthFrequencies(sound: Sound, step = 0): number[] {
+  const { timbre, notes } = SOUNDS[sound]
+  const result: number[] = []
+  for (const note of notes) {
+    for (const partial of timbre.partials) {
+      result.push(Math.round(note.frequency * pitchFactor(step) * partial.ratio))
+    }
+  }
+  return result
+}
+
 /**
  * Joue un son, si les sons sont activés. Ne fait jamais planter la leçon.
  * `step` monte le son d'un ton par pas (combo de bonnes réponses).
@@ -112,21 +168,41 @@ export function playSound(sound: Sound, step = 0) {
     if (!audio) {
       return
     }
-    const melody = MELODIES[sound]
+    const { timbre, notes } = SOUNDS[sound]
     const start = audio.currentTime
-    for (const note of melody.notes) {
-      const oscillator = audio.createOscillator()
-      const gain = audio.createGain()
-      oscillator.type = melody.wave
-      oscillator.frequency.value = Math.round(note.frequency * pitchFactor(step))
-      // Attaque et fin en douceur : pas de « clic ».
-      gain.gain.setValueAtTime(0, start + note.at)
-      gain.gain.linearRampToValueAtTime(VOLUME * (note.level ?? 1), start + note.at + 0.01)
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + note.at + note.duration)
-      oscillator.connect(gain)
-      gain.connect(audio.destination)
-      oscillator.start(start + note.at)
-      oscillator.stop(start + note.at + note.duration + 0.02)
+    let output: AudioNode = audio.destination
+    if (timbre.lowpass) {
+      const filter = audio.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = timbre.lowpass
+      filter.connect(audio.destination)
+      output = filter
+    }
+    // Somme des harmoniques ramenée à 1 : même volume pour chaque timbre.
+    let total = 0
+    for (const partial of timbre.partials) {
+      total += partial.level
+    }
+    for (const note of notes) {
+      for (const partial of timbre.partials) {
+        const oscillator = audio.createOscillator()
+        const gain = audio.createGain()
+        const begin = start + note.at
+        const end = begin + note.duration * partial.decay
+        oscillator.type = 'sine'
+        oscillator.frequency.value = Math.round(note.frequency * pitchFactor(step) * partial.ratio)
+        // Attaque très courte (frappe), puis chute naturelle : pas de « bip ».
+        gain.gain.setValueAtTime(0, begin)
+        gain.gain.linearRampToValueAtTime(
+          (VOLUME * (note.level ?? 1) * partial.level) / total,
+          begin + 0.005
+        )
+        gain.gain.exponentialRampToValueAtTime(0.0001, end)
+        oscillator.connect(gain)
+        gain.connect(output)
+        oscillator.start(begin)
+        oscillator.stop(end + 0.02)
+      }
     }
   } catch {
     // Son impossible (navigateur ancien) : la leçon continue sans.
