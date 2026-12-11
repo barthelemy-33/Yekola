@@ -394,9 +394,6 @@ Corrections de sécurité de cette étape :
   build (petit script) quand on configurera le serveur de mise en ligne.
 - **Page Démo** (`/demo`, développement seulement) : à retirer quand les vrais
   écrans existeront, avec ses textes `demo.*` (encore présents dans le build).
-- **Code des erreurs de connexion** : `POST /api/auth/login` avec un mauvais
-  mot de passe renvoie un 400 sans `code`. Le front s'appuie sur le statut ;
-  ajouter un code stable (`E_INVALID_CREDENTIALS`) en F3 si besoin.
 
 - **Découverte sans compte (à valider avec le plan du front)** : un visiteur
   peut faire la première leçon d'un cours et son QCM sans s'inscrire. Rien
@@ -493,6 +490,7 @@ Corrections de sécurité de cette étape :
 
 - [x] Document de design (`docs/design.md`) : écrans, parcours, couleurs, thème clair/sombre, animations
 - [x] F1 : création de `web/` (React, Vite, TypeScript, Tailwind v4, React Router), proxy `/api`, client API avec le token CSRF, traductions fr/en maison, thème clair/sombre sans flash, écran de démarrage et composants de chargement, ESLint (`no-ternary`, `no-array-reduce`), Vitest
+- [x] F2 : compte (inscription, connexion email et Google, mot de passe oublié, onboarding, vérification de l'email avec bandeau sans blocage), code `E_INVALID_CREDENTIALS` dans l'API, tests Playwright à part (`npm run test:e2e`, base `yekola_e2e`)
 - [ ] PWA installable (F7)
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
