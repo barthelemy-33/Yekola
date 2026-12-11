@@ -395,17 +395,53 @@ Corrections de sécurité de cette étape :
 - **Page Démo** (`/demo`, développement seulement) : à retirer quand les vrais
   écrans existeront, avec ses textes `demo.*` (encore présents dans le build).
 
-- **Découverte sans compte (à valider avec le plan du front)** : un visiteur
-  peut faire la première leçon d'un cours et son QCM sans s'inscrire. Rien
-  n'est sauvegardé, et des limites par IP s'appliquent. Ensuite, on lui
-  propose de créer un compte pour garder sa progression. Les réponses
-  d'onboarding sont gardées dans le navigateur, puis enregistrées à
-  l'inscription. Pas d'exercices de code pour les visiteurs. Côté API, il
-  faudra : une route publique limitée à la première leçon, une correction du
-  QCM sans sauvegarde (les bonnes réponses ne partent toujours pas vers le
-  navigateur), et un champ `onboarding` facultatif dans
-  `POST /api/auth/signup`. Contredit « Compte obligatoire » dans CLAUDE.md : à
-  mettre à jour si c'est validé.
+- **Nouveau parcours d'entrée (décidé, à faire après F4)** : remplace l'ancienne
+  note « découverte sans compte ».
+  - **Page d'accueil (landing)** qui explique Yekola, avec « Continuer sur le
+    navigateur », et plus tard « Installer l'app » (ne marchera vraiment
+    qu'avec la PWA, en F7).
+  - Un nouvel élève fait l'**onboarding**, **choisit un cours** et fait la
+    **première leçon sans compte**. Les réponses d'onboarding et la
+    progression sont gardées dans le navigateur, puis enregistrées à
+    l'inscription.
+  - À la fin de la première leçon : écran « C'est le moment de créer ton
+    profil » avec « Créer un profil » et « Plus tard » (c'est l'écran de fin de
+    leçon, voir `docs/design.md`, « Leçon : retours et animations »).
+  - S'il choisit « Plus tard », il peut faire **encore une leçon**. À la
+    deuxième leçon, le compte devient obligatoire pour continuer ; sinon sa
+    progression (gardée seulement dans le navigateur) est perdue.
+  - Pas d'exercices de code sans compte.
+  - **Dès F3 et F4** : les pages du catalogue, du chemin d'un cours et de la
+    leçon ne sont pas réservées aux comptes. Elles savent s'afficher pour un
+    visiteur (leçons 1 et 2 ouvertes, le reste verrouillé) même si l'API ne le
+    permet pas encore.
+  - Côté API, il faudra : des routes publiques limitées aux deux premières
+    leçons d'un cours, une correction du QCM sans sauvegarde (les bonnes
+    réponses ne partent toujours pas vers le navigateur), des limites par IP,
+    et des champs facultatifs `onboarding` et `progress` dans
+    `POST /api/auth/signup` (progression vérifiée par le serveur, pas crue sur
+    parole).
+  - Quand on le fera : mettre à jour la règle « Compte obligatoire » de
+    CLAUDE.md.
+
+- **Onboarding, plus tard** : une petite icône SVG de notre style sur chaque
+  réponse des 4 questions. Pas d'emojis : leur aspect change selon le
+  téléphone, et certains vieux Android affichent un carré vide.
+
+- **Leçon : retours et animations (F4)** : détaillés dans `docs/design.md`.
+  Barre de progression, barre de retour verte ou rouge avec messages variés et
+  « Continuer », « Explique ma réponse », secousse ou rebond, questions ratées
+  reprises à la fin, écran de fin avec le pourcentage et « Revoir mes
+  réponses ». Trois sons courts à nous. Pas de cœurs, pas d'énergie, pas
+  d'abonnement à vendre pendant la leçon. **À trancher avant F4** : le retour
+  « juste / faux » question par question demande une correction question par
+  question côté API (aujourd'hui `POST /api/lessons/:id/quiz` corrige le QCM
+  en entier, et ne donne la bonne réponse que si le QCM est réussi). Pour
+  garder la règle « les bonnes réponses ne partent jamais vers le
+  navigateur », la barre rouge donne l'explication, pas la bonne réponse,
+  sauf décision contraire. Il faut aussi
+  décider si le score de 80 % compte la première réponse ou la reprise des
+  questions ratées.
 
 - **Affichage du contenu** : les textes des cours (étapes, questions, réponses,
   explications, consignes) sont en Markdown simple. Le front les affiche avec
@@ -453,6 +489,16 @@ Corrections de sécurité de cette étape :
   envisager après le MVP (nouvelle valeur de `lesson_steps.type`, code de
   départ facultatif).
 
+## Plus tard : exercices « remettre dans l'ordre » et « associer les paires » (après F5)
+
+- **Remets les morceaux de code dans l'ordre**, en les touchant : très utile
+  sur téléphone, où taper du code est pénible.
+- **Associe les paires** : par exemple une balise et son rôle.
+- Ces deux types demandent un nouveau format de contenu et de nouvelles règles
+  dans l'API. Le serveur reste le seul juge des réponses : l'ordre attendu et
+  les bonnes paires ne partent jamais vers le navigateur. Étape à part, avec
+  son propre plan.
+
 ## Plus tard : autres catégories
 
 - Cours de bureautique (catégorie `bureautique`) : ils demanderont d'autres
@@ -491,7 +537,12 @@ Corrections de sécurité de cette étape :
 - [x] Document de design (`docs/design.md`) : écrans, parcours, couleurs, thème clair/sombre, animations
 - [x] F1 : création de `web/` (React, Vite, TypeScript, Tailwind v4, React Router), proxy `/api`, client API avec le token CSRF, traductions fr/en maison, thème clair/sombre sans flash, écran de démarrage et composants de chargement, ESLint (`no-ternary`, `no-array-reduce`), Vitest
 - [x] F2 : compte (inscription, connexion email et Google, mot de passe oublié, onboarding, vérification de l'email avec bandeau sans blocage), code `E_INVALID_CREDENTIALS` dans l'API, tests Playwright à part (`npm run test:e2e`, base `yekola_e2e`)
-- [ ] PWA installable (F7)
+- [ ] F3 : catalogue et chemin d'un cours (pages ouvertes aux visiteurs pour la suite)
+- [ ] F4 : lecteur de leçon et QCM, avec retours et animations (barre de retour, « Explique ma réponse », questions ratées reprises, écran de fin, 3 sons)
+- [ ] Nouveau parcours d'entrée, après F4 : landing, onboarding et 1re leçon sans compte, « Créer un profil / Plus tard », compte obligatoire à la 2e leçon
+- [ ] F5 : exercice avec éditeur
+- [ ] F6 : réglages, dont le réglage « Sons »
+- [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
 - [ ] Markdown affiché avec le HTML brut désactivé
@@ -510,7 +561,7 @@ Corrections de sécurité de cette étape :
 
 ## Phase 4 : engagement et croissance
 
-- [ ] Série de jours, points d'expérience, quête du jour (objectif lié au temps choisi à l'onboarding)
+- [ ] Série de jours, objectif de série (7, 14, 30 jours), points d'expérience (XP), combo de bonnes réponses, quête du jour (objectif lié au temps choisi à l'onboarding)
 - [ ] Rappels pour garder les utilisateurs actifs
 - [ ] Contenu en anglais (HTML, CSS, JavaScript)
 - [ ] Monétisation avec paiement Mobile Money (email vérifié obligatoire)

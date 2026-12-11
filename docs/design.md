@@ -143,8 +143,10 @@ sans-serif`), 16 px minimum pour le texte courant.
 ### Parcours
 
 ```
-Visiteur ─► Accueil (choix de la langue) ─► Découvrir la 1re leçon (sans compte, après F4)
-   │                                          └─► « Crée un compte pour garder ta progression »
+Visiteur ─► Landing (explique Yekola, « Continuer sur le navigateur », après F4)
+   │          └─► Onboarding ─► choix d'un cours ─► 1re leçon sans compte
+   │                 └─► « C'est le moment de créer ton profil » : Créer un profil / Plus tard
+   │                        └─► (Plus tard) 2e leçon, puis compte obligatoire pour continuer
    └─► Inscription / Connexion (email ou Google)
           └─► Onboarding (4 questions, « Passer » possible)
                  └─► Catalogue ─► Chemin du cours ─► Leçon ─► QCM
@@ -169,6 +171,9 @@ saisie du code à 6 chiffres (6 cases, collage accepté) et nouveau mot de passe
 
 **Onboarding** : une question par écran, grandes cartes à toucher, barre de
 progression, « Passer » toujours visible.
+Plus tard : une petite icône SVG de notre style sur chaque réponse, jamais
+d'emoji (leur aspect change selon le téléphone, et certains vieux Android
+affichent un carré vide).
 
 **Catalogue** : cours groupés par catégorie, carte par cours (titre, 3
 niveaux, pourcentage si inscrit), bouton « Commencer » ou « Continuer ».
@@ -249,9 +254,11 @@ panneau de droite (section 6).
    - Accessibilité : le chemin est une **liste** (`<ol>`) ; chaque nœud est un
      bouton avec un nom lisible (« Leçon 3, Les titres, terminée »), dans
      l'ordre des leçons, quel que soit le zigzag visuel.
-3. **Visiteur (découverte sans compte, après F4)** : seule la première leçon
-   est ouverte ; les autres nœuds sont verrouillés avec la carte « Crée un
-   compte pour garder ta progression ».
+3. **Visiteur (nouveau parcours d'entrée, après F4)** : les deux premières
+   leçons sont ouvertes (la 2e après « Plus tard ») ; les autres nœuds sont
+   verrouillés avec la carte « Crée un profil pour garder ta progression ».
+   Les pages du chemin et de la leçon sont construites dès F3 et F4 pour
+   s'afficher aussi sans compte.
 
 **Leçon** : en-tête « Étape 2 sur 5 » + barre de progression, texte court,
 blocs de code avec bouton « Copier », bouton « Continuer » fixé en bas, à
@@ -335,7 +342,63 @@ travaille, jamais à décorer.
   sans fondu, barre pleine, blocs gris fixes, cercle arrêté, défilement
   instantané.
 
-## 10. Règles de code du front
+## 10. Leçon : retours et animations (F4)
+
+Inspiré de Duolingo **pour le fonctionnement seulement** : nos couleurs, nos
+icônes, nos sons. Pas de cœurs, pas d'énergie, pas de « passe à l'offre
+payante » pendant une leçon.
+
+**Pendant la leçon**
+
+- **Barre de progression** en haut, qui se remplit à chaque étape et à chaque
+  question (couleur `accent`), avec « Étape 2 sur 5 » pour les lecteurs
+  d'écran.
+- **Barre de retour** qui monte du bas après chaque réponse :
+  - juste : fond `success`, icône coche, un message tiré au hasard dans une
+    petite liste (« Bien joué ! », « Exact ! », « Tu as tout compris ! »…) ;
+  - faux : fond `error`, icône croix, message bienveillant (« Pas tout à
+    fait… », « Presque ! »…) ;
+  - le bouton **« Continuer »** est dans la barre, à portée de pouce ;
+  - la couleur n'est jamais le seul signe : icône et texte aussi ;
+  - la barre est annoncée aux lecteurs d'écran (`role="status"`).
+- **« Explique ma réponse »** dans la barre : ouvre l'explication de la
+  question (elle existe déjà pour chaque question de QCM).
+- **Animations** : petite **secousse** horizontale de la carte choisie quand
+  c'est faux, petit **rebond** quand c'est juste, barre de retour qui monte en
+  glissant. Seulement du déplacement (`transform`) et du fondu (`opacity`),
+  rapides (200 à 300 ms), pour rester fluides sur les téléphones modestes.
+  Tout est coupé avec « réduire les animations ».
+- **Questions ratées reprises** à la fin de la leçon, jusqu'à ce qu'elles
+  soient justes.
+
+**Écran de fin de leçon**
+
+- Pourcentage de réussite, message selon le résultat, bouton **« Revoir mes
+  réponses »** (chaque question avec coche ou croix et son explication).
+- Puis « Leçon suivante », ou « Réessayer » sous 80 %.
+- **Le même écran sert au nouveau parcours d'entrée** (après F4) : à la fin de
+  la première leçon sans compte, il affiche « C'est le moment de créer ton
+  profil » avec « Créer un profil » et « Plus tard ».
+
+**Sons**
+
+- Trois sons très courts, créés pour Yekola : **bonne réponse**, **mauvaise
+  réponse**, **leçon terminée**. Quelques Ko chacun, chargés seulement quand
+  une leçon commence (jamais au premier chargement de l'app).
+- Joués seulement après que l'élève a touché l'écran (règle des navigateurs,
+  et pas de son surprise).
+- Réglage **« Sons »** dans le profil (F6). **Vibration** courte sur Android
+  seulement, avec son propre réglage (F7).
+
+**À trancher avant F4** (voir ROADMAP.md) : correction question par question
+côté API ; la barre rouge donne l'explication mais pas la bonne réponse (les
+bonnes réponses ne partent jamais vers le navigateur), sauf décision
+contraire ; le score de 80 % compte-t-il la première réponse ou la reprise ?
+
+**Plus tard (Phase 4)** : série de jours, objectif de série (7, 14, 30
+jours), XP, combo de bonnes réponses.
+
+## 11. Règles de code du front
 
 - TypeScript, boucles plutôt que `reduce()`, **aucun opérateur ternaire, y
   compris dans le JSX** : on utilise des `if` avant le `return`, des petites
