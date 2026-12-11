@@ -543,7 +543,7 @@ Corrections de sécurité de cette étape :
 - [x] Document de design (`docs/design.md`) : écrans, parcours, couleurs, thème clair/sombre, animations
 - [x] F1 : création de `web/` (React, Vite, TypeScript, Tailwind v4, React Router), proxy `/api`, client API avec le token CSRF, traductions fr/en maison, thème clair/sombre sans flash, écran de démarrage et composants de chargement, ESLint (`no-ternary`, `no-array-reduce`), Vitest
 - [x] F2 : compte (inscription, connexion email et Google, mot de passe oublié, onboarding, vérification de l'email avec bandeau sans blocage), code `E_INVALID_CREDENTIALS` dans l'API, tests Playwright à part (`npm run test:e2e`, base `yekola_e2e`)
-- [ ] F3 : catalogue et chemin d'un cours (pages ouvertes aux visiteurs pour la suite)
+- [x] F3 : catalogue et chemin d'un cours (pages ouvertes aux visiteurs pour la suite)
 - [ ] F4 : lecteur de leçon et QCM, avec retours et animations (barre de retour, « Explique ma réponse », questions ratées reprises, écran de fin, 3 sons)
 - [ ] Nouveau parcours d'entrée, après F4 : landing, onboarding et 1re leçon sans compte, « Créer un profil / Plus tard », compte obligatoire à la 2e leçon
 - [ ] F5 : exercice avec éditeur
