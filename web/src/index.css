@@ -56,6 +56,8 @@
 }
 
 @theme {
+  /* Grand écran (3 colonnes) à partir de 1200 px (docs/design.md, section 6). */
+  --breakpoint-xl: 75rem;
   /* Texte des boutons : gras, 19 px minimum (contraste du blanc sur le bleu). */
   --text-button: 1.1875rem;
   --text-button--line-height: 1.5rem;
@@ -175,5 +177,70 @@
   }
   .top-progress-bar {
     transform: scaleX(1);
+  }
+}
+
+/* ---------- Chemin d'un cours (docs/design.md, section 7) ---------- */
+
+/* Nœuds en relief léger : ombre du bas plus foncée, qui s'enfoncent au toucher. */
+.path-node {
+  --node-bg: var(--yk-primary);
+  --node-shadow: #0f5fae;
+  background: var(--node-bg);
+  color: var(--yk-on-primary);
+  box-shadow: 0 6px 0 var(--node-shadow);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+.path-node:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--node-shadow);
+}
+.path-node-locked {
+  --node-bg: var(--yk-locked);
+  --node-shadow: #8595a5;
+}
+:root[data-theme='dark'] .path-node-locked {
+  --node-shadow: #354b61;
+}
+/* Prochaine leçon : anneau jaune autour du nœud. */
+.path-node-next {
+  box-shadow:
+    0 6px 0 var(--node-shadow),
+    0 0 0 6px var(--yk-bg),
+    0 0 0 11px var(--yk-accent);
+}
+.path-node-next:active {
+  box-shadow:
+    0 2px 0 var(--node-shadow),
+    0 0 0 6px var(--yk-bg),
+    0 0 0 11px var(--yk-accent);
+}
+
+/* Bulle « Commencer » au-dessus d'un nœud, avec sa petite pointe. */
+.path-bubble {
+  position: relative;
+  animation: yk-bubble 1.6s ease-in-out infinite;
+}
+.path-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-right: inherit;
+  border-bottom: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+@keyframes yk-bubble {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
   }
 }

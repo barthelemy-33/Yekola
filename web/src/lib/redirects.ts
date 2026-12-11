@@ -10,7 +10,24 @@ export const PATHS = {
   onboarding: '/bienvenue',
   verifyEmail: '/verifier-email',
   learn: '/apprendre',
+  catalogue: '/cours',
+  course: '/cours/:slug',
+  profile: '/profil',
+  lesson: '/lecons/:id',
+  exercise: '/exercices/:id',
 } as const
+
+export function coursePath(slug: string): string {
+  return `/cours/${encodeURIComponent(slug)}`
+}
+
+export function lessonPath(id: number): string {
+  return `/lecons/${id}`
+}
+
+export function exercisePath(id: number): string {
+  return `/exercices/${id}`
+}
 
 /**
  * Adresse de retour après connexion (?suite=…) : seulement une page de l'app.
@@ -39,13 +56,15 @@ export function homeFor(user: User, next: string | null = null): string {
   return PATHS.learn
 }
 
-export type Access = 'guest' | 'user' | 'onboarded'
+export type Access = 'guest' | 'user' | 'onboarded' | 'open'
 
 /**
  * Redirection à faire avant d'afficher une page, ou null pour l'afficher.
  * - guest : pages pour visiteurs (accueil, connexion…) ;
  * - user : pages d'un élève connecté (onboarding, vérification de l'email) ;
- * - onboarded : pages de l'app, après l'onboarding.
+ * - onboarded : pages de l'app, après l'onboarding ;
+ * - open : pages ouvertes aux visiteurs (catalogue, chemin d'un cours…) ;
+ *   un élève connecté doit quand même avoir fini l'onboarding.
  */
 export function redirectFor(
   access: Access,
@@ -59,11 +78,14 @@ export function redirectFor(
     const next = new URLSearchParams(location.search).get('suite')
     return homeFor(user, next)
   }
+  if (access === 'open' && !user) {
+    return null
+  }
   if (!user) {
     const here = location.pathname + location.search
     return `${PATHS.login}?suite=${encodeURIComponent(here)}`
   }
-  if (access === 'onboarded' && user.onboardingCompletedAt === null) {
+  if (access !== 'user' && user.onboardingCompletedAt === null) {
     return PATHS.onboarding
   }
   return null

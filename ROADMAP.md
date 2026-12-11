@@ -424,6 +424,13 @@ Corrections de sécurité de cette étape :
   - Quand on le fera : mettre à jour la règle « Compte obligatoire » de
     CLAUDE.md.
 
+- **Chemin d'un cours, à compléter avec F4** : le plan du cours
+  (`GET /api/courses/:slug`) ne donne ni le nombre d'étapes d'une leçon ni si
+  elle a déjà été ouverte. En F3, la carte d'un nœud affiche donc le type et le
+  titre (sans « 5 étapes »), et la bulle dit toujours « Commencer ». En F4 :
+  ajouter `stepsCount` (et éventuellement `started`) au plan, puis afficher
+  « Continuer » sur une leçon commencée.
+
 - **Onboarding, plus tard** : une petite icône SVG de notre style sur chaque
   réponse des 4 questions. Pas d'emojis : leur aspect change selon le
   téléphone, et certains vieux Android affichent un carré vide.

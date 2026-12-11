@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router'
 import { RootLayout } from './components/root_layout.tsx'
 import { RouteError } from './components/route_error.tsx'
 import { Guard } from './components/guard.tsx'
+import { AppLayout } from './components/app_layout.tsx'
 import { PATHS } from './lib/redirects.ts'
 import Home from './pages/home.tsx'
 import { NotFound } from './pages/not_found.tsx'
@@ -26,15 +27,38 @@ const userPages: RouteObject[] = [
   { path: PATHS.verifyEmail, lazy: page(() => import('./pages/verify_email.tsx')) },
 ]
 
-/** L'app, après l'onboarding. */
+/** L'app, après l'onboarding : « Mon cours ». */
 const appPages: RouteObject[] = [
   { path: PATHS.learn, lazy: page(() => import('./pages/learn.tsx')) },
+]
+
+/**
+ * Ouvertes aux visiteurs (aperçu, futur parcours d'entrée) ; un élève connecté
+ * doit avoir fini l'onboarding.
+ */
+const openPages: RouteObject[] = [
+  { path: PATHS.catalogue, lazy: page(() => import('./pages/catalogue.tsx')) },
+  { path: PATHS.course, lazy: page(() => import('./pages/course.tsx')) },
+  { path: PATHS.profile, lazy: page(() => import('./pages/profile.tsx')) },
+]
+
+/** Leçon et exercice : plein écran, sans barre de navigation. */
+const fullScreenPages: RouteObject[] = [
+  { path: PATHS.lesson, lazy: page(() => import('./pages/coming_soon.tsx')) },
+  { path: PATHS.exercise, lazy: page(() => import('./pages/coming_soon.tsx')) },
 ]
 
 const children: RouteObject[] = [
   { element: <Guard access="guest" />, children: guestPages },
   { element: <Guard access="user" />, children: userPages },
-  { element: <Guard access="onboarded" />, children: appPages },
+  {
+    element: <Guard access="onboarded" />,
+    children: [{ element: <AppLayout />, children: appPages }],
+  },
+  {
+    element: <Guard access="open" />,
+    children: [{ element: <AppLayout />, children: openPages }, ...fullScreenPages],
+  },
   // Retour de Google : ouvert à tous (connexion ou liaison d'un compte).
   { path: PATHS.google, lazy: page(() => import('./pages/google_callback.tsx')) },
 ]

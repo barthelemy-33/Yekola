@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, vi } from 'vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { installMatchMedia, resetMedia } from './media.ts'
 import { resetCsrfToken } from '../lib/api.ts'
 
 installMatchMedia()
+
+// Pages chargées à la demande : sous la charge de toute la suite, 1 s ne suffit pas toujours.
+configure({ asyncUtilTimeout: 3000 })
 
 beforeEach(() => {
   localStorage.clear()

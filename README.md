@@ -58,6 +58,8 @@ cd web
 npm run test:e2e
 ```
 
-Playwright démarre lui-même l'API (port 3334, base `yekola_e2e`) et le front
-(port 5174). Les 3 parcours : inscription → onboarding → cours avec
-vérification de l'email, mauvais mot de passe, mot de passe oublié.
+Playwright démarre lui-même l'API (port 3334, base `yekola_e2e` remise à zéro
+puis remplie avec le vrai contenu par `content:sync`) et le front (port 5174).
+Les 4 parcours : inscription → onboarding → cours avec vérification de
+l'email, mauvais mot de passe, mot de passe oublié, et catalogue → chemin du
+cours (visiteur, puis élève inscrit au cours).

@@ -19,6 +19,11 @@ const VARIANTS: Record<Variant, string> = {
   secondary: 'border-2 border-border bg-surface text-link',
 }
 
+/** Mêmes classes qu'un bouton, pour un lien qui en a l'air (Link). */
+export function buttonClass(variant: Variant = 'primary', extra = ''): string {
+  return `${BASE} ${VARIANTS[variant]} ${extra}`
+}
+
 export function Button({
   variant = 'primary',
   loading = false,
@@ -38,7 +43,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`${BASE} ${VARIANTS[variant]} ${className}`}
+      className={buttonClass(variant, className)}
     >
       {spinner}
       <span>{children}</span>
