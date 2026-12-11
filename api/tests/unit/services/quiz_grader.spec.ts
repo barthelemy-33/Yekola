@@ -1,5 +1,5 @@
 import { test } from '@japa/runner'
-import { checkAnswers, gradeQuiz, type GradableQuestion } from '#services/quiz_grader'
+import { correctOptionOf, gradeQuiz, type GradableQuestion } from '#services/quiz_grader'
 
 /**
  * n questions ; pour la question i, l'option 10*i est la bonne,
@@ -54,7 +54,7 @@ test.group('Services | gradeQuiz', () => {
     })
   }
 
-  test('réussite : bonne réponse révélée pour chaque question, même ratée', ({ assert }) => {
+  test('bonne réponse donnée pour chaque question, même ratée', ({ assert }) => {
     const grade = gradeQuiz(makeQuestions(5), answers(5, 1), 80)
     assert.deepEqual(grade.results[0], {
       questionId: 1,
@@ -65,36 +65,33 @@ test.group('Services | gradeQuiz', () => {
     assert.equal(grade.results[4].correctOptionId, 50)
   })
 
-  test('échec : aucune bonne réponse révélée', ({ assert }) => {
+  test('échec aussi : la bonne réponse et l’explication sont données', ({ assert }) => {
     const grade = gradeQuiz(makeQuestions(2), answers(2, 1), 80)
-    for (const result of grade.results) {
-      assert.notProperty(result, 'correctOptionId')
-    }
+    assert.isFalse(grade.passed)
+    assert.equal(grade.results[0].correctOptionId, 10)
     assert.equal(grade.results[0].explanation, 'Explication 1')
+  })
+
+  test('QCM sans question : jamais réussi', ({ assert }) => {
+    const grade = gradeQuiz([], [], 80)
+    assert.isFalse(grade.passed)
+    assert.equal(grade.score, 0)
   })
 })
 
-test.group('Services | checkAnswers', () => {
-  test('réponses complètes et cohérentes : aucune erreur', ({ assert }) => {
-    assert.deepEqual(checkAnswers(makeQuestions(3), answers(3, 1)), [])
-  })
-
-  test('détecte question manquante, en double, inconnue et option étrangère', ({ assert }) => {
-    const errors = checkAnswers(makeQuestions(3), [
-      { questionId: 1, optionId: 10 },
-      { questionId: 1, optionId: 11 },
-      { questionId: 2, optionId: 30 },
-      { questionId: 99, optionId: 990 },
-    ])
-    const rules: string[] = []
-    for (const error of errors) {
-      rules.push(error.rule)
-    }
-    assert.sameMembers(rules, [
-      'quiz.duplicateQuestion',
-      'quiz.unknownOption',
-      'quiz.unknownQuestion',
-      'quiz.missingAnswer',
-    ])
+test.group('Services | correctOptionOf', () => {
+  test('la bonne réponse, où qu’elle soit dans la liste', ({ assert }) => {
+    assert.equal(
+      correctOptionOf({
+        id: 1,
+        explanation: null,
+        options: [
+          { id: 4, isCorrect: false },
+          { id: 7, isCorrect: true },
+          { id: 9, isCorrect: false },
+        ],
+      }),
+      7
+    )
   })
 })

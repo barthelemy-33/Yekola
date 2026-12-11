@@ -47,6 +47,19 @@ export async function recordQuizAttempt(
 }
 
 /**
+ * Première ouverture d'une leçon : une ligne de progression sans tentative
+ * (« déjà ouverte » dans le plan du cours). Ne change rien ensuite.
+ */
+export async function markLessonOpened(userId: number, lessonId: number) {
+  await db.rawQuery(
+    `insert into user_progress (user_id, lesson_id, attempts, created_at, updated_at)
+     values (?, ?, 0, now(), now())
+     on conflict (user_id, lesson_id) do nothing`,
+    [userId, lessonId]
+  )
+}
+
+/**
  * Progression de l'utilisateur sur une leçon, ou null s'il n'a jamais tenté le QCM.
  */
 export async function lessonProgressOf(
@@ -57,7 +70,7 @@ export async function lessonProgressOf(
     .where('user_id', userId)
     .where('lesson_id', lessonId)
     .first()
-  if (!progress) {
+  if (!progress || progress.attempts === 0) {
     return null
   }
 

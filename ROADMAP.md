@@ -39,8 +39,8 @@ exercices, un niveau validé compte entièrement), l'étape suivante (`next`) et
 - Une leçon verrouillée est refusée avec **`403` et le code `E_LOCKED`**.
 - Ce contrôle est fait dans `api/app/services/lesson_access.ts`
   (fonction `loadLessonForUser`), qui sert à la fois à la lecture
-  (`GET /api/lessons/:id`) et à la correction du QCM
-  (`POST /api/lessons/:id/quiz`), dans cet ordre :
+  (`GET /api/lessons/:id`) et au QCM (`POST /api/lessons/:id/quiz/start`
+  et `POST /api/lessons/:id/quiz/answer`), dans cet ordre :
   1. `401` : visiteur non connecté ;
   2. `404` : leçon inconnue, chaîne non publiée ou cours dans l'autre langue ;
   3. `403 E_NOT_ENROLLED` : connecté mais pas inscrit au cours ;
@@ -51,7 +51,29 @@ exercices, un niveau validé compte entièrement), l'étape suivante (`next`) et
 - Le plan du cours montre les cadenas ; pour un visiteur ou un non-inscrit,
   `preview: true` et l'état d'un nouvel élève.
 - Les réponses du QCM et de l'exercice renvoient `next` et, à la première
-  réussite seulement, `unlocked` (leçon) ou `levelUnlocked` (niveau).
+  réussite seulement, `unlocked` (leçon) ou `levelUnlocked` (niveau). Pour le
+  QCM, c'est dans `result`, avec la réponse qui termine l'essai.
+
+### QCM question par question (F4)
+
+- `POST /api/lessons/:id/quiz/start` démarre un essai (`201`, `{ total }`) ;
+  l'essai laissé à moitié est abandonné.
+- `POST /api/lessons/:id/quiz/answer` avec `{ questionId, optionId }` :
+  `correct`, `correctOptionId`, `explanation`, `counted`, `remaining`, et
+  `result` (score, réussite, `next`, `unlocked`) avec la dernière première
+  réponse. Sans essai démarré, un essai est créé.
+- **Seule la première réponse à chaque question compte** (table
+  `quiz_attempt_answers`, clé essai + question). Les stats par question ne
+  comptent qu'elle, dans la même transaction. Les reprises sont corrigées avec
+  `counted: false`.
+- **Réponse renvoyée à l'identique** (perdue par le réseau) : même résultat
+  que la première fois, y compris le résultat du QCM (gardé dans
+  `quiz_attempts.result`), sans rien compter deux fois.
+- L'essai en cours est verrouillé (`FOR UPDATE`) pendant une réponse : le QCM
+  n'est terminé qu'une fois, même avec des envois simultanés.
+- Limites : 60 envois par minute et par élève, 300 par IP.
+- L'ancienne route `POST /api/lessons/:id/quiz` (QCM corrigé d'un bloc) est
+  supprimée.
 
 ### Vérification de toute la chaîne de publication
 
@@ -425,11 +447,10 @@ Corrections de sécurité de cette étape :
     CLAUDE.md.
 
 - **Chemin d'un cours, à compléter avec F4** : le plan du cours
-  (`GET /api/courses/:slug`) ne donne ni le nombre d'étapes d'une leçon ni si
-  elle a déjà été ouverte. En F3, la carte d'un nœud affiche donc le type et le
-  titre (sans « 5 étapes »), et la bulle dit toujours « Commencer ». En F4 :
-  ajouter `stepsCount` (et éventuellement `started`) au plan, puis afficher
-  « Continuer » sur une leçon commencée.
+  (`GET /api/courses/:slug`) donne maintenant `stepsCount` et `started` pour
+  chaque leçon (`started` : l'élève inscrit l'a déjà ouverte, c'est-à-dire
+  qu'une ligne `user_progress` existe, créée à la première ouverture avec 0
+  tentative). Reste à les afficher côté front (« 5 étapes », « Continuer »).
 
 - **Onboarding, plus tard** : une petite icône SVG de notre style sur chaque
   réponse des 4 questions. Pas d'emojis : leur aspect change selon le

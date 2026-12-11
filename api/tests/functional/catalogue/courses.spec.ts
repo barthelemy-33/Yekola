@@ -132,12 +132,15 @@ test.group('Catalogue | GET /api/courses/:slug', (group) => {
       'kind',
       'position',
       'status',
+      'stepsCount',
+      'started',
     ])
+    assert.isFalse(plan.levels[0].lessons[0].started)
     assert.deepEqual(Object.keys(plan.levels[0].exercise), ['id', 'title', 'status'])
     assert.equal(plan.levels[0].exercise.title, 'Ta première page')
 
     const raw = JSON.stringify(response.body())
-    for (const forbidden of ['steps', 'quiz', 'options', 'instructions', ...SECRET_KEYS]) {
+    for (const forbidden of ['"steps"', 'quiz', 'options', 'instructions', ...SECRET_KEYS]) {
       assert.notInclude(raw, forbidden)
     }
   })
@@ -194,5 +197,48 @@ test.group('Catalogue | GET /api/courses/:slug', (group) => {
     response.assertStatus(200)
     assert.isTrue(response.body().data.enrolled)
     assert.isString(response.body().data.startedAt)
+  })
+
+  test('nombre d’étapes de chaque leçon', async ({ client, assert }) => {
+    const browser = new BrowserSession(client)
+    const response = await browser.get('/api/courses/html')
+    for (const lesson of response.body().data.levels[0].lessons) {
+      const rows = await db.from('lesson_steps').where('lesson_id', lesson.id).count('* as total')
+      assert.equal(lesson.stepsCount, Number(rows[0].total))
+      assert.isAbove(lesson.stepsCount, 0)
+    }
+  })
+
+  test('« déjà ouverte » : seulement les leçons que cet élève a ouvertes', async ({
+    client,
+    assert,
+  }) => {
+    const user = await createUser()
+    await enrollInDb(user, 'html')
+    const other = await createUser('autre@yekola.dev')
+    await enrollInDb(other, 'html')
+    const browser = new BrowserSession(client)
+    await login(browser)
+
+    const before = await browser.get('/api/courses/html')
+    const lessons = before.body().data.levels[0].lessons
+    for (const lesson of lessons) {
+      assert.isFalse(lesson.started)
+    }
+
+    const opened = await browser.get(`/api/lessons/${lessons[0].id}`)
+    opened.assertStatus(200)
+    const after = await browser.get('/api/courses/html')
+    const started = []
+    for (const lesson of after.body().data.levels[0].lessons) {
+      started.push(lesson.started)
+    }
+    assert.deepEqual(started, [true, ...new Array(lessons.length - 1).fill(false)])
+
+    // Un autre élève inscrit ne voit pas la leçon ouverte par le premier.
+    const otherBrowser = new BrowserSession(client)
+    await login(otherBrowser, 'autre@yekola.dev')
+    const seen = await otherBrowser.get('/api/courses/html')
+    assert.isFalse(seen.body().data.levels[0].lessons[0].started)
   })
 })

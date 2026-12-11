@@ -57,7 +57,7 @@ export function findPublishedCourse(language: Language, slug: string) {
         .orderBy('position')
         .preload('exercise')
         .preload('lessons', (lessons) => {
-          lessons.where('is_published', true).orderBy('position')
+          lessons.where('is_published', true).orderBy('position').withCount('steps')
         })
     })
     .first()
@@ -104,11 +104,15 @@ export function courseSummary(course: Course, enrolled: boolean, percent: number
  *
  * Pour un visiteur ou un non-inscrit, `preview` vaut true : les statuts
  * sont ceux d'un nouvel élève (aperçu du parcours), pas les siens.
+ *
+ * Par leçon : `stepsCount` (nombre d'étapes) et `started` (l'élève inscrit
+ * l'a déjà ouverte ; toujours faux en aperçu).
  */
 export function coursePlan(
   course: Course,
   enrollment: Enrollment | undefined,
-  progress: CourseProgress
+  progress: CourseProgress,
+  opened: Set<number> = new Set()
 ) {
   const levelStates = new Map<number, CourseProgress['levels'][number]>()
   const lessonStatuses = new Map<number, ItemStatus>()
@@ -130,6 +134,8 @@ export function coursePlan(
         kind: lesson.kind,
         position: lesson.position,
         status: lessonStatuses.get(lesson.id) ?? 'locked',
+        stepsCount: Number(lesson.$extras.steps_count),
+        started: opened.has(lesson.id),
       })
     }
 
@@ -181,4 +187,29 @@ export function coursePlan(
     },
     levels,
   }
+}
+
+/**
+ * Leçons du cours que l'élève a déjà ouvertes (une ligne de progression existe).
+ */
+export async function openedLessonIds(userId: number, course: Course) {
+  const ids: number[] = []
+  for (const level of course.levels) {
+    for (const lesson of level.lessons) {
+      ids.push(lesson.id)
+    }
+  }
+  const opened = new Set<number>()
+  if (ids.length === 0) {
+    return opened
+  }
+  const rows = await db
+    .from('user_progress')
+    .where('user_id', userId)
+    .whereIn('lesson_id', ids)
+    .select('lesson_id')
+  for (const row of rows) {
+    opened.add(row.lesson_id)
+  }
+  return opened
 }

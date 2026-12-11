@@ -5,7 +5,7 @@ import User from '#models/user'
 import { BrowserSession, SESSION_COOKIE } from '#tests/helpers/browser_session'
 import { createAdmin, isolateEachTest, PASSWORD, signupPayload } from '#tests/helpers/auth'
 import { findLessonId, seedCatalogue } from '#tests/helpers/catalogue'
-import { buildAnswers, seedQuizCourse } from '#tests/helpers/quiz'
+import { seedQuizCourse, takeQuiz } from '#tests/helpers/quiz'
 import {
   type FakeMails,
   lastCode,
@@ -51,8 +51,7 @@ test.group('Compte | suppression', (group) => {
     const browser = new BrowserSession(client)
     await loginRemembered(browser)
     await browser.post('/api/courses/html/enroll')
-    const { answers } = await buildAnswers(lessonId)
-    const quiz = await browser.post(`/api/lessons/${lessonId}/quiz`, { answers })
+    const { response: quiz } = await takeQuiz(browser, lessonId)
     quiz.assertStatus(200)
     await browser.post('/api/auth/password/forgot', { email: 'awa@yekola.dev' })
     const before = await rowsOf(user.id)

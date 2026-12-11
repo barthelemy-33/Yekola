@@ -70,6 +70,23 @@ export const exerciseUserThrottle = limiter.define('exercise_user', (ctx) => {
   return limiter.allowRequests(10).every('1 minute').usingKey(key)
 })
 
+/**
+ * QCM question par question : un QCM de 8 questions avec ses reprises fait
+ * une vingtaine d'envois. 60 par minute et par élève laisse de la marge,
+ * 300 par minute et par IP (salle de classe, cybercafé).
+ */
+export const quizUserThrottle = limiter.define('quiz_user', (ctx) => {
+  let key = `ip_${ctx.request.ip()}`
+  if (ctx.auth.user) {
+    key = `user_${ctx.auth.user.id}`
+  }
+  return limiter.allowRequests(60).every('1 minute').usingKey(key)
+})
+
+export const quizIpThrottle = limiter.define('quiz_ip', (ctx) => {
+  return limiter.allowRequests(300).every('1 minute').usingKey(`ip_${ctx.request.ip()}`)
+})
+
 export const exerciseIpThrottle = limiter.define('exercise_ip', (ctx) => {
   return limiter.allowRequests(100).every('1 minute').usingKey(`ip_${ctx.request.ip()}`)
 })

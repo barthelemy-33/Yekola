@@ -6,7 +6,7 @@ import UserProgress from '#models/user_progress'
 import { BrowserSession } from '#tests/helpers/browser_session'
 import { createAdmin, createUser, isolateEachTest, login } from '#tests/helpers/auth'
 import { enrollInDb, findLessonId } from '#tests/helpers/catalogue'
-import { buildAnswers } from '#tests/helpers/quiz'
+import { takeQuiz } from '#tests/helpers/quiz'
 import { syncSample } from '#tests/helpers/content'
 import { recordQuestionStats } from '#services/quiz_question_stats'
 
@@ -121,12 +121,10 @@ test.group('Admin | statistiques d’apprentissage', (group) => {
     await login(browser, 'awa@yekola.dev')
 
     // 2 erreurs sur 5, puis un sans-faute
-    const failed = await buildAnswers(intro, 2)
-    const first = await browser.post(`/api/lessons/${intro}/quiz`, { answers: failed.answers })
-    first.assertStatus(200)
-    const passed = await buildAnswers(intro, 0)
-    const second = await browser.post(`/api/lessons/${intro}/quiz`, { answers: passed.answers })
-    second.assertStatus(200)
+    const first = await takeQuiz(browser, intro, 2)
+    first.response.assertStatus(200)
+    const second = await takeQuiz(browser, intro, 0)
+    second.response.assertStatus(200)
 
     const counters = await db.from('quiz_question_stats').orderBy('quiz_question_id')
     assert.lengthOf(counters, 5)
