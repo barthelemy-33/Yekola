@@ -28,7 +28,7 @@ export default class EmailCodeNotification extends BaseMail {
     }
 
     this.message
-      .to(this.user.email)
+      .to(this.user.accountEmail)
       .subject(i18n.t(`emails.${this.purpose}.subject`, data))
       .text(i18n.t(`emails.${this.purpose}.text`, data))
   }

@@ -35,6 +35,18 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
     return this.role === 'admin'
   }
 
+  /**
+   * Email d'un vrai compte. Un invité n'en a pas : les routes du compte et
+   * les emails lui sont refusés avant d'arriver ici (middleware auth). Si
+   * ça arrivait quand même, on échoue plutôt que d'écrire à « null ».
+   */
+  get accountEmail(): string {
+    if (!this.email) {
+      throw new Error(`Compte ${this.id} sans email (invité ?)`)
+    }
+    return this.email
+  }
+
   get emailVerified() {
     return Boolean(this.emailVerifiedAt)
   }

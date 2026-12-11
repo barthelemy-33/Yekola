@@ -6,7 +6,8 @@ L'interface et les cours sont disponibles en français et en anglais. Le MVP ne 
 
 ## Fonctionnement général
 
-- Compte obligatoire. 4 questions d'onboarding personnalisées à Yekola, facultatives : objectif, expérience en code, temps par jour, comment l'utilisateur a connu Yekola.
+- Compte obligatoire après 2 leçons. Un visiteur peut commencer sans compte (« Continuer sur le navigateur ») : l'api lui crée un compte invité, relié à son navigateur, qui peut suivre 2 leçons au total, tous cours confondus (contrôlé par le serveur), et faire l'onboarding. Après la 1re leçon : « Créer un profil » ou « Plus tard » ; après la 2e, le compte est obligatoire pour continuer. À l'inscription, le compte invité devient un vrai compte et garde sa progression ; à la connexion à un compte existant, sa progression y est fusionnée. Pas d'exercices de code ni d'emails pour un invité. Les réponses des invités comptent dans les stats par question (première réponse seulement). Les invités inactifs depuis 30 jours sont supprimés.
+- 4 questions d'onboarding personnalisées à Yekola, facultatives : objectif, expérience en code, temps par jour, comment l'utilisateur a connu Yekola.
 - Progression verrouillée : on ne peut pas passer à l'étape suivante sans avoir terminé la précédente.
 - Rôles : utilisateur et admin. Le rôle admin ne peut jamais être attribué via l'inscription ou l'API, seulement à la main en base. Un tableau de bord admin (statistiques) viendra après le MVP.
 

@@ -162,3 +162,18 @@ export const confirmationCodeUserThrottle = limiter.define('confirmation_code_us
 export const confirmationCodeIpThrottle = limiter.define('confirmation_code_ip', (ctx) => {
   return limiter.allowRequests(10).every('1 hour').usingKey(`confirm_code_ip_${ctx.request.ip()}`)
 })
+
+/**
+ * Création de comptes invités (« Continuer sur le navigateur »), par IP :
+ * 20 par heure et 60 par jour. Seuils larges : une salle de classe ou un
+ * cybercafé partage souvent la même IP, et un réseau mobile aussi.
+ * Un robot qui crée des invités en boucle est arrêté vite ; les invités
+ * inactifs sont supprimés après 30 jours (`node ace guests:prune`).
+ */
+export const guestHourlyIpThrottle = limiter.define('guest_ip_hour', (ctx) => {
+  return limiter.allowRequests(20).every('1 hour').usingKey(`ip_${ctx.request.ip()}`)
+})
+
+export const guestDailyIpThrottle = limiter.define('guest_ip_day', (ctx) => {
+  return limiter.allowRequests(60).every('1 day').usingKey(`ip_${ctx.request.ip()}`)
+})

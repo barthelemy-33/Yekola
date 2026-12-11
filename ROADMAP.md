@@ -75,6 +75,36 @@ exercices, un niveau validé compte entièrement), l'étape suivante (`next`) et
 - L'ancienne route `POST /api/lessons/:id/quiz` (QCM corrigé d'un bloc) est
   supprimée.
 
+### Comptes invités (parcours d'entrée)
+
+- `POST /api/guests` (`{ locale? }`, CSRF) : crée un compte invité (`users`
+  avec `is_guest`, sans nom, email ni mot de passe) et ouvre sa session avec
+  « se souvenir de moi ». `201` ; `200` si la session est déjà un invité ;
+  `409 E_ALREADY_LOGGED_IN` pour un vrai compte. Limites par IP : 20 par
+  heure, 60 par jour.
+- Le middleware `auth()` refuse les invités (`403 E_ACCOUNT_REQUIRED`) ;
+  `auth({ guests: true })` les accepte, seulement sur : `me`, `logout`,
+  `onboarding`, `account/locale`, inscription à un cours, lecture d'une leçon
+  et son QCM.
+- **2 leçons au total par invité**, tous cours confondus : une leçon prend
+  une place à la première lecture ou au premier QCM (verrou sur la ligne de
+  l'invité). Au-delà : `403 E_ACCOUNT_REQUIRED` (message « Tu as fait tes
+  2 leçons d'essai… »). Le cadenas et l'inscription au cours passent avant.
+- `POST /api/auth/signup` depuis une session invité : l'invité devient le
+  compte (même id), garde tout ; `created_at` devient la date d'inscription,
+  `guest_started_at` reste. Deux inscriptions simultanées : la seconde reçoit
+  le `422` habituel (email déjà pris), plus de `500`.
+- `POST /api/auth/login` et Google depuis une session invité : fusion dans le
+  compte (inscriptions ajoutées, meilleur score, essais additionnés, première
+  réussite, onboarding repris si le compte ne l'a pas fait), puis l'invité
+  est supprimé. Google sans compte existant : l'invité devient le compte.
+- `GET /api/auth/me` renvoie `isGuest`.
+- `last_active_at` mis à jour au plus une fois par heure ;
+  `node ace guests:prune [--days=30]` supprime les invités inactifs.
+- Stats admin : `guests` (invités actuels, commencés et convertis sur 30
+  jours, taux de conversion). Comptes, inscriptions, onboarding et cours
+  excluent les invités ; QCM et questions les comprennent.
+
 ### Vérification de toute la chaîne de publication
 
 Le service vérifie que **toute la chaîne** est publiée : cours, niveau et leçon
@@ -417,34 +447,27 @@ Corrections de sécurité de cette étape :
 - **Page Démo** (`/demo`, développement seulement) : à retirer quand les vrais
   écrans existeront, avec ses textes `demo.*` (encore présents dans le build).
 
-- **Nouveau parcours d'entrée (décidé, à faire après F4)** : remplace l'ancienne
-  note « découverte sans compte ».
-  - **Page d'accueil (landing)** qui explique Yekola, avec « Continuer sur le
-    navigateur », et plus tard « Installer l'app » (ne marchera vraiment
-    qu'avec la PWA, en F7).
-  - Un nouvel élève fait l'**onboarding**, **choisit un cours** et fait la
-    **première leçon sans compte**. Les réponses d'onboarding et la
-    progression sont gardées dans le navigateur, puis enregistrées à
-    l'inscription.
-  - À la fin de la première leçon : écran « C'est le moment de créer ton
-    profil » avec « Créer un profil » et « Plus tard » (c'est l'écran de fin de
-    leçon, voir `docs/design.md`, « Leçon : retours et animations »).
-  - S'il choisit « Plus tard », il peut faire **encore une leçon**. À la
-    deuxième leçon, le compte devient obligatoire pour continuer ; sinon sa
-    progression (gardée seulement dans le navigateur) est perdue.
-  - Pas d'exercices de code sans compte.
-  - **Dès F3 et F4** : les pages du catalogue, du chemin d'un cours et de la
-    leçon ne sont pas réservées aux comptes. Elles savent s'afficher pour un
-    visiteur (leçons 1 et 2 ouvertes, le reste verrouillé) même si l'API ne le
-    permet pas encore.
-  - Côté API, il faudra : des routes publiques limitées aux deux premières
-    leçons d'un cours, une correction du QCM sans sauvegarde (les bonnes
-    réponses ne partent toujours pas vers le navigateur), des limites par IP,
-    et des champs facultatifs `onboarding` et `progress` dans
-    `POST /api/auth/signup` (progression vérifiée par le serveur, pas crue sur
-    parole).
-  - Quand on le fera : mettre à jour la règle « Compte obligatoire » de
-    CLAUDE.md.
+- **Nouveau parcours d'entrée (décidé après F4)** : landing → « Continuer sur
+  le navigateur » → onboarding → choix d'un cours → leçons sans compte.
+  - **Compte invité côté serveur** (pas de progression dans le navigateur) :
+    `POST /api/guests` crée une ligne `users` avec `is_guest`, sans email ni
+    mot de passe, reliée au navigateur par la session (« se souvenir de moi »).
+    Tout le code existant (inscription au cours, QCM, progression) sert tel
+    quel, et le serveur reste le seul arbitre.
+  - **2 leçons au total par invité, tous cours confondus**, contrôlé par le
+    serveur (`403 E_ACCOUNT_REQUIRED` au-delà). Après la 1re : « Créer un
+    profil » ou « Plus tard » ; après la 2e, compte obligatoire.
+  - Les invités sont refusés par défaut (`auth()`) ; seules quelques routes
+    les acceptent explicitement (`auth({ guests: true })`). Pas d'exercices de
+    code, pas d'emails, pas de réglages du compte.
+  - Inscription depuis une session invité (email ou Google) : l'invité devient
+    un vrai compte, sur la même ligne. Connexion à un compte existant : la
+    progression de l'invité y est fusionnée, puis l'invité est supprimé.
+  - Les réponses des invités comptent dans les stats par question (première
+    réponse seulement) ; les stats admin donnent à part le nombre d'invités
+    et le taux de conversion.
+  - Limites par IP sur la création d'invités ; `node ace guests:prune`
+    supprime les invités inactifs depuis 30 jours.
 
 - **Chemin d'un cours, à compléter avec F4** : le plan du cours
   (`GET /api/courses/:slug`) donne maintenant `stepsCount` et `started` pour
@@ -576,7 +599,7 @@ Corrections de sécurité de cette étape :
 - [x] F2 : compte (inscription, connexion email et Google, mot de passe oublié, onboarding, vérification de l'email avec bandeau sans blocage), code `E_INVALID_CREDENTIALS` dans l'API, tests Playwright à part (`npm run test:e2e`, base `yekola_e2e`)
 - [x] F3 : catalogue et chemin d'un cours (pages ouvertes aux visiteurs pour la suite)
 - [x] F4 : lecteur de leçon et QCM, avec retours et animations (barre de retour, « Explique ma réponse », questions ratées reprises, écran de fin, 3 sons)
-- [ ] Nouveau parcours d'entrée, après F4 : landing, onboarding et 1re leçon sans compte, « Créer un profil / Plus tard », compte obligatoire à la 2e leçon
+- [ ] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon
 - [ ] F5 : exercice avec éditeur
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
@@ -593,6 +616,8 @@ Corrections de sécurité de cette étape :
 - [ ] Hébergement, nom de domaine, HTTPS, sauvegardes de la base, variables d'environnement, surveillance des erreurs
 - [ ] `npm run audit:prod` avant chaque déploiement (QuickJS en priorité)
 - [ ] Revoir les limites par IP (réseaux partagés : cybercafés, réseaux mobiles) et `trustProxy` derrière le reverse proxy
+- [ ] Page de politique de confidentialité, liée depuis la landing (exigée pour la validation de la connexion Google)
+- [ ] Tâche planifiée quotidienne `node ace guests:prune` (invités inactifs depuis 30 jours)
 - [ ] Faire les trois cours comme un élève et noter tout ce qui est confus ou faux
 - [ ] 10 à 20 premiers utilisateurs, retours, corrections
 

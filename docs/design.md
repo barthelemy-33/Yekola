@@ -143,10 +143,11 @@ sans-serif`), 16 px minimum pour le texte courant.
 ### Parcours
 
 ```
-Visiteur ─► Landing (explique Yekola, « Continuer sur le navigateur », après F4)
-   │          └─► Onboarding ─► choix d'un cours ─► 1re leçon sans compte
+Visiteur ─► Landing (explique Yekola, « Continuer sur le navigateur »)
+   │          └─► compte invité (serveur) ─► Onboarding ─► choix d'un cours ─► 1re leçon
    │                 └─► « C'est le moment de créer ton profil » : Créer un profil / Plus tard
-   │                        └─► (Plus tard) 2e leçon, puis compte obligatoire pour continuer
+   │                        └─► (Plus tard) 2e leçon (2 au total, tous cours confondus),
+   │                            puis compte obligatoire pour continuer
    └─► Inscription / Connexion (email ou Google)
           └─► Onboarding (4 questions, « Passer » possible)
                  └─► Catalogue ─► Chemin du cours ─► Leçon ─► QCM

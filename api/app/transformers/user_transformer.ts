@@ -14,6 +14,7 @@ export default class UserTransformer extends BaseTransformer<User> {
     ])
     return {
       ...fields,
+      isGuest: this.resource.isGuest,
       emailVerified: this.resource.emailVerified,
       hasPassword: this.resource.hasPassword,
       googleLinked: this.resource.googleLinked,

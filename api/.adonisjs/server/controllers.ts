@@ -13,6 +13,7 @@ export const controllers = {
   Enrollments: () => import('#controllers/enrollments_controller'),
   Exercises: () => import('#controllers/exercises_controller'),
   Google: () => import('#controllers/google_controller'),
+  Guests: () => import('#controllers/guests_controller'),
   Lessons: () => import('#controllers/lessons_controller'),
   Onboarding: () => import('#controllers/onboarding_controller'),
   Passwords: () => import('#controllers/passwords_controller'),

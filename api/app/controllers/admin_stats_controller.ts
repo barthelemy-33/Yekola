@@ -4,6 +4,7 @@ import {
   mostFailedQuizzes,
   mostMissedQuestions,
   signupsPerWeek,
+  guestStats,
 } from '#services/admin_stats'
 import {
   ONBOARDING_DAILY_MINUTES,
@@ -32,7 +33,12 @@ async function distribution(
     result.counts[String(value)] = 0
   }
 
-  const rows = await db.from('users').select(column).count('* as total').groupBy(column)
+  const rows = await db
+    .from('users')
+    .where('is_guest', false)
+    .select(column)
+    .count('* as total')
+    .groupBy(column)
   for (const row of rows) {
     const value = row[column]
     if (value === null) {
@@ -45,7 +51,9 @@ async function distribution(
 }
 
 /**
- * Statistiques du tableau de bord admin.
+ * Statistiques du tableau de bord admin. Les chiffres des élèves (comptes,
+ * inscriptions, onboarding, cours) excluent les invités, comptés à part
+ * dans `guests`. Les stats de QCM et de questions les comprennent.
  *
  * ⚠️ Uniquement des chiffres agrégés : jamais d'email, de nom ni
  * d'identifiant d'utilisateur dans la réponse.
@@ -60,6 +68,7 @@ export default class AdminStatsController {
         db.raw("count(*) filter (where created_at >= now() - interval '30 days')::int as last30"),
         db.raw('count(onboarding_completed_at)::int as onboarding_completed')
       )
+      .where('is_guest', false)
       .first()
 
     /**
@@ -69,7 +78,7 @@ export default class AdminStatsController {
     const perDay = await db.rawQuery(`
       select to_char(days.day, 'YYYY-MM-DD') as date, count(users.id)::int as count
       from generate_series(current_date - 29, current_date, interval '1 day') as days(day)
-      left join users on users.created_at::date = days.day::date
+      left join users on users.created_at::date = days.day::date and not users.is_guest
       group by days.day
       order by days.day
     `)
@@ -89,6 +98,7 @@ export default class AdminStatsController {
         },
         signupsPerDay,
         signupsPerWeek: await signupsPerWeek(),
+        guests: await guestStats(),
         ...(await coursesAndDropOffs()),
         failedQuizzes: await mostFailedQuizzes(),
         missedQuestions: await mostMissedQuestions(),
