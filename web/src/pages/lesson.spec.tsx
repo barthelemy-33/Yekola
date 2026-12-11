@@ -172,6 +172,8 @@ beforeEach(() => {
         },
         connect: () => {},
       }
+    }    createBiquadFilter() {
+      return { type: '', frequency: { value: 0 }, connect: () => {} }
     }
   }
   vi.stubGlobal(

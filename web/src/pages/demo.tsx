@@ -11,11 +11,10 @@ import { NoConnection } from '../components/no_connection.tsx'
 import { SkeletonCard } from '../components/skeleton.tsx'
 import { Spinner } from '../components/spinner.tsx'
 import { IconMoon, IconSun } from '../components/icons.tsx'
-import { SoundLab } from '../components/demo/sound_lab.tsx'
 
 /**
  * Page de vérification visuelle, en développement seulement (/demo) :
- * couleurs, thème, langue, animations de chargement, appel à l'API, sons.
+ * couleurs, thème, langue, animations de chargement, appel à l'API.
  * À retirer quand les vrais écrans existeront.
  */
 
@@ -156,8 +155,6 @@ export default function Demo() {
           Barre de progression : ouvrir une page lente (1,5 s)
         </Link>
       </section>
-
-      <SoundLab />
     </main>
   )
 }
