@@ -12,6 +12,7 @@ import {
   loginWithGoogle,
   unlinkGoogle,
   type GoogleProfile,
+  type GuestOrigin,
 } from '#services/google_accounts'
 import { googleRedirectValidator } from '#validators/user'
 
@@ -24,6 +25,8 @@ type GoogleIntent = {
   remember: boolean
   lang: Language | null
   userId: number | null
+  /** Invité connecté au départ vers Google (parcours d'entrée), sinon null. */
+  guestId: number | null
 }
 
 const INTENT_KEY = 'google_intent'
@@ -45,6 +48,15 @@ function frontUrl(mode: GoogleIntent['mode'], code: string | null) {
     params.set('status', 'ok')
   }
   return `${FRONT_RESULT_PATH}?${params.toString()}`
+}
+
+/** Id de l'invité connecté, ou null (visiteur ou vrai compte). */
+function guestIdOf(ctx: HttpContext) {
+  const user = ctx.auth.user
+  if (user && user.isGuest) {
+    return user.id
+  }
+  return null
 }
 
 export function googleEnabled() {
@@ -70,6 +82,7 @@ export default class GoogleController {
       remember: remember === true,
       lang: chosenLang,
       userId: null,
+      guestId: guestIdOf(ctx),
     }
     ctx.session.put(INTENT_KEY, intent)
     return ctx.ally.use('google').redirect()
@@ -88,6 +101,7 @@ export default class GoogleController {
       remember: false,
       lang: null,
       userId: ctx.auth.getUserOrFail().id,
+      guestId: null,
     }
     ctx.session.put(INTENT_KEY, intent)
     return ctx.ally.use('google').redirect()
@@ -157,7 +171,13 @@ export default class GoogleController {
         locale = (i18nManager.getSupportedLocaleFor(ctx.request.languages()) ??
           i18nManager.defaultLocale) as Language
       }
-      const user = await loginWithGoogle(profile, locale)
+      // Invité encore connecté au retour (même invité qu'au départ) : il
+      // devient le compte Google, ou sa progression rejoint le compte trouvé.
+      let guest: GuestOrigin | null = null
+      if (intent.guestId !== null && guestIdOf(ctx) === intent.guestId) {
+        guest = { id: intent.guestId, locale: intent.lang }
+      }
+      const user = await loginWithGoogle(profile, locale, guest)
       await startSession(ctx, user, intent.remember)
       return ctx.response.redirect(frontUrl('login', null))
     } catch (error) {

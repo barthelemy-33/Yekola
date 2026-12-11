@@ -347,18 +347,24 @@ export class UserProgressSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'emailVerifiedAt', 'fullName', 'id', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'sessionVersion', 'updatedAt'] as const
+  static $columns = ['createdAt', 'email', 'emailVerifiedAt', 'fullName', 'guestStartedAt', 'id', 'isGuest', 'lastActiveAt', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'sessionVersion', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
-  declare email: string
+  declare email: string | null
   @column.dateTime()
   declare emailVerifiedAt: DateTime | null
   @column()
-  declare fullName: string
+  declare fullName: string | null
+  @column.dateTime()
+  declare guestStartedAt: DateTime | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare isGuest: boolean
+  @column.dateTime()
+  declare lastActiveAt: DateTime | null
   @column()
   declare locale: Language
   @column.dateTime()

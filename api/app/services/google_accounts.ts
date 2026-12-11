@@ -4,6 +4,7 @@ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import User from '#models/user'
 import type { Language } from '#types/content'
 import { closeAllSessions } from '#services/sessions'
+import { convertGuest, mergeGuestInto } from '#services/guests'
 
 /**
  * Profil renvoyé par Google, réduit à ce dont on a besoin.
@@ -105,53 +106,59 @@ async function takeOverUnverifiedAccount(trx: TransactionClientContract, user: U
 }
 
 /**
+ * Session invité au moment de la connexion Google : `id` de l'invité, et la
+ * langue choisie pour le compte (null : garder celle de l'invité).
+ */
+export type GuestOrigin = { id: number; locale: Language | null }
+
+/**
  * Connexion avec Google : trouve, relie ou crée le compte Yekola.
  * Le profil doit avoir un email confirmé par Google (vérifié avant).
+ *
+ * Depuis une session invité (`guest`) : un compte trouvé reçoit la
+ * progression de l'invité (fusion) ; sinon l'invité devient le compte.
+ * Tout se fait dans la même transaction.
  */
-export async function loginWithGoogle(profile: GoogleProfile, locale: Language) {
+export async function loginWithGoogle(
+  profile: GoogleProfile,
+  locale: Language,
+  guest: GuestOrigin | null = null
+) {
   const user = await withRetry(async (trx) => {
-    // 1. Compte Google déjà relié : on connecte ce compte
-    const identity = await findIdentity(trx, profile)
-    if (identity) {
-      await trx.from('user_identities').where('id', identity.id).update({
-        email: profile.email.toLowerCase(),
-        email_verified: profile.emailVerified,
-        updated_at: DateTime.now().toJSDate(),
-      })
-      return User.findOrFail(identity.user_id, { client: trx })
+    const found = await findOrLinkAccount(trx, profile)
+    if (found) {
+      if (guest) {
+        await mergeGuestInto(trx, guest.id, found.id)
+      }
+      return found
     }
 
-    // 2. Compte Yekola avec le même email : on relie
+    // 3. Aucun compte : l'invité devient le compte, ou on le crée.
+    // Sans mot de passe, email déjà vérifié.
     const email = profile.email.toLowerCase()
-    const existing = await User.query({ client: trx }).where('email', email).forUpdate().first()
-    if (existing) {
-      const otherGoogle = await findGoogleOf(trx, existing.id)
-      if (otherGoogle) {
-        if (existing.emailVerifiedAt) {
-          // Le compte est déjà relié à un autre compte Google
-          throw new GoogleAccountError('E_GOOGLE_ACCOUNT_HAS_GOOGLE')
-        }
-        // Email jamais prouvé : quelqu'un a pu le mettre sur son compte puis
-        // relier son propre Google. Son identité Google est retirée.
-        await trx.from('user_identities').where('id', otherGoogle.id).delete()
+    let created: User | null = null
+    if (guest) {
+      created = await convertGuest(
+        guest.id,
+        { fullName: displayName(profile), email, password: null, locale: guest.locale },
+        trx
+      )
+      if (created) {
+        created.emailVerifiedAt = DateTime.now()
+        await created.save()
       }
-      await insertIdentity(trx, existing.id, profile)
-      if (!existing.emailVerifiedAt) {
-        await takeOverUnverifiedAccount(trx, existing)
-      }
-      return existing
     }
-
-    // 3. Aucun compte : on le crée, sans mot de passe, email déjà vérifié
-    const created = await User.create(
-      {
-        fullName: displayName(profile),
-        email,
-        locale,
-        emailVerifiedAt: DateTime.now(),
-      },
-      { client: trx }
-    )
+    if (!created) {
+      created = await User.create(
+        {
+          fullName: displayName(profile),
+          email,
+          locale,
+          emailVerifiedAt: DateTime.now(),
+        },
+        { client: trx }
+      )
+    }
     await insertIdentity(trx, created.id, profile)
     return created
   })
@@ -159,6 +166,49 @@ export async function loginWithGoogle(profile: GoogleProfile, locale: Language) 
   // Valeurs à jour (session_version, mot de passe retiré, rôle par défaut…)
   await user.refresh()
   return user
+}
+
+/**
+ * Cas 1 et 2 de la connexion Google : compte déjà relié à ce Google, ou
+ * compte Yekola avec le même email (relié maintenant). Null sinon.
+ */
+async function findOrLinkAccount(
+  trx: TransactionClientContract,
+  profile: GoogleProfile
+): Promise<User | null> {
+  // 1. Compte Google déjà relié : on connecte ce compte
+  const identity = await findIdentity(trx, profile)
+  if (identity) {
+    await trx.from('user_identities').where('id', identity.id).update({
+      email: profile.email.toLowerCase(),
+      email_verified: profile.emailVerified,
+      updated_at: DateTime.now().toJSDate(),
+    })
+    return User.findOrFail(identity.user_id, { client: trx })
+  }
+
+  // 2. Compte Yekola avec le même email : on relie
+  const email = profile.email.toLowerCase()
+  const existing = await User.query({ client: trx }).where('email', email).forUpdate().first()
+  if (existing) {
+    const otherGoogle = await findGoogleOf(trx, existing.id)
+    if (otherGoogle) {
+      if (existing.emailVerifiedAt) {
+        // Le compte est déjà relié à un autre compte Google
+        throw new GoogleAccountError('E_GOOGLE_ACCOUNT_HAS_GOOGLE')
+      }
+      // Email jamais prouvé : quelqu'un a pu le mettre sur son compte puis
+      // relier son propre Google. Son identité Google est retirée.
+      await trx.from('user_identities').where('id', otherGoogle.id).delete()
+    }
+    await insertIdentity(trx, existing.id, profile)
+    if (!existing.emailVerifiedAt) {
+      await takeOverUnverifiedAccount(trx, existing)
+    }
+    return existing
+  }
+
+  return null
 }
 
 /**

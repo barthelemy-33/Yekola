@@ -89,6 +89,7 @@ test.group('Admin | statistiques', (group) => {
       'users',
       'signupsPerDay',
       'signupsPerWeek',
+      'guests',
       'courses',
       'dropOffs',
       'failedQuizzes',

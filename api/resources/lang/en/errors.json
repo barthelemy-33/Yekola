@@ -33,5 +33,8 @@
   "E_WRONG_PASSWORD": "Wrong password.",
   "E_NO_PASSWORD": "Your account has no password yet: create one with the code sent by email (“Forgot password”).",
   "E_USE_PASSWORD": "Your account has a password: confirm with it.",
-  "E_ADMIN_ACCOUNT": "An administrator account cannot be deleted from the app."
+  "E_ADMIN_ACCOUNT": "An administrator account cannot be deleted from the app.",
+  "E_ACCOUNT_REQUIRED": "Create your profile to continue.",
+  "E_GUEST_LESSON_LIMIT": "You have done your 2 trial lessons: create your profile to continue.",
+  "E_ALREADY_LOGGED_IN": "You are already logged in."
 }

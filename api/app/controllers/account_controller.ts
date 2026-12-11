@@ -140,7 +140,7 @@ export default class AccountController {
       return response.unprocessableEntity(apiError(i18n, problem, problem))
     }
 
-    const oldEmail = user.email
+    const oldEmail = user.accountEmail
     try {
       await db.transaction(async (trx) => {
         user.useTransaction(trx)
@@ -196,7 +196,7 @@ export default class AccountController {
 
     await keepCurrentSession(ctx, user)
     await mail.sendLater(
-      new AccountNotice(user.email, user.locale, user.fullName ?? '', 'password_changed')
+      new AccountNotice(user.accountEmail, user.locale, user.fullName ?? '', 'password_changed')
     )
 
     return { message: i18n.t('messages.passwordUpdated') }
@@ -219,7 +219,8 @@ export default class AccountController {
       return response.unprocessableEntity(apiError(i18n, problem, problem))
     }
 
-    const { email, locale, fullName } = user
+    const { locale, fullName } = user
+    const email = user.accountEmail
     await auth.use('web').logout()
     await user.delete()
     await mail.sendLater(new AccountNotice(email, locale, fullName ?? '', 'account_deleted'))

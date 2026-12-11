@@ -33,5 +33,8 @@
   "E_WRONG_PASSWORD": "Mot de passe incorrect.",
   "E_NO_PASSWORD": "Ton compte n’a pas encore de mot de passe : crée-le avec le code reçu par email (« Mot de passe oublié »).",
   "E_USE_PASSWORD": "Ton compte a un mot de passe : confirme avec lui.",
-  "E_ADMIN_ACCOUNT": "Un compte administrateur ne peut pas être supprimé depuis l’application."
+  "E_ADMIN_ACCOUNT": "Un compte administrateur ne peut pas être supprimé depuis l’application.",
+  "E_ACCOUNT_REQUIRED": "Crée ton profil pour continuer.",
+  "E_GUEST_LESSON_LIMIT": "Tu as fait tes 2 leçons d’essai : crée ton profil pour continuer.",
+  "E_ALREADY_LOGGED_IN": "Tu es déjà connecté."
 }

@@ -30,7 +30,7 @@ export async function signupsPerWeek() {
       date_trunc('week', current_date),
       interval '1 week'
     ) as weeks(week)
-    left join users on date_trunc('week', users.created_at) = weeks.week
+    left join users on date_trunc('week', users.created_at) = weeks.week and not users.is_guest
     group by weeks.week
     order by weeks.week
   `)
@@ -71,8 +71,11 @@ export async function coursesAndDropOffs() {
   for (const course of courses) {
     const enrollments = await db
       .from('enrollments')
-      .select('user_id', 'last_activity_at')
-      .where('course_id', course.id)
+      .select('enrollments.user_id', 'enrollments.last_activity_at')
+      .join('users', 'users.id', 'enrollments.user_id')
+      .where('enrollments.course_id', course.id)
+      // Les invités sont comptés à part (guestStats)
+      .where('users.is_guest', false)
     const userIds: number[] = []
     for (const enrollment of enrollments) {
       userIds.push(enrollment.user_id)
@@ -133,7 +136,39 @@ export async function coursesAndDropOffs() {
 }
 
 /**
- * QCM les plus ratés, par leçon. Les essais ratés sont estimés à partir de
+ * Comptes invités (parcours d'entrée), à part des élèves :
+ * - current : invités aujourd'hui (pas encore inscrits ni supprimés) ;
+ * - startedLast30Days : comptes commencés comme invités ces 30 jours ;
+ * - convertedLast30Days : parmi eux, ceux qui ont créé leur compte ;
+ * - conversionRate : converted / started, en %.
+ * Sur 30 jours, comme la suppression des invités inactifs : un invité de
+ * cette période n'a pas encore pu être supprimé. Un invité fusionné dans un
+ * compte existant (connexion) disparaît des deux nombres.
+ */
+export async function guestStats() {
+  const row = await db
+    .from('users')
+    .select(
+      db.raw('count(*) filter (where is_guest)::int as current'),
+      db.raw(
+        "count(*) filter (where guest_started_at >= now() - interval '30 days')::int as started"
+      ),
+      db.raw(
+        "count(*) filter (where not is_guest and guest_started_at >= now() - interval '30 days')::int as converted"
+      )
+    )
+    .first()
+  return {
+    current: row.current,
+    startedLast30Days: row.started,
+    convertedLast30Days: row.converted,
+    conversionRate: percent(row.converted, row.started),
+  }
+}
+
+/**
+ * QCM les plus ratés, par leçon (invités compris : c'est la qualité du
+ * contenu qu'on mesure, comme les stats par question). Les essais ratés sont estimés à partir de
  * la progression : essais au total moins élèves qui ont réussi.
  */
 export async function mostFailedQuizzes() {

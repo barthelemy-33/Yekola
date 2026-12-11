@@ -6,11 +6,18 @@ import { loadAccount } from '#services/account'
 import { loginFailuresLimiter } from '#start/limiter'
 import { startSession } from '#services/sessions'
 import { sendEmailCode } from '#services/email_code_sender'
+import { convertGuest, mergeGuestInto } from '#services/guests'
+import db from '@adonisjs/lucid/services/db'
+
+const UNIQUE_VIOLATION = '23505'
 
 export default class AuthController {
   /**
    * Inscription : crée le compte, ouvre la session et envoie le code de
    * vérification de l'email.
+   *
+   * Depuis une session invité : l'invité devient ce compte (même ligne) et
+   * garde son onboarding, ses cours et sa progression.
    */
   async signup(ctx: HttpContext) {
     const { request, response, serialize } = ctx
@@ -18,7 +25,24 @@ export default class AuthController {
       await request.validateUsing(signupValidator)
 
     // Le rôle n'est jamais lu depuis la requête : la base met 'user' par défaut.
-    const user = await User.create({ fullName, email, password, locale: locale ?? 'fr' })
+    let user: User | null = null
+    try {
+      const current = ctx.auth.user
+      if (current && current.isGuest) {
+        user = await convertGuest(current.id, { fullName, email, password, locale: locale ?? null })
+      }
+      if (!user) {
+        user = await User.create({ fullName, email, password, locale: locale ?? 'fr' })
+      }
+    } catch (error) {
+      // Deux inscriptions simultanées avec le même email : la seconde bute
+      // sur la contrainte d'unicité après la validation. On valide à nouveau :
+      // l'email est maintenant pris, d'où la réponse 422 habituelle.
+      if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
+        await request.validateUsing(signupValidator)
+      }
+      throw error
+    }
     // Recharge les valeurs par défaut posées par la base (role…)
     await user.refresh()
     await startSession(ctx, user, rememberMe === true)
@@ -31,6 +55,8 @@ export default class AuthController {
 
   /**
    * Connexion : vérifie l'email et le mot de passe puis ouvre la session.
+   * Depuis une session invité : la progression de l'invité est fusionnée
+   * dans le compte, puis l'invité est supprimé.
    */
   async login(ctx: HttpContext) {
     const { request, serialize } = ctx
@@ -46,6 +72,13 @@ export default class AuthController {
     })
     if (throttleError) {
       throw throttleError
+    }
+
+    // Connexion depuis une session invité : sa progression rejoint le compte
+    const current = ctx.auth.user
+    if (current && current.isGuest) {
+      await db.transaction((trx) => mergeGuestInto(trx, current.id, user.id))
+      await user.refresh()
     }
 
     await startSession(ctx, user, rememberMe === true)
