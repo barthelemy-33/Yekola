@@ -42,7 +42,7 @@ describe('parcours d’entrée : accueil', () => {
     await waitFor(() => expect(currentUrl(router)).toBe('/bienvenue'))
     const calls = api.callsTo('POST /guests')
     expect(calls).toHaveLength(1)
-    expect(calls[0]?.body).toEqual({ locale: 'fr' })
+    expect(calls[0]?.body).toEqual({ locale: 'fr', timezone: 'Africa/Kinshasa' })
     expect(calls[0]?.headers['X-CSRF-TOKEN']).toBe('jeton')
   })
 
@@ -58,7 +58,10 @@ describe('parcours d’entrée : accueil', () => {
     await user.click(screen.getByRole('button', { name: 'English' }))
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     await waitFor(() => expect(api.callsTo('POST /guests')).toHaveLength(1))
-    expect(api.callsTo('POST /guests')[0]?.body).toEqual({ locale: 'en' })
+    expect(api.callsTo('POST /guests')[0]?.body).toEqual({
+      locale: 'en',
+      timezone: 'Africa/Kinshasa',
+    })
   })
 
   test('trop d’invités depuis ce réseau : message de l’API, on reste sur l’accueil', async () => {

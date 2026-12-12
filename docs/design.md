@@ -135,13 +135,14 @@ sans-serif`), 16 px minimum pour le texte courant.
   - invité : « Ta progression n'est gardée que sur cet appareil », avec
     « Créer un profil » (bouton principal) et « Se connecter » (secondaire),
     qui reviennent ensuite à la page en cours (`?suite=`) ;
-  - connecté : progression du cours (pourcentage, niveau en cours), et
-    « Vérifie ton email » tant que ce n'est pas fait ;
-  - plus tard (Phase 4) : série de jours et quête du jour (liée à l'objectif
-    quotidien).
+  - connecté : progression du cours (pourcentage, niveau en cours), carte
+    « Ma série » (voir section 10), et « Vérifie ton email » tant que ce
+    n'est pas fait ;
+  - plus tard (Phase 4) : quête du jour (liée à l'objectif quotidien).
 
   Sur téléphone et tablette, ces cartes ne s'affichent pas à côté du chemin :
-  la carte visiteur apparaît en haut du chemin, les autres dans **Profil**.
+  la carte visiteur apparaît en haut du chemin, la série en une ligne
+  (« 3 jours · 120 XP », vers le profil), les autres dans **Profil**.
 
 ### Parcours
 
@@ -481,8 +482,31 @@ lumière, le score s'affiche tout de suite, et toutes les autres animations
 sont coupées (la coche est affichée déjà dessinée). Les couleurs du combo,
 la pastille, les sons et les vibrations restent.
 
-**Plus tard (Phase 4, proposé juste après le parcours d'entrée)** : série de
-jours, objectif de série (7, 14, 30 jours), XP.
+**XP et série de jours (Phase 4 avancée)** : tout est calculé par le
+serveur (voir ROADMAP) ; le front affiche seulement ce qu'il reçoit. Un
+invité ne voit ni XP ni série.
+
+- **Écran de fin, leçon réussie** : sous le score, « +15 XP » (pierre taillée
+  bleue, le nombre monte comme le score), puis la série avec l'étincelle
+  orange (`--yk-combo`) : « Série : 3 jours de suite ! » si elle vient de
+  gagner un jour (l'étincelle grandit en tournant), sinon « Série : 3 jours,
+  journée déjà faite ». Révision du jour déjà comptée : « pas de XP en
+  plus ». Objectif atteint ce jour-là : carte « Objectif atteint : 7 jours
+  de suite ! » avec « Choisir un nouvel objectif ». Rien après un QCM raté.
+- **Carte « Ma série »** (panneau de droite) : jours de suite, puis
+  « Journée faite, reviens demain ! », « Réussis une leçon aujourd'hui pour
+  garder ta série. » ou « Réussis une leçon pour démarrer ta série. » ; XP
+  total ; objectif : jauge orange « Objectif : 3 sur 7 jours », « Objectif
+  de 7 jours atteint ! », ou le lien « Choisir un objectif de série ».
+  Étincelle grise tant que la série est à 0.
+- **Profil** : « Série et XP » (série en cours, meilleure série, XP gagnés)
+  et l'objectif de série : Aucun / 7 / 14 / 30 jours, enregistré par l'API.
+  Les liens « Choisir un objectif » mènent à `/profil#objectif`.
+- Après le QCM, le compte est mis à jour avec les valeurs du serveur, sans
+  relire `/auth/me`.
+- **Icônes à nous** : étincelle (série, pas de flamme), pierre taillée (XP).
+- **Fuseau horaire** de l'appareil envoyé automatiquement à la création de
+  l'invité, à l'inscription, à la connexion et au départ vers Google.
 
 ## 11. Règles de code du front
 

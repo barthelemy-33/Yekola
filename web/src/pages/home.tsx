@@ -9,6 +9,7 @@ import { Alert } from '../components/alert.tsx'
 import { Button, buttonClass } from '../components/button.tsx'
 import { Logo } from '../components/logo.tsx'
 import { LanguageSwitch } from '../components/language_switch.tsx'
+import { deviceTimezone } from '../lib/timezone.ts'
 
 /**
  * Accueil des visiteurs (parcours d'entrée) : choix de la langue, puis
@@ -26,7 +27,10 @@ export default function Home() {
   async function continueAsGuest() {
     await run(async () => {
       try {
-        const response = await api.post<Data<User>>('/guests', { locale })
+        const response = await api.post<Data<User>>('/guests', {
+          locale,
+          timezone: deviceTimezone(),
+        })
         signIn(response.data)
       } catch (caught) {
         // Déjà connecté (autre onglet) : on relit simplement la session.

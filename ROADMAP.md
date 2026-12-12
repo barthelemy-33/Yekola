@@ -109,6 +109,44 @@ exercices, un niveau validé compte entièrement), l'étape suivante (`next`) et
   jours, taux de conversion). Comptes, inscriptions, onboarding et cours
   excluent les invités ; QCM et questions les comprennent.
 
+### XP, série de jours et objectif de série (Phase 4 avancée)
+
+Le serveur est le seul arbitre : le navigateur n'envoie jamais de XP ni de
+date, il reçoit seulement le résultat.
+
+- **XP**, gagnés à la fin d'un QCM réussi, dans la transaction qui valide la
+  leçon : 10 XP la 1re fois qu'une leçon est réussie, +5 si ce QCM est
+  parfait (100 %) ; 2 XP pour une révision réussie, une fois par leçon et
+  par jour. Un QCM raté ne rapporte rien. Table `xp_events` (index uniques :
+  pas de double comptage, même avec deux requêtes en même temps) et total
+  `users.xp_total`. Exercice (20 XP) et saut de niveau (30 XP) : en F5.
+- **Série** : un jour avec au moins une leçon réussie (révisions comprises)
+  compte. Actif hier : +1 ; déjà actif aujourd'hui : rien ; sinon : 1.
+  Affichée à 0 si le dernier jour actif est avant hier (le record reste).
+  Table `activity_days`, cache `users.streak_count/best/last_day`.
+- **Objectif de série** : 7, 14 ou 30 jours, ou aucun (`streak_goal`).
+  `goalReached` vaut vrai le jour exact où la série l'atteint.
+- **Fuseau horaire** (`users.timezone`, IANA, `Africa/Kinshasa` par défaut) :
+  le jour est celui de l'élève, calculé par le serveur au moment de
+  l'événement. Envoyé à `POST /api/guests`, à l'inscription, à la connexion
+  (avant la fusion d'un invité), au départ vers Google (`?tz=`) et par
+  `PUT /api/account/profile` ; fuseau inconnu : `422`. Un changement par
+  24 h au plus (les suivants sont ignorés), pour ne pas gagner de jours.
+- Fin du QCM : `result.rewards` = `{ xpGained, xpTotal, streak: { count,
+best, goal, extended, goalReached } }`, ou `null` (QCM raté, ou invité).
+  Gardé avec l'essai : une réponse renvoyée reçoit les mêmes récompenses.
+- `GET /api/auth/me` (et inscription, connexion) : `timezone`, `xp`, `streak`
+  (`{ count, best, goal, doneToday }`) ; `null` pour un invité.
+- `PUT /api/account/profile` : `streakGoal` (7, 14, 30 ou null) et `timezone`.
+- **Invités** : ni XP ni série. À l'inscription (même ligne) ou à la
+  connexion à un compte existant (fusion, Google compris), chaque leçon
+  d'essai réussie rapporte ses XP de réussite (10, +5 si le QCM qui l'a
+  validée était parfait). Une leçon déjà réussie par le compte ne rapporte
+  rien, les révisions faites en invité non plus. Le jour compte pour la
+  série seulement si une leçon d'essai a été réussie aujourd'hui.
+- Pas de rattrapage pour les comptes créés avant : ils partent de 0 XP
+  (pas encore d'utilisateurs réels).
+
 ### Vérification de toute la chaîne de publication
 
 Le service vérifie que **toute la chaîne** est publiée : cours, niveau et leçon
@@ -607,7 +645,7 @@ Corrections de sécurité de cette étape :
 - [x] Effets, 2e version : réponses qui entrent l'une après l'autre, étapes qui glissent, rebond élastique, 12 étoiles, 36 confettis, chiffres qui sautent, onde sur la prochaine leçon, éclat de lumière sur le chemin, vibrations (Android), réglages « Effets » et « Vibrations » dans le profil
 - [x] Sons plus chauds : marimba pour la bonne réponse et la victoire, cloche douce pour la mauvaise réponse (Web Audio, montée de ton du combo)
 - [x] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon (front : écran de fin à la réussite seulement, cadenas « profil nécessaire », carte invité ; e2e invité → inscription et invité → connexion)
-- [ ] Proposé : avancer ici XP, série de jours et objectif de série (7, 14, 30 jours), juste après le parcours d'entrée (à valider)
+- [x] XP, série de jours et objectif de série (7, 14, 30 jours), avancés de la Phase 4 : XP calculés par le serveur, série dans le fuseau de l'élève (envoyé automatiquement), rien pour les invités, leçons d'essai créditées à l'inscription ; front : récompenses en fin de leçon, carte « Ma série », objectif dans le profil
 - [ ] F5 : exercice avec éditeur
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
@@ -631,7 +669,8 @@ Corrections de sécurité de cette étape :
 
 ## Phase 4 : engagement et croissance
 
-- [ ] Série de jours, objectif de série (7, 14, 30 jours), points d'expérience (XP), quête du jour (objectif lié au temps choisi à l'onboarding)
+- [x] Série de jours, objectif de série (7, 14, 30 jours), points d'expérience (XP) : avancés en Phase 2
+- [ ] Quête du jour (objectif lié au temps choisi à l'onboarding)
 - [ ] Rappels pour garder les utilisateurs actifs
 - [ ] Contenu en anglais (HTML, CSS, JavaScript)
 - [ ] Monétisation avec paiement Mobile Money (email vérifié obligatoire)

@@ -194,3 +194,28 @@ export function IconClose({ className }: IconProps) {
     </Icon>
   )
 }
+
+/* ---------- Série et XP ---------- */
+
+/** Série de jours : étincelle (une grande, une petite), à nous (pas de flamme). */
+export function IconStreak({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path
+        d="M10 2.5c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z"
+        fill="currentColor"
+      />
+      <path d="M18.5 14.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" />
+    </Icon>
+  )
+}
+
+/** XP : pierre taillée (hexagone avec ses facettes). */
+export function IconXp({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z" />
+      <path d="M12 7l4 2.4v5.2L12 17l-4-2.4V9.4z" fill="currentColor" />
+    </Icon>
+  )
+}

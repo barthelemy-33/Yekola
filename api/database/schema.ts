@@ -5,9 +5,20 @@
  */
 
 import { BaseModel, column } from '@adonisjs/lucid/orm'
-import type { CourseCategory, Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, ExerciseType, Difficulty, ValidationMethod } from '#types/content'
 import { DateTime } from 'luxon'
+import type { CourseCategory, Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, ExerciseType, Difficulty, ValidationMethod } from '#types/content'
 import type { OnboardingDailyMinutes, OnboardingExperience, OnboardingGoal, OnboardingSource } from '#types/onboarding'
+
+export class ActivityDaySchema extends BaseModel {
+  static $columns = ['createdAt', 'day', 'userId'] as const
+  $columns = ActivityDaySchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.date()
+  declare day: DateTime
+  @column({ isPrimary: true })
+  declare userId: number
+}
 
 export class CourseSchema extends BaseModel {
   static $columns = ['category', 'createdAt', 'description', 'icon', 'id', 'isPublished', 'language', 'position', 'slug', 'title', 'updatedAt'] as const
@@ -347,7 +358,7 @@ export class UserProgressSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'emailVerifiedAt', 'fullName', 'guestStartedAt', 'id', 'isGuest', 'lastActiveAt', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'sessionVersion', 'updatedAt'] as const
+  static $columns = ['createdAt', 'email', 'emailVerifiedAt', 'fullName', 'guestStartedAt', 'id', 'isGuest', 'lastActiveAt', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'sessionVersion', 'streakBest', 'streakCount', 'streakGoal', 'streakLastDay', 'timezone', 'timezoneChangedAt', 'updatedAt', 'xpTotal'] as const
   $columns = UserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -383,6 +394,39 @@ export class UserSchema extends BaseModel {
   declare role: string
   @column()
   declare sessionVersion: number
+  @column()
+  declare streakBest: number
+  @column()
+  declare streakCount: number
+  @column()
+  declare streakGoal: number | null
+  @column.date()
+  declare streakLastDay: DateTime | null
+  @column()
+  declare timezone: string
+  @column.dateTime()
+  declare timezoneChangedAt: DateTime | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+  @column()
+  declare xpTotal: number
+}
+
+export class XpEventSchema extends BaseModel {
+  static $columns = ['amount', 'createdAt', 'earnedOn', 'id', 'lessonId', 'source', 'userId'] as const
+  $columns = XpEventSchema.$columns
+  @column()
+  declare amount: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.date()
+  declare earnedOn: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare lessonId: number | null
+  @column()
+  declare source: string
+  @column()
+  declare userId: number
 }

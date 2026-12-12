@@ -17,7 +17,7 @@ export default class GuestsController {
    */
   async store(ctx: HttpContext) {
     const { auth, request, response, serialize, i18n } = ctx
-    const { locale } = await request.validateUsing(guestValidator)
+    const { locale, timezone } = await request.validateUsing(guestValidator)
 
     const current = auth.user
     if (current && current.isGuest) {
@@ -27,7 +27,7 @@ export default class GuestsController {
       return response.conflict(apiError(i18n, 'E_ALREADY_LOGGED_IN', 'E_ALREADY_LOGGED_IN'))
     }
 
-    const guest = await createGuest(locale ?? 'fr')
+    const guest = await createGuest(locale ?? 'fr', timezone)
     await startSession(ctx, guest, true)
     response.status(201)
     return serialize(UserTransformer.transform(await loadAccount(guest)))

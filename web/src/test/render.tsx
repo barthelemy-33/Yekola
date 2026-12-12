@@ -64,6 +64,9 @@ export function makeUser(overrides: Partial<User> = {}): User {
     googleLinked: false,
     isGuest: false,
     guestLessonsLeft: null,
+    timezone: 'Africa/Kinshasa',
+    xp: 0,
+    streak: { count: 0, best: 0, goal: null, doneToday: false },
     ...overrides,
   }
 }
@@ -78,6 +81,8 @@ export function makeGuest(overrides: Partial<User> = {}): User {
     hasPassword: false,
     isGuest: true,
     guestLessonsLeft: 2,
+    xp: null,
+    streak: null,
     ...overrides,
   })
 }

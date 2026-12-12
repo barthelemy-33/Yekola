@@ -56,6 +56,7 @@
   --color-success: var(--yk-success);
   --color-error: var(--yk-error);
   --color-locked: var(--yk-locked);
+  --color-combo: var(--yk-combo);
 }
 
 @theme {
@@ -663,5 +664,23 @@
   }
   50% {
     transform: translateY(-4px);
+  }
+}
+
+/* Série qui gagne un jour : l'étincelle grandit en tournant un peu (coupé si moins de mouvement). */
+.streak-pop {
+  animation: yk-streak-pop 0.6s ease-out;
+}
+@keyframes yk-streak-pop {
+  0% {
+    transform: scale(0.4) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.25) rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
   }
 }

@@ -1,4 +1,5 @@
 import { useI18n } from '../lib/i18n_context.tsx'
+import { deviceTimezone } from '../lib/timezone.ts'
 
 /**
  * « Continuer avec Google » : départ vers Google par l'API (page entière).
@@ -10,6 +11,11 @@ export function GoogleButton({ remember }: { remember: boolean }) {
   const params = new URLSearchParams({ lang: locale })
   if (remember) {
     params.set('remember', '1')
+  }
+  // Fuseau de l'appareil : le jour de la série est celui de l'élève
+  const timezone = deviceTimezone()
+  if (timezone) {
+    params.set('tz', timezone)
   }
   return (
     <a

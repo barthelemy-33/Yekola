@@ -3,6 +3,9 @@ import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import User from '#models/user'
 import type { Language } from '#types/content'
+import { applyTimezone } from '#services/timezones'
+import { creditGuestTrial } from '#services/rewards'
+import { DEFAULT_TIMEZONE } from '#services/streaks'
 
 /*
 |--------------------------------------------------------------------------
@@ -30,13 +33,14 @@ export const GUEST_RETENTION_DAYS = 30
 /** La dernière activité n'est réécrite qu'une fois par heure au plus. */
 const TOUCH_EVERY_MINUTES = 60
 
-export async function createGuest(locale: Language) {
+export async function createGuest(locale: Language, timezone: string = DEFAULT_TIMEZONE) {
   const now = DateTime.now()
   const guest = await User.create({
     isGuest: true,
     guestStartedAt: now,
     lastActiveAt: now,
     locale,
+    timezone,
   })
   // Valeurs posées par la base (rôle, session_version…)
   await guest.refresh()
@@ -101,12 +105,22 @@ export async function claimGuestLesson(guestId: number, lessonId: number): Promi
  * devient celle de l'inscription ; guest_started_at garde le début comme
  * invité (taux de conversion).
  *
+ * Ses leçons d'essai lui rapportent alors leurs XP (creditGuestTrial), et
+ * aujourd'hui compte pour sa série s'il en a réussi une aujourd'hui.
+ *
  * Renvoie null si la ligne n'est plus un invité (inscription envoyée deux
  * fois) : l'appelant crée alors un compte comme d'habitude.
  */
 export async function convertGuest(
   guestId: number,
-  account: { fullName: string; email: string; password: string | null; locale: Language | null },
+  account: {
+    fullName: string
+    email: string
+    password: string | null
+    locale: Language | null
+    /** Fuseau du navigateur (undefined : garder celui de l'invité). */
+    timezone?: string
+  },
   trx?: TransactionClientContract
 ): Promise<User | null> {
   const work = async (client: TransactionClientContract) => {
@@ -122,10 +136,12 @@ export async function convertGuest(
     if (account.locale !== null) {
       guest.locale = account.locale
     }
+    applyTimezone(guest, account.timezone)
     guest.isGuest = false
     guest.lastActiveAt = null
     guest.createdAt = DateTime.now()
     await guest.save()
+    await creditGuestTrial(client, guestId, guestId)
     // Le jeton « se souvenir de moi » de l'invité ne sert plus : la session
     // du vrai compte en reçoit un nouveau si l'élève le demande.
     await client.from('remember_me_tokens').where('tokenable_id', guestId).delete()
@@ -144,7 +160,11 @@ export async function convertGuest(
  *
  * - inscriptions aux cours : celles qui manquent sont ajoutées ;
  * - progression : meilleur score, essais additionnés, première réussite ;
- * - onboarding : repris seulement si le compte ne l'a pas fait.
+ * - onboarding : repris seulement si le compte ne l'a pas fait ;
+ * - XP : les leçons d'essai sont créditées au compte (une leçon déjà
+ *   réussie par le compte ne rapporte rien : pas de XP comptés deux
+ *   fois) ; aujourd'hui compte pour la série si l'invité a réussi une
+ *   leçon aujourd'hui.
  *
  * Verrou sur la ligne de l'invité : deux connexions simultanées ne
  * fusionnent qu'une fois (la seconde ne trouve plus d'invité).
@@ -198,6 +218,9 @@ export async function mergeGuestInto(
       onboarding_source: guest.onboarding_source,
     })
   }
+
+  // Avant la suppression : les essais de QCM de l'invité partent avec lui
+  await creditGuestTrial(trx, guestId, accountId)
 
   await trx.from('users').where('id', guestId).delete()
   return true

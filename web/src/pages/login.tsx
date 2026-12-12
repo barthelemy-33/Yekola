@@ -11,6 +11,7 @@ import { Checkbox, Field, PasswordField } from '../components/field.tsx'
 import { Alert } from '../components/alert.tsx'
 import { Button } from '../components/button.tsx'
 import { GoogleButton } from '../components/google_button.tsx'
+import { deviceTimezone } from '../lib/timezone.ts'
 
 /** État passé par la page « mot de passe oublié » après un changement réussi. */
 export interface LoginState {
@@ -41,6 +42,7 @@ export default function Login() {
         email,
         password,
         rememberMe: remember,
+        timezone: deviceTimezone(),
       })
       signIn(response.data)
     })

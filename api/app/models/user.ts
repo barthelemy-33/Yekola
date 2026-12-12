@@ -8,6 +8,8 @@ import type { HasMany } from '@adonisjs/lucid/types/relations'
 import Enrollment from '#models/enrollment'
 import UserProgress from '#models/user_progress'
 import UserIdentity from '#models/user_identity'
+import { clock } from '#services/clock'
+import { localDay, visibleStreak } from '#services/streaks'
 
 export type UserRole = 'user' | 'admin'
 
@@ -61,6 +63,31 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
       throw new Error(`Invité ${this.id} : loadAccount() n'a pas été appelé`)
     }
     return left
+  }
+
+  /** XP total (null pour un invité : il n'en gagne pas). */
+  get xp(): number | null {
+    if (this.isGuest) {
+      return null
+    }
+    return this.xpTotal
+  }
+
+  /**
+   * Série vue aujourd'hui, chez l'élève (null pour un invité) : 0 si elle
+   * est cassée, `doneToday` s'il a déjà réussi une leçon aujourd'hui.
+   */
+  get streak() {
+    if (this.isGuest) {
+      return null
+    }
+    let lastDay: string | null = null
+    if (this.streakLastDay) {
+      lastDay = this.streakLastDay.toISODate()
+    }
+    const today = localDay(clock.now(), this.timezone)
+    const view = visibleStreak({ count: this.streakCount, best: this.streakBest, lastDay }, today)
+    return { ...view, goal: this.streakGoal }
   }
 
   get emailVerified() {
