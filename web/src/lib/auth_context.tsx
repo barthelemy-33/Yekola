@@ -28,6 +28,8 @@ interface AuthValue {
   refresh: () => Promise<void>
   /** Compte reçu d'une réponse de l'API (connexion, inscription, vérification). */
   signIn: (user: User) => void
+  /** Compte mis à jour sans nouvelle session (profil, XP et série après un QCM). */
+  updateUser: (user: User) => void
   logout: () => Promise<void>
 }
 
@@ -141,8 +143,8 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
   }, [])
 
   const value = useMemo(
-    () => ({ status, user, loggedOut, refresh, signIn, logout }),
-    [status, user, loggedOut, refresh, signIn, logout]
+    () => ({ status, user, loggedOut, refresh, signIn, updateUser: applyUser, logout }),
+    [status, user, loggedOut, refresh, signIn, applyUser, logout]
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

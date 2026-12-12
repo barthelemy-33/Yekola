@@ -9,6 +9,7 @@ import type { QuizQuestion, QuizResult } from '../../lib/types.ts'
 import { Button, buttonClass } from '../button.tsx'
 import { IconCheck, IconClose } from '../icons.tsx'
 import { Confetti, ScoreDigits, useCountUp } from './effects.tsx'
+import { RewardsBlock } from './rewards_block.tsx'
 
 function labelOf(question: QuizQuestion, optionId: number): string {
   for (const option of question.options) {
@@ -81,8 +82,8 @@ function Review({
 
 /**
  * Écran de fin de leçon : score (premières réponses), message selon le
- * résultat, « Revoir mes réponses », puis la suite. Plus tard, le même écran
- * servira au parcours d'entrée (« C'est le moment de créer ton profil »).
+ * résultat, XP et série gagnés (élève), « Revoir mes réponses », puis la
+ * suite. Un invité voit à la place l'invitation à créer son profil.
  */
 export function EndScreen({
   result,
@@ -130,6 +131,11 @@ export function EndScreen({
   let unlocked = null
   if (result.unlocked) {
     unlocked = <p className="font-bold">{t('end.unlocked', { title: result.unlocked.title })}</p>
+  }
+  // XP et série (élève, leçon réussie) : le serveur ne les envoie qu'alors
+  let rewards = null
+  if (result.passed && result.rewards) {
+    rewards = <RewardsBlock rewards={result.rewards} />
   }
   let completed = null
   if (result.courseCompleted) {
@@ -236,6 +242,7 @@ export function EndScreen({
         {unlocked}
         {completed}
       </div>
+      {rewards}
       <button
         type="button"
         aria-expanded={reviewing}

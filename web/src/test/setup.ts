@@ -7,6 +7,9 @@ import { resetEffects } from '../lib/motion.ts'
 
 installMatchMedia()
 
+// Appareil à Kinshasa : le fuseau envoyé à l'API (série de jours) est connu.
+process.env.TZ = 'Africa/Kinshasa'
+
 // Pages chargées à la demande : sous la charge de toute la suite, 1 s ne suffit pas toujours.
 configure({ asyncUtilTimeout: 3000 })
 

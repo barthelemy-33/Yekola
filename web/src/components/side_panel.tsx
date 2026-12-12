@@ -6,6 +6,7 @@ import { PATHS } from '../lib/redirects.ts'
 import { useMediaQuery, WIDE_QUERY } from '../lib/use_media.ts'
 import { buttonClass } from './button.tsx'
 import { EmailBanner } from './email_banner.tsx'
+import { StreakCard, StreakChip } from './streak_card.tsx'
 
 /**
  * Page de l'app avec le panneau de droite (grand écran seulement).
@@ -86,8 +87,12 @@ export function GuestCard() {
   )
 }
 
-/** Cartes du compte : visiteur, invité, ou « Vérifie ton email » tant que ce n'est pas fait. */
-export function AccountCards() {
+/**
+ * Cartes du compte : visiteur, invité, ou pour un élève sa série (sauf
+ * `streak={false}`, page qui la montre déjà) et « Vérifie ton email » tant
+ * que ce n'est pas fait.
+ */
+export function AccountCards({ streak = true }: { streak?: boolean }) {
   const { user } = useAuth()
   if (!user) {
     return <VisitorCard />
@@ -95,11 +100,26 @@ export function AccountCards() {
   if (user.isGuest) {
     return <GuestCard />
   }
-  return <EmailBanner />
+  let streakCard = null
+  if (streak) {
+    streakCard = <StreakCard user={user} />
+  }
+  return (
+    <>
+      {streakCard}
+      <EmailBanner />
+    </>
+  )
 }
 
 /** Haut de page sur téléphone et tablette : ce que le panneau montre sur grand écran. */
-export function MobileAccountCards({ visitor = true }: { visitor?: boolean }) {
+export function MobileAccountCards({
+  visitor = true,
+  streak = true,
+}: {
+  visitor?: boolean
+  streak?: boolean
+}) {
   const { user } = useAuth()
   const wideScreen = useMediaQuery(WIDE_QUERY)
   if (wideScreen) {
@@ -114,5 +134,14 @@ export function MobileAccountCards({ visitor = true }: { visitor?: boolean }) {
   if (user.isGuest) {
     return <GuestCard />
   }
-  return <EmailBanner />
+  let streakChip = null
+  if (streak) {
+    streakChip = <StreakChip user={user} />
+  }
+  return (
+    <>
+      {streakChip}
+      <EmailBanner />
+    </>
+  )
 }

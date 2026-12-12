@@ -94,6 +94,7 @@ describe('connexion', () => {
       email: 'mado@yekola.dev',
       password: 'motdepasse',
       rememberMe: false,
+      timezone: 'Africa/Kinshasa',
     })
   })
 
@@ -102,10 +103,13 @@ describe('connexion', () => {
     renderRoutes(routes, '/connexion')
     const user = await fillLogin('mado@yekola.dev', 'motdepasse')
     const google = screen.getByRole('link', { name: 'Continuer avec Google' })
-    expect(google).toHaveAttribute('href', '/api/auth/google/redirect?lang=fr')
+    expect(google).toHaveAttribute('href', '/api/auth/google/redirect?lang=fr&tz=Africa%2FKinshasa')
 
     await user.click(screen.getByRole('checkbox', { name: 'Rester connecté' }))
-    expect(google).toHaveAttribute('href', '/api/auth/google/redirect?lang=fr&remember=1')
+    expect(google).toHaveAttribute(
+      'href',
+      '/api/auth/google/redirect?lang=fr&remember=1&tz=Africa%2FKinshasa'
+    )
 
     await user.click(screen.getByRole('button', { name: 'Me connecter' }))
     await waitFor(() => expect(api.callsTo('POST /auth/login')).toHaveLength(1))
@@ -205,6 +209,7 @@ describe('inscription', () => {
       passwordConfirmation: 'motdepasse',
       rememberMe: false,
       locale: 'fr',
+      timezone: 'Africa/Kinshasa',
     })
   })
 

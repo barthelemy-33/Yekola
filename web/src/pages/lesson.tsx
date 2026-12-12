@@ -11,6 +11,7 @@ import { playSound } from '../lib/sounds.ts'
 import { vibrate } from '../lib/vibration.ts'
 import { clearLessonDone, markLessonDone } from '../lib/just_done.ts'
 import { guestPrompt } from '../lib/guest_prompt.ts'
+import { withRewards } from '../lib/rewards.ts'
 import { comboTier, pitchStep, type ComboTier } from '../lib/combo.ts'
 import type { AnswerResult, Lesson } from '../lib/types.ts'
 import { useLoad } from '../lib/use_load.ts'
@@ -126,7 +127,7 @@ function errorMessage(error: unknown, fallback: string): string {
 
 function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const { t } = useI18n()
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const [phase, setPhase] = useState<Phase>('steps')
   const [stepIndex, setStepIndex] = useState(0)
   const [flow, setFlow] = useState<QuizFlow>(() => startFlow([]))
@@ -211,6 +212,10 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
         vibrate('done')
         // Au retour sur le chemin, son nœud fera un éclat de lumière.
         markLessonDone(lesson.id)
+      }
+      // XP et série du serveur : le panneau et le profil sont à jour sans relire le compte
+      if (next.result.rewards && user) {
+        updateUser(withRewards(user, next.result.rewards))
       }
     }
   }

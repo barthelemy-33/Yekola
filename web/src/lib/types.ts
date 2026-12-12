@@ -17,6 +17,41 @@ export interface User {
   isGuest: boolean
   /** Leçons d'essai qui restent à un invité (2, 1 ou 0) ; null pour un vrai compte. */
   guestLessonsLeft: number | null
+  /** Fuseau horaire (IANA) : le jour de la série est celui de l'élève. */
+  timezone: string
+  /** XP total, calculé par le serveur ; null pour un invité. */
+  xp: number | null
+  /** Série vue aujourd'hui ; null pour un invité. */
+  streak: Streak | null
+}
+
+/** Série de jours (GET /api/auth/me). */
+export interface Streak {
+  /** Jours de suite (0 si la série est cassée). */
+  count: number
+  best: number
+  /** Objectif choisi : 7, 14 ou 30 jours, ou aucun. */
+  goal: StreakGoal | null
+  /** Une leçon déjà réussie aujourd'hui. */
+  doneToday: boolean
+}
+
+export const STREAK_GOALS = [7, 14, 30] as const
+export type StreakGoal = (typeof STREAK_GOALS)[number]
+
+/** XP et série gagnés à la fin d'un QCM réussi (null : raté, ou invité). */
+export interface Rewards {
+  xpGained: number
+  xpTotal: number
+  streak: {
+    count: number
+    best: number
+    goal: StreakGoal | null
+    /** La série vient de gagner un jour. */
+    extended: boolean
+    /** L'objectif vient d'être atteint (ce jour-ci). */
+    goalReached: boolean
+  }
 }
 
 /** Enveloppe des réponses de l'API (serialize). */
@@ -149,6 +184,7 @@ export interface QuizResult {
   next: NextStep | null
   courseCompleted: boolean
   unlocked: { id: number; title: string } | null
+  rewards: Rewards | null
 }
 
 /** Correction d'une réponse (POST /api/lessons/:id/quiz/answer). */

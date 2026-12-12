@@ -34,7 +34,9 @@ test('invité : 2 leçons d’essai, compte obligatoire, inscription avec progre
   await startAsGuest(page)
 
   // 1re leçon réussie : on propose le profil, « Plus tard » pour continuer.
+  // Un invité ne gagne ni XP ni série.
   await passLesson(page)
+  await expect(page.getByTestId('rewards')).toHaveCount(0)
   await expect(
     page.getByRole('heading', { name: "C'est le moment de créer ton profil" })
   ).toBeVisible()
@@ -68,6 +70,10 @@ test('invité : 2 leçons d’essai, compte obligatoire, inscription avec progre
   await expect(page).not.toHaveURL(/\/(inscription|bienvenue)/)
   await expectCompleted(page, 2)
   await expect(page.getByRole('button', { name: /prochaine leçon$/ })).toBeVisible()
+  // Compte créé : ses 2 leçons d'essai lui rapportent leurs XP, et aujourd'hui compte
+  const panel = page.getByRole('complementary')
+  await expect(panel.getByText('1 jour de suite')).toBeVisible()
+  await expect(panel.getByText(/^(20|25|30) XP$/)).toBeVisible()
   await expect(page.getByRole('button', { name: /profil nécessaire$/ })).toHaveCount(0)
 })
 

@@ -11,6 +11,7 @@ import { synthFrequencies } from '../lib/sounds.ts'
 import { PATTERNS, setVibrationsEnabled } from '../lib/vibration.ts'
 import { fakeVibrate, removeVibrate } from '../test/vibrate.ts'
 import type { AnswerResult, Lesson, QuizResult } from '../lib/types.ts'
+import { makePlan } from '../test/courses.ts'
 
 /** Leçon de test : 2 étapes (la 2e avec du code), 3 questions. Bonne réponse : id × 10. */
 function makeLesson(): Lesson {
@@ -78,7 +79,9 @@ function makeLesson(): Lesson {
 function quizServer(
   lesson = makeLesson(),
   next: QuizResult['next'] = null,
-  extra: Parameters<typeof fakeApi>[0] = {}
+  extra: Parameters<typeof fakeApi>[0] = {},
+  /** Récompenses renvoyées si le QCM est réussi (élève). */
+  rewards: QuizResult['rewards'] = null
 ) {
   let first: Record<number, boolean> = {}
   let order: number[] = []
@@ -127,6 +130,10 @@ function quizServer(
           next,
           courseCompleted: false,
           unlocked: null,
+          rewards: null,
+        }
+        if (passed) {
+          result.rewards = rewards
         }
       }
       const data: AnswerResult = {
@@ -910,7 +917,6 @@ describe('lecteur de leçon : cas particuliers', () => {
 
 describe('chemin du cours : étapes et « Continuer »', () => {
   test('leçon déjà ouverte : bulle et carte « Continuer », nombre d’étapes', async () => {
-    const { makePlan } = await import('../test/courses.ts')
     const plan = makePlan()
     const level = plan.levels[0]
     const next = level?.lessons[2]
@@ -934,7 +940,6 @@ describe('chemin du cours : étapes et « Continuer »', () => {
   })
 
   test('prochaine leçon : onde douce autour du nœud', async () => {
-    const { makePlan } = await import('../test/courses.ts')
     Element.prototype.scrollIntoView = vi.fn()
     fakeApi({ 'GET /courses/html': { status: 200, body: { data: makePlan() } } })
     renderRoutes(routes, '/cours/html', { user: makeUser() })
@@ -944,7 +949,6 @@ describe('chemin du cours : étapes et « Continuer »', () => {
   })
 
   test('leçon tout juste réussie : éclat de lumière sur son nœud, une seule fois', async () => {
-    const { makePlan } = await import('../test/courses.ts')
     Element.prototype.scrollIntoView = vi.fn()
     sessionStorage.setItem('yekola-lecon-reussie', '2')
     fakeApi({ 'GET /courses/html': { status: 200, body: { data: makePlan() } } })
@@ -953,7 +957,8 @@ describe('chemin du cours : étapes et « Continuer »', () => {
     const bursts = screen.getAllByTestId('light-burst')
     expect(bursts).toHaveLength(1)
     expect(done.closest('li')).toContainElement(bursts[0] ?? null)
-    expect(sessionStorage.getItem('yekola-lecon-reussie')).toBeNull()
+    // Oublié par un effet, juste après l'affichage
+    await waitFor(() => expect(sessionStorage.getItem('yekola-lecon-reussie')).toBeNull())
 
     // Revenir sur le chemin : plus d'éclat
     first.unmount()
@@ -963,7 +968,6 @@ describe('chemin du cours : étapes et « Continuer »', () => {
   })
 
   test('éclat seulement sur une leçon terminée, jamais avec moins de mouvement', async () => {
-    const { makePlan } = await import('../test/courses.ts')
     Element.prototype.scrollIntoView = vi.fn()
     // Leçon 3 : pas encore terminée (c'est la prochaine)
     sessionStorage.setItem('yekola-lecon-reussie', '3')
@@ -981,7 +985,6 @@ describe('chemin du cours : étapes et « Continuer »', () => {
   })
 
   test('leçon jamais ouverte : bulle et carte « Commencer »', async () => {
-    const { makePlan } = await import('../test/courses.ts')
     Element.prototype.scrollIntoView = vi.fn()
     fakeApi({ 'GET /courses/html': { status: 200, body: { data: makePlan() } } })
     renderRoutes(routes, '/cours/html', { user: makeUser() })
@@ -1006,6 +1009,7 @@ describe('écran de fin', () => {
       next: null,
       courseCompleted: false,
       unlocked: null,
+      rewards: null,
       ...overrides,
     }
   }
@@ -1077,5 +1081,81 @@ describe('écran de fin', () => {
       'href',
       '/cours/html'
     )
+  })
+})
+
+describe('lecteur de leçon : XP et série (élève)', () => {
+  const REWARDS = {
+    xpGained: 15,
+    xpTotal: 40,
+    streak: { count: 1, best: 3, goal: null, extended: true, goalReached: false },
+  }
+
+  async function passQuiz(user: ReturnType<typeof userEvent.setup>) {
+    await reachQuiz(user)
+    for (const label of ['<h1>', '6', 'Oui']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+  }
+
+  test('leçon réussie : XP et série du serveur, puis le compte est à jour sans relire /auth/me', async () => {
+    const api = quizServer(
+      makeLesson(),
+      null,
+      { 'GET /courses/html': { status: 200, body: { data: makePlan() } } },
+      REWARDS
+    )
+    renderRoutes(routes, '/lecons/3', {
+      user: makeUser({ xp: 25, streak: { count: 0, best: 3, goal: null, doneToday: false } }),
+    })
+    const user = userEvent.setup()
+    await passQuiz(user)
+
+    const rewards = await screen.findByTestId('rewards')
+    expect(within(rewards).getByText('Tu gagnes 15 XP.')).toBeInTheDocument()
+    expect(within(rewards).getByText('Série : 1 jour de suite !')).toBeInTheDocument()
+
+    // Retour au chemin : la ligne « série » porte les valeurs du serveur
+    await user.click(screen.getByRole('link', { name: 'Retour au chemin' }))
+    expect(
+      await screen.findByRole('link', { name: 'Ma série : 1 jour, 40 XP. Voir mon profil' })
+    ).toHaveAttribute('href', '/profil')
+    expect(api.callsTo('GET /auth/me')).toHaveLength(0)
+  })
+
+  test('QCM raté : pas de récompenses, le compte ne change pas', async () => {
+    quizServer(
+      makeLesson(),
+      null,
+      { 'GET /courses/html': { status: 200, body: { data: makePlan() } } },
+      REWARDS
+    )
+    renderRoutes(routes, '/lecons/3', { user: makeUser({ xp: 25 }) })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    // 1 juste sur 3, puis les deux reprises justes : 33 %
+    for (const label of ['<p>', '3', 'Oui', '<h1>', '6']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+    expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+    expect(screen.queryByTestId('rewards')).toBeNull()
+    await user.click(screen.getByRole('link', { name: 'Retour au chemin' }))
+    expect(
+      await screen.findByRole('link', { name: 'Ma série : 0 jour, 25 XP. Voir mon profil' })
+    ).toBeInTheDocument()
+  })
+
+  test('invité : ni XP ni série à la fin, ni sur le chemin', async () => {
+    quizServer(makeLesson(), null, {
+      'GET /auth/me': { status: 200, body: { data: makeGuest({ guestLessonsLeft: 1 }) } },
+    })
+    renderRoutes(routes, '/lecons/3', { user: makeGuest() })
+    const user = userEvent.setup()
+    await passQuiz(user)
+    await screen.findByRole('heading', { name: "C'est le moment de créer ton profil" })
+    expect(screen.queryByTestId('rewards')).toBeNull()
+    expect(screen.queryByText(/XP/)).toBeNull()
   })
 })

@@ -16,6 +16,7 @@ import { AccountCards, MobileAccountCards, PageWithPanel } from '../components/s
 import { SkeletonCard } from '../components/skeleton.tsx'
 import { ThemeSwitch } from '../components/theme_switch.tsx'
 import { MotionSettings } from '../components/effects_switch.tsx'
+import { StreakSettings } from '../components/streak_settings.tsx'
 
 /** Cours suivis, avec leur progression. */
 function MyCourses({ user }: { user: User }) {
@@ -63,7 +64,7 @@ function MyCourses({ user }: { user: User }) {
   return <ul className="flex flex-col gap-3">{items}</ul>
 }
 
-/** Profil simple : compte, cours suivis, thème, langue, effets, vibrations, déconnexion. Le reste en F6. */
+/** Profil simple : compte, série et XP, cours suivis, thème, langue, effets, vibrations, déconnexion. Le reste en F6. */
 export default function Profile() {
   const { t } = useI18n()
   const { user, logout } = useAuth()
@@ -82,6 +83,7 @@ export default function Profile() {
   }
 
   let account = <MobileAccountCards />
+  let streak = null
   let courses = null
   let logoutButton = null
   if (user && user.isGuest) {
@@ -96,13 +98,15 @@ export default function Profile() {
   } else if (user) {
     account = (
       <>
-        <MobileAccountCards />
+        {/* La série est détaillée ici : pas de ligne « série » en plus */}
+        <MobileAccountCards streak={false} />
         <div>
           <p className="text-xl font-bold">{user.fullName}</p>
           <p className="text-muted">{user.email}</p>
         </div>
       </>
     )
+    streak = <StreakSettings user={user} />
     courses = (
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">{t('profile.my_courses')}</h2>
@@ -120,9 +124,10 @@ export default function Profile() {
   }
 
   return (
-    <PageWithPanel wide panel={<AccountCards />}>
+    <PageWithPanel wide panel={<AccountCards streak={false} />}>
       <h1 className="text-3xl font-bold">{t('profile.title')}</h1>
       {account}
+      {streak}
       {courses}
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-bold">{t('profile.settings')}</h2>

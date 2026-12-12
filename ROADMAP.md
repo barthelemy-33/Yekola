@@ -645,7 +645,7 @@ Corrections de sécurité de cette étape :
 - [x] Effets, 2e version : réponses qui entrent l'une après l'autre, étapes qui glissent, rebond élastique, 12 étoiles, 36 confettis, chiffres qui sautent, onde sur la prochaine leçon, éclat de lumière sur le chemin, vibrations (Android), réglages « Effets » et « Vibrations » dans le profil
 - [x] Sons plus chauds : marimba pour la bonne réponse et la victoire, cloche douce pour la mauvaise réponse (Web Audio, montée de ton du combo)
 - [x] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon (front : écran de fin à la réussite seulement, cadenas « profil nécessaire », carte invité ; e2e invité → inscription et invité → connexion)
-- [ ] XP, série de jours et objectif de série (7, 14, 30 jours), avancés de la Phase 4 : API faite (XP calculés par le serveur, série dans le fuseau de l'élève, rien pour les invités, leçons d'essai créditées à l'inscription), front à faire
+- [x] XP, série de jours et objectif de série (7, 14, 30 jours), avancés de la Phase 4 : XP calculés par le serveur, série dans le fuseau de l'élève (envoyé automatiquement), rien pour les invités, leçons d'essai créditées à l'inscription ; front : récompenses en fin de leçon, carte « Ma série », objectif dans le profil
 - [ ] F5 : exercice avec éditeur
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
@@ -669,7 +669,8 @@ Corrections de sécurité de cette étape :
 
 ## Phase 4 : engagement et croissance
 
-- [ ] Série de jours, objectif de série (7, 14, 30 jours), points d'expérience (XP), quête du jour (objectif lié au temps choisi à l'onboarding)
+- [x] Série de jours, objectif de série (7, 14, 30 jours), points d'expérience (XP) : avancés en Phase 2
+- [ ] Quête du jour (objectif lié au temps choisi à l'onboarding)
 - [ ] Rappels pour garder les utilisateurs actifs
 - [ ] Contenu en anglais (HTML, CSS, JavaScript)
 - [ ] Monétisation avec paiement Mobile Money (email vérifié obligatoire)

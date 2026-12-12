@@ -11,6 +11,7 @@ import { Checkbox, Field, PasswordField } from '../components/field.tsx'
 import { Alert } from '../components/alert.tsx'
 import { Button } from '../components/button.tsx'
 import { GoogleButton } from '../components/google_button.tsx'
+import { deviceTimezone } from '../lib/timezone.ts'
 
 /**
  * Inscription. Un seul champ mot de passe, avec l'œil pour le relire :
@@ -41,6 +42,7 @@ export default function Signup() {
         passwordConfirmation: password,
         rememberMe: remember,
         locale,
+        timezone: deviceTimezone(),
       })
       signIn(response.data)
     })
