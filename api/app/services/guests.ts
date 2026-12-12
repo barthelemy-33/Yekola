@@ -44,6 +44,22 @@ export async function createGuest(locale: Language) {
 }
 
 /**
+ * Leçons d'essai qui restent à un invité (0 à GUEST_LESSON_LIMIT) : chaque
+ * leçon ouverte (ligne de progression, même sans QCM) prend une place, comme
+ * dans claimGuestLesson. Le front s'en sert pour choisir ses écrans ; c'est
+ * toujours claimGuestLesson qui décide.
+ */
+export async function guestLessonsLeft(guestId: number): Promise<number> {
+  const rows = await db
+    .from('user_progress')
+    .where('user_id', guestId)
+    .whereNotNull('lesson_id')
+    .count('* as total')
+  const opened = Number(rows[0]?.total ?? 0)
+  return Math.max(0, GUEST_LESSON_LIMIT - opened)
+}
+
+/**
  * L'invité peut-il ouvrir cette leçon ? Oui s'il l'a déjà ouverte, ou s'il
  * en a ouvert moins de GUEST_LESSON_LIMIT : la leçon est alors marquée
  * ouverte (ligne de progression sans tentative), ce qui prend une place.

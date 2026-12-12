@@ -12,6 +12,12 @@ import { takeQuiz } from '#tests/helpers/quiz'
 import { GUEST_LESSON_LIMIT, pruneGuests } from '#services/guests'
 import GuestsPruneCommand from '#commands/guests_prune'
 
+/** Leçons d'essai restantes, d'après GET /api/auth/me (comme le front). */
+async function lessonsLeft(browser: BrowserSession) {
+  const me = await expectStatus(browser.get('/api/auth/me'), 200)
+  return me.body().data.guestLessonsLeft
+}
+
 async function progressRows(userId: number) {
   return db.from('user_progress').where('user_id', userId).whereNotNull('lesson_id')
 }
@@ -32,6 +38,8 @@ test.group('Invités | création', (group) => {
     assert.equal(data.locale, 'en')
     assert.equal(data.role, 'user')
     assert.isNull(data.onboardingCompletedAt)
+    // 2 leçons d'essai, rien d'ouvert encore
+    assert.strictEqual(data.guestLessonsLeft, 2)
 
     assert.isTrue(guest.isGuest)
     assert.isNull(guest.password)
@@ -205,11 +213,18 @@ test.group('Invités | 2 leçons au total', (group) => {
     const htmlIntro = await findLessonId('html', 'introduction')
     const cssIntro = await findLessonId('css', 'introduction')
     const htmlSecond = await findLessonId('html', 'les-balises')
+    assert.equal(await lessonsLeft(browser), 2)
 
     await expectStatus(browser.get(`/api/lessons/${htmlIntro}`), 200)
+    // Compté dès l'ouverture, avant le QCM
+    assert.equal(await lessonsLeft(browser), 1)
     const { response } = await takeQuiz(browser, htmlIntro)
     assert.isTrue(response.body().data.result.passed)
+    // Rouvrir la même leçon ne prend pas de place
+    await expectStatus(browser.get(`/api/lessons/${htmlIntro}`), 200)
+    assert.equal(await lessonsLeft(browser), 1)
     await expectStatus(browser.get(`/api/lessons/${cssIntro}`), 200)
+    assert.equal(await lessonsLeft(browser), 0)
 
     // La leçon suivante d'HTML est ouverte (cadenas), mais c'est la 3e
     const third = await browser.get(`/api/lessons/${htmlSecond}`)
@@ -239,6 +254,28 @@ test.group('Invités | 2 leçons au total', (group) => {
       rows.map((row) => row.lesson_id),
       [htmlIntro, cssIntro]
     )
+    // Refus de la 3e : toujours 0, jamais négatif
+    assert.equal(await lessonsLeft(browser), 0)
+  })
+
+  test('compteur : seules les leçons comptent (pas un niveau ni un exercice)', async ({
+    client,
+    assert,
+  }) => {
+    const { browser, guest } = await startGuest(client)
+    const level = await db.from('levels').orderBy('id').firstOrFail()
+    const exercise = await db.from('level_exercises').orderBy('id').firstOrFail()
+    await db.table('user_progress').multiInsert([
+      {
+        user_id: guest.id,
+        level_id: level.id,
+        validation_method: 'termine',
+        attempts: 0,
+        created_at: new Date(),
+      },
+      { user_id: guest.id, level_exercise_id: exercise.id, attempts: 1, created_at: new Date() },
+    ])
+    assert.equal(await lessonsLeft(browser), 2)
   })
 
   test('démarrer un QCM sans lire la leçon prend aussi une place', async ({ client, assert }) => {
@@ -274,10 +311,11 @@ test.group('Invités | 2 leçons au total', (group) => {
     assert.lengthOf(await progressRows(guest.id), 0)
   })
 
-  test('un vrai compte n’a pas de limite', async ({ client }) => {
+  test('un vrai compte n’a pas de limite', async ({ client, assert }) => {
     await createUser()
     const browser = new BrowserSession(client)
-    await login(browser)
+    const logged = await login(browser)
+    assert.isNull(logged.body().data.guestLessonsLeft)
     await enrollByApi(browser, 'html')
     await enrollByApi(browser, 'css')
     const htmlIntro = await findLessonId('html', 'introduction')
@@ -290,6 +328,8 @@ test.group('Invités | 2 leçons au total', (group) => {
       browser.get(`/api/lessons/${await findLessonId('html', 'les-balises')}`),
       200
     )
+    // Pas de compteur pour un vrai compte, même après 3 leçons
+    assert.isNull(await lessonsLeft(browser))
   })
 
   test('les réponses d’un invité comptent dans les stats par question (première seulement)', async ({

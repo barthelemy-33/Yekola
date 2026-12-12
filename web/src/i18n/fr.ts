@@ -16,9 +16,12 @@ export const fr = {
   'offline.title': 'Pas de connexion',
   'offline.text': 'Vérifie ta connexion internet, puis réessaie.',
 
-  'home.start': 'Commencer',
+  'home.guest': 'Continuer',
+  'home.pitch': 'Des leçons courtes, des petits quiz, à ton rythme.',
+  'home.start': 'Créer un compte',
   'home.login': "J'ai déjà un compte",
 
+  'login.guest_intro': 'Tes leçons d’essai faites sur cet appareil seront ajoutées à ton compte.',
   'login.title': 'Connexion',
 
   'not_found.title': 'Page introuvable',
@@ -62,6 +65,8 @@ export const fr = {
   'auth.remember_hint': 'Laisse décoché sur un ordinateur ou un téléphone partagé.',
   'auth.google': 'Continuer avec Google',
 
+  'signup.guest_intro':
+    'Tes leçons d’essai et tes résultats seront gardés dans ton nouveau profil.',
   'signup.title': 'Crée ton compte',
   'signup.submit': 'Créer mon compte',
   'signup.has_account': 'Tu as déjà un compte ?',
@@ -149,6 +154,7 @@ export const fr = {
 
   'learn.title': 'Mon cours',
   'learn.hello': 'Bonjour {name} !',
+  'learn.hello_guest': 'Bonjour !',
   'nav.label': 'Navigation principale',
   'nav.learn': 'Mon cours',
   'nav.catalogue': 'Cours',
@@ -205,6 +211,9 @@ export const fr = {
   'path.action.review': 'Réviser',
   'path.action.test': 'Passer le test',
   'path.action.retest': 'Refaire le test',
+  'path.account_needed': 'profil nécessaire',
+  'path.account_lesson': "Tu as fait tes 2 leçons d'essai : crée ton profil pour continuer.",
+  'path.account_test': 'Le test de fin de niveau demande un profil.',
   'path.locked_lesson': "Termine d'abord la leçon précédente.",
   'path.locked_level': "Valide d'abord le niveau précédent.",
   'path.preview_title': 'Tu ne suis pas encore ce cours',
@@ -219,6 +228,10 @@ export const fr = {
   'visitor.text': "C'est gratuit. Tes leçons et tes résultats seront gardés.",
   'visitor.signup': 'Créer un compte',
   'visitor.login': 'Se connecter',
+  'guest.title': "Ta progression n'est gardée que sur cet appareil",
+  'guest.text':
+    "Crée ton profil pour la retrouver partout et continuer après tes 2 leçons d'essai. C'est gratuit.",
+  'guest.signup': 'Créer un profil',
 
   'lesson.soon_title': 'La leçon arrive bientôt',
   'lesson.soon_text': 'Les leçons et leurs QCM arrivent dans la prochaine mise à jour de Yekola.',
@@ -274,6 +287,13 @@ export const fr = {
   'end.score_label': 'Ton score',
   'end.score_sr': 'Ton score : {score} %',
   'end.perfect': 'Parfait, aucune erreur !',
+  'end.guest.suggest_title': "C'est le moment de créer ton profil",
+  'end.guest.suggest_text':
+    "Ta leçon n'est gardée que sur cet appareil. Avec un profil, tu la retrouves partout, et tu peux continuer après ta 2e leçon d'essai.",
+  'end.guest.later': 'Plus tard',
+  'end.guest.required_title': 'Crée ton profil pour continuer',
+  'end.guest.required_text':
+    "Bravo, tu as fait tes 2 leçons d'essai ! Ton profil garde tout ce que tu as appris. C'est gratuit.",
   'end.passed': 'Leçon réussie !',
   'end.failed': 'Presque ! Il faut {passScore} % de bonnes réponses du premier coup pour réussir.',
   'end.unlocked': 'Nouvelle leçon débloquée : {title}',

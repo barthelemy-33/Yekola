@@ -47,6 +47,22 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
     return this.email
   }
 
+  /**
+   * Leçons d'essai qui restent à un invité (null pour un vrai compte).
+   * Calculé par loadAccount (app/services/account.ts) : on échoue plutôt que
+   * de renvoyer un chiffre faux s'il n'a pas été appelé.
+   */
+  get guestLessonsLeft(): number | null {
+    if (!this.isGuest) {
+      return null
+    }
+    const left = this.$extras.guestLessonsLeft
+    if (typeof left !== 'number') {
+      throw new Error(`Invité ${this.id} : loadAccount() n'a pas été appelé`)
+    }
+    return left
+  }
+
   get emailVerified() {
     return Boolean(this.emailVerifiedAt)
   }

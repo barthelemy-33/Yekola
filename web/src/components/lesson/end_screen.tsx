@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { useI18n } from '../../lib/i18n_context.tsx'
 import { Markdown } from '../../lib/markdown.tsx'
 import type { FirstAnswer } from '../../lib/quiz_flow.ts'
-import { coursePath, exercisePath, lessonPath } from '../../lib/redirects.ts'
+import { coursePath, exercisePath, lessonPath, PATHS } from '../../lib/redirects.ts'
+import type { GuestPrompt } from '../../lib/guest_prompt.ts'
 import type { QuizQuestion, QuizResult } from '../../lib/types.ts'
 import { Button, buttonClass } from '../button.tsx'
 import { IconCheck, IconClose } from '../icons.tsx'
@@ -91,6 +92,7 @@ export function EndScreen({
   retrying,
   onRetry,
   onReread,
+  guest = null,
 }: {
   result: QuizResult
   courseSlug: string
@@ -99,9 +101,13 @@ export function EndScreen({
   retrying: boolean
   onRetry: () => void
   onReread: () => void
+  /** Invité, leçon réussie : inviter à créer un profil (voir lib/guest_prompt.ts). */
+  guest?: GuestPrompt
 }) {
   const { t } = useI18n()
   const [reviewing, setReviewing] = useState(false)
+  // « Plus tard » : l'invité garde la suite habituelle (leçon suivante…)
+  const [later, setLater] = useState(false)
   // Le score monte de 0 à sa valeur (sauf si moins de mouvement demandé)
   const shownScore = useCountUp(result.score)
 
@@ -165,6 +171,45 @@ export function EndScreen({
     </Link>
   )
 
+  // Invité : après l'inscription, il reprend là où il en était.
+  let resume = coursePath(courseSlug)
+  if (result.next && result.next.type === 'lesson') {
+    resume = lessonPath(result.next.id)
+  }
+  const suite = encodeURIComponent(resume)
+  let prompt = null
+  if (guest === 'suggest' && !later) {
+    prompt = (
+      <GuestPromptCard title={t('end.guest.suggest_title')} text={t('end.guest.suggest_text')}>
+        <Link to={`${PATHS.signup}?suite=${suite}`} className={buttonClass('primary')}>
+          {t('guest.signup')}
+        </Link>
+        <Button variant="secondary" onClick={() => setLater(true)}>
+          {t('end.guest.later')}
+        </Button>
+      </GuestPromptCard>
+    )
+  }
+  if (guest === 'required') {
+    prompt = (
+      <GuestPromptCard title={t('end.guest.required_title')} text={t('end.guest.required_text')}>
+        <Link to={`${PATHS.signup}?suite=${suite}`} className={buttonClass('primary')}>
+          {t('guest.signup')}
+        </Link>
+        <Link to={`${PATHS.login}?suite=${suite}`} className={buttonClass('secondary')}>
+          {t('home.login')}
+        </Link>
+        <Link to={coursePath(courseSlug)} className="font-bold text-link underline">
+          {t('end.back')}
+        </Link>
+      </GuestPromptCard>
+    )
+  }
+  let actionList = <div className="flex flex-col gap-3">{actions}</div>
+  if (prompt) {
+    actionList = prompt
+  }
+
   let review = null
   let reviewLabel = t('end.review')
   if (reviewing) {
@@ -200,7 +245,31 @@ export function EndScreen({
         {reviewLabel}
       </button>
       <div className="text-left">{review}</div>
-      <div className="flex flex-col gap-3">{actions}</div>
+      {actionList}
     </div>
+  )
+}
+
+/** Carte « crée ton profil » de l'écran de fin d'un invité. */
+function GuestPromptCard({
+  title,
+  text,
+  children,
+}: {
+  title: string
+  text: string
+  children: ReactNode
+}) {
+  return (
+    <section
+      aria-labelledby="guest-prompt"
+      className="flex flex-col gap-3 rounded-2xl border-2 border-accent bg-surface p-5"
+    >
+      <h2 id="guest-prompt" className="text-xl font-bold">
+        {title}
+      </h2>
+      <p className="text-muted">{text}</p>
+      {children}
+    </section>
   )
 }

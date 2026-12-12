@@ -98,7 +98,11 @@ exercices, un niveau validé compte entièrement), l'étape suivante (`next`) et
   compte (inscriptions ajoutées, meilleur score, essais additionnés, première
   réussite, onboarding repris si le compte ne l'a pas fait), puis l'invité
   est supprimé. Google sans compte existant : l'invité devient le compte.
-- `GET /api/auth/me` renvoie `isGuest`.
+- `GET /api/auth/me` renvoie `isGuest` et `guestLessonsLeft` : leçons d'essai
+  qui restent (2, 1 ou 0) pour un invité, `null` pour un vrai compte (aussi
+  dans les réponses d'inscription et de connexion). Une leçon compte dès
+  qu'elle est ouverte ; le front s'en sert pour ses écrans, le serveur
+  décide toujours.
 - `last_active_at` mis à jour au plus une fois par heure ;
   `node ace guests:prune [--days=30]` supprime les invités inactifs.
 - Stats admin : `guests` (invités actuels, commencés et convertis sur 30
@@ -602,14 +606,14 @@ Corrections de sécurité de cette étape :
 - [x] Effets de récompense dans la leçon : combo (« 3 de suite ! », barre bleu → jaune → orange, son qui monte), étoiles, coche dessinée, brillance de la barre, fin festive (score qui monte, confettis, son de victoire plus long)
 - [x] Effets, 2e version : réponses qui entrent l'une après l'autre, étapes qui glissent, rebond élastique, 12 étoiles, 36 confettis, chiffres qui sautent, onde sur la prochaine leçon, éclat de lumière sur le chemin, vibrations (Android), réglages « Effets » et « Vibrations » dans le profil
 - [x] Sons plus chauds : marimba pour la bonne réponse et la victoire, cloche douce pour la mauvaise réponse (Web Audio, montée de ton du combo)
-- [ ] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon
+- [x] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon (front : écran de fin à la réussite seulement, cadenas « profil nécessaire », carte invité ; e2e invité → inscription et invité → connexion)
 - [ ] Proposé : avancer ici XP, série de jours et objectif de série (7, 14, 30 jours), juste après le parcours d'entrée (à valider)
 - [ ] F5 : exercice avec éditeur
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
-- [x] Markdown affiché avec le HTML brut désactivé (F4 : afficheur maison, seulement **gras**, *italique* et `code`, les seuls utilisés par les cours ; un test affiche toutes les leçons des 3 cours)
+- [x] Markdown affiché avec le HTML brut désactivé (F4 : afficheur maison, seulement **gras**, _italique_ et `code`, les seuls utilisés par les cours ; un test affiche toutes les leçons des 3 cours)
 - [ ] Animations légères en CSS/SVG (cadenas qui s'ouvre, validation)
 - [ ] Étape « à toi d'essayer » (éditeur libre sans correction)
 - [ ] Mode hors ligne pour les leçons déjà chargées

@@ -21,7 +21,12 @@ export interface LoginState {
 /** Connexion par email. Après succès, la garde envoie vers ?suite=… ou le cours. */
 export default function Login() {
   const { t } = useI18n()
-  const { signIn } = useAuth()
+  const { signIn, user } = useAuth()
+  // Invité : sa progression suit (devient celle du compte, ou y est ajoutée)
+  let intro: string | undefined = undefined
+  if (user && user.isGuest) {
+    intro = t('login.guest_intro')
+  }
   const location = useLocation()
   const state = (location.state ?? {}) as LoginState
   const { submitting, fieldErrors, error, run } = useSubmit()
@@ -47,7 +52,7 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout title={t('login.title')} back={PATHS.home}>
+    <AuthLayout title={t('login.title')} intro={intro} back={PATHS.home}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {notice}
         <Alert>{error}</Alert>

@@ -85,9 +85,11 @@ export default function VerifyEmail() {
   const [notice, setNotice] = useState('')
   const [changing, setChanging] = useState(false)
 
-  if (user.emailVerified) {
+  // Invité : pas d'email à vérifier (il n'en a pas)
+  if (user.emailVerified || user.email === null) {
     return <Navigate to={homeFor(user)} replace />
   }
+  const email = user.email
 
   async function verify(value: string) {
     await run(async () => {
@@ -121,7 +123,7 @@ export default function VerifyEmail() {
             signIn(updated)
             setChanging(false)
             setCode('')
-            setNotice(t('verify.email_changed', { email: updated.email }))
+            setNotice(t('verify.email_changed', { email: updated.email ?? '' }))
           }}
         />
       </AuthLayout>
@@ -147,7 +149,7 @@ export default function VerifyEmail() {
   }
 
   return (
-    <AuthLayout title={t('verify.title')} intro={t('verify.intro', { email: user.email })}>
+    <AuthLayout title={t('verify.title')} intro={t('verify.intro', { email })}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <Alert tone="success">{notice}</Alert>
         <Alert>{resend.error}</Alert>

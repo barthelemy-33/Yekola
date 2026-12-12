@@ -84,7 +84,16 @@ export default function Profile() {
   let account = <MobileAccountCards />
   let courses = null
   let logoutButton = null
-  if (user) {
+  if (user && user.isGuest) {
+    // Invité : sa carte (Créer un profil / Se connecter) en haut ; pas de
+    // déconnexion, qui lui ferait perdre sa progression.
+    courses = (
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">{t('profile.my_courses')}</h2>
+        <MyCourses user={user} />
+      </section>
+    )
+  } else if (user) {
     account = (
       <>
         <MobileAccountCards />

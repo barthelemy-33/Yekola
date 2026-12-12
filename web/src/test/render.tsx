@@ -62,6 +62,22 @@ export function makeUser(overrides: Partial<User> = {}): User {
     emailVerified: true,
     hasPassword: true,
     googleLinked: false,
+    isGuest: false,
+    guestLessonsLeft: null,
     ...overrides,
   }
+}
+
+/** Invité (« Continuer » sur l'accueil) : ni nom ni email, 2 leçons d'essai. */
+export function makeGuest(overrides: Partial<User> = {}): User {
+  return makeUser({
+    id: 50,
+    fullName: null,
+    email: null,
+    emailVerified: false,
+    hasPassword: false,
+    isGuest: true,
+    guestLessonsLeft: 2,
+    ...overrides,
+  })
 }

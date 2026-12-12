@@ -65,11 +65,35 @@ export function VisitorCard() {
   )
 }
 
-/** Cartes du compte : visiteur, ou « Vérifie ton email » tant que ce n'est pas fait. */
+/**
+ * Invité : « Ta progression n'est gardée que sur cet appareil » ;
+ * Créer un profil (elle devient celle du compte) / Se connecter (elle y est ajoutée).
+ */
+export function GuestCard() {
+  const { t } = useI18n()
+  const suite = useSuite()
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border-2 border-accent bg-surface p-5">
+      <h2 className="text-lg font-bold">{t('guest.title')}</h2>
+      <p className="text-muted">{t('guest.text')}</p>
+      <Link to={`${PATHS.signup}?suite=${suite}`} className={buttonClass('primary')}>
+        {t('guest.signup')}
+      </Link>
+      <Link to={`${PATHS.login}?suite=${suite}`} className={buttonClass('secondary')}>
+        {t('visitor.login')}
+      </Link>
+    </section>
+  )
+}
+
+/** Cartes du compte : visiteur, invité, ou « Vérifie ton email » tant que ce n'est pas fait. */
 export function AccountCards() {
   const { user } = useAuth()
   if (!user) {
     return <VisitorCard />
+  }
+  if (user.isGuest) {
+    return <GuestCard />
   }
   return <EmailBanner />
 }
@@ -86,6 +110,9 @@ export function MobileAccountCards({ visitor = true }: { visitor?: boolean }) {
       return null
     }
     return <VisitorCard />
+  }
+  if (user.isGuest) {
+    return <GuestCard />
   }
   return <EmailBanner />
 }
