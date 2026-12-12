@@ -48,6 +48,8 @@ export const loginValidator = vine.create({
   email: vine.string().trim().toLowerCase().email(),
   password: vine.string(),
   rememberMe: vine.boolean().optional(),
+  // Fuseau de l'appareil (un changement par 24 h au plus)
+  timezone: timezone().optional(),
 })
 
 /**
@@ -78,12 +80,14 @@ export const verifyEmailValidator = vine.create({
 })
 
 /**
- * Départ vers Google : « se souvenir de moi » et langue choisie par le
- * visiteur (pour un nouveau compte). Lus dans l'adresse (?remember=1&lang=en).
+ * Départ vers Google : « se souvenir de moi », langue choisie par le
+ * visiteur (pour un nouveau compte) et fuseau de l'appareil. Lus dans
+ * l'adresse (?remember=1&lang=en&tz=Africa/Kinshasa).
  */
 export const googleRedirectValidator = vine.create({
   remember: vine.boolean().optional(),
   lang: vine.enum(LANGUAGES).optional(),
+  tz: timezone().optional(),
 })
 
 /**

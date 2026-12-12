@@ -5,6 +5,8 @@ import User from '#models/user'
 import type { Language } from '#types/content'
 import { closeAllSessions } from '#services/sessions'
 import { convertGuest, mergeGuestInto } from '#services/guests'
+import { DEFAULT_TIMEZONE } from '#services/streaks'
+import { applyTimezone } from '#services/timezones'
 
 /**
  * Profil renvoyé par Google, réduit à ce dont on a besoin.
@@ -122,11 +124,17 @@ export type GuestOrigin = { id: number; locale: Language | null }
 export async function loginWithGoogle(
   profile: GoogleProfile,
   locale: Language,
-  guest: GuestOrigin | null = null
+  guest: GuestOrigin | null = null,
+  timezone: string | null = null
 ) {
   const user = await withRetry(async (trx) => {
     const found = await findOrLinkAccount(trx, profile)
     if (found) {
+      // Fuseau de l'appareil, avant la fusion (jour des leçons d'essai)
+      if (timezone !== null) {
+        applyTimezone(found, timezone)
+        await found.useTransaction(trx).save()
+      }
       if (guest) {
         await mergeGuestInto(trx, guest.id, found.id)
       }
@@ -140,7 +148,13 @@ export async function loginWithGoogle(
     if (guest) {
       created = await convertGuest(
         guest.id,
-        { fullName: displayName(profile), email, password: null, locale: guest.locale },
+        {
+          fullName: displayName(profile),
+          email,
+          password: null,
+          locale: guest.locale,
+          timezone: timezone ?? undefined,
+        },
         trx
       )
       if (created) {
@@ -154,6 +168,7 @@ export async function loginWithGoogle(
           fullName: displayName(profile),
           email,
           locale,
+          timezone: timezone ?? DEFAULT_TIMEZONE,
           emailVerifiedAt: DateTime.now(),
         },
         { client: trx }

@@ -9,6 +9,7 @@ import { sendEmailCode } from '#services/email_code_sender'
 import { convertGuest, mergeGuestInto } from '#services/guests'
 import db from '@adonisjs/lucid/services/db'
 import { DEFAULT_TIMEZONE } from '#services/streaks'
+import { applyTimezone } from '#services/timezones'
 
 const UNIQUE_VIOLATION = '23505'
 
@@ -73,7 +74,7 @@ export default class AuthController {
    */
   async login(ctx: HttpContext) {
     const { request, serialize } = ctx
-    const { email, password, rememberMe } = await request.validateUsing(loginValidator)
+    const { email, password, rememberMe, timezone } = await request.validateUsing(loginValidator)
 
     /**
      * Les échecs sont comptés (limites B et C de start/limiter.ts).
@@ -85,6 +86,13 @@ export default class AuthController {
     })
     if (throttleError) {
       throw throttleError
+    }
+
+    // Fuseau de l'appareil, avant la fusion : les leçons d'essai du jour
+    // comptent dans le bon jour
+    applyTimezone(user, timezone)
+    if (user.$isDirty) {
+      await user.save()
     }
 
     // Connexion depuis une session invité : sa progression rejoint le compte

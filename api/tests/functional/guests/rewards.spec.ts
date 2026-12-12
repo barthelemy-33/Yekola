@@ -7,6 +7,7 @@ import { createUser, isolateEachTest, login, signupPayload } from '#tests/helper
 import { enrollInDb, findLessonId, seedCatalogue } from '#tests/helpers/catalogue'
 import { enrollByApi, startGuest } from '#tests/helpers/guests'
 import { takeQuiz } from '#tests/helpers/quiz'
+import { googleRoundTrip, restoreGoogle } from '#tests/helpers/google'
 
 type Client = ConstructorParameters<typeof BrowserSession>[0]
 
@@ -119,13 +120,13 @@ test.group('XP | invité qui crée son compte', (group) => {
     client,
     assert,
   }) => {
-    // 23 h 30 UTC : encore le 10 à Kinshasa (fuseau de l'invité), déjà le 11 à Lubumbashi
-    clock.now = () => new Date('2027-01-10T23:30:00Z')
+    // 22 h 30 UTC : 23 h 30 le 10 à Kinshasa (fuseau de l'invité), 0 h 30 le 11 à Lubumbashi
+    clock.now = () => new Date('2027-01-10T22:30:00Z')
     const { browser, guest } = await guestWho(client, [{ lesson: 'introduction', wrong: 0 }])
     await db
       .from('quiz_attempts')
       .where('user_id', guest.id)
-      .update({ finished_at: new Date('2027-01-10T23:20:00Z') })
+      .update({ finished_at: new Date('2027-01-10T22:20:00Z') })
 
     const signup = await browser.post(
       '/api/auth/signup',
@@ -227,5 +228,96 @@ test.group('XP | invité qui se connecte à son compte (fusion)', (group) => {
     assert.equal(response.body().data.xp, 15)
     assert.equal(response.body().data.streak.count, 0)
     assert.equal(await activeDaysOf(account.id), 0)
+  })
+})
+
+test.group('Fuseau de l’appareil à la connexion', (group) => {
+  isolateEachTest(group)
+  group.each.setup(() => seedCatalogue())
+  group.each.teardown(() => {
+    clock.now = realNow
+    restoreGoogle()
+  })
+
+  async function timezoneOf(userId: number) {
+    const row = await db.from('users').where('id', userId).select('timezone').first()
+    return row.timezone
+  }
+
+  test('connexion : fuseau appliqué ; inconnu : 422', async ({ client, assert }) => {
+    const account = await createUser('paul@yekola.dev')
+    const browser = new BrowserSession(client)
+    await browser.fetchCsrfToken()
+    const refused = await browser.post('/api/auth/login', {
+      email: 'paul@yekola.dev',
+      password: 'motdepasse123',
+      timezone: 'Mars/Olympus',
+    })
+    refused.assertStatus(422)
+    assert.equal(refused.body().errors[0].field, 'timezone')
+
+    const response = await browser.post('/api/auth/login', {
+      email: 'paul@yekola.dev',
+      password: 'motdepasse123',
+      timezone: 'Africa/Lubumbashi',
+    })
+    response.assertStatus(200)
+    assert.equal(response.body().data.timezone, 'Africa/Lubumbashi')
+    assert.equal(await timezoneOf(account.id), 'Africa/Lubumbashi')
+  })
+
+  test('connexion d’un invité : fuseau appliqué avant la fusion (jour de la leçon)', async ({
+    client,
+    assert,
+  }) => {
+    const account = await createUser('paul@yekola.dev')
+    // 22 h 30 UTC : 23 h 30 le 10 à Kinshasa, 0 h 30 le 11 à Lubumbashi
+    clock.now = () => new Date('2027-01-10T22:30:00Z')
+    const { browser, guest } = await guestWho(client, [{ lesson: 'introduction', wrong: 0 }])
+    await db
+      .from('quiz_attempts')
+      .where('user_id', guest.id)
+      .update({ finished_at: new Date('2027-01-10T22:20:00Z') })
+
+    const response = await browser.post('/api/auth/login', {
+      email: 'paul@yekola.dev',
+      password: 'motdepasse123',
+      timezone: 'Africa/Lubumbashi',
+    })
+    response.assertStatus(200)
+    const day = await db
+      .from('activity_days')
+      .where('user_id', account.id)
+      .select(db.raw('day::text as day'))
+      .first()
+    assert.equal(day.day, '2027-01-11')
+    assert.equal(response.body().data.xp, 15)
+  })
+
+  test('Google : fuseau passé au départ (?tz=), pour la fusion comme pour un nouveau compte', async ({
+    client,
+    assert,
+  }) => {
+    const account = await createUser('paul@yekola.dev')
+    const { browser } = await guestWho(client, [{ lesson: 'introduction', wrong: 0 }])
+    const merged = await googleRoundTrip(
+      browser,
+      { id: 'google-sub-paul', email: 'paul@yekola.dev', name: 'Paul' },
+      '/api/auth/google/redirect?tz=Africa/Lubumbashi'
+    )
+    assert.equal(merged.status, 'ok')
+    assert.equal(await timezoneOf(account.id), 'Africa/Lubumbashi')
+    const row = await db.from('users').where('id', account.id).select('xp_total').first()
+    assert.equal(row.xp_total, 15)
+
+    const visitor = new BrowserSession(client)
+    const created = await googleRoundTrip(
+      visitor,
+      { id: 'google-sub-awa', email: 'awa@yekola.dev', name: 'Awa' },
+      '/api/auth/google/redirect?tz=Europe/Paris'
+    )
+    assert.equal(created.status, 'ok')
+    const awa = await db.from('users').where('email', 'awa@yekola.dev').first()
+    assert.equal(awa.timezone, 'Europe/Paris')
   })
 })

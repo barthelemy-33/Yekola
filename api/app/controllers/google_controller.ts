@@ -24,6 +24,8 @@ type GoogleIntent = {
   mode: 'login' | 'link'
   remember: boolean
   lang: Language | null
+  /** Fuseau de l'appareil (null : inchangé, ou Kinshasa pour un nouveau compte). */
+  timezone: string | null
   userId: number | null
   /** Invité connecté au départ vers Google (parcours d'entrée), sinon null. */
   guestId: number | null
@@ -71,7 +73,7 @@ export default class GoogleController {
     if (!googleEnabled()) {
       return ctx.response.redirect(frontUrl('login', 'E_GOOGLE_DISABLED'))
     }
-    const { remember, lang } = await ctx.request.validateUsing(googleRedirectValidator)
+    const { remember, lang, tz } = await ctx.request.validateUsing(googleRedirectValidator)
 
     let chosenLang: Language | null = null
     if (lang) {
@@ -81,6 +83,7 @@ export default class GoogleController {
       mode: 'login',
       remember: remember === true,
       lang: chosenLang,
+      timezone: tz ?? null,
       userId: null,
       guestId: guestIdOf(ctx),
     }
@@ -100,6 +103,7 @@ export default class GoogleController {
       mode: 'link',
       remember: false,
       lang: null,
+      timezone: null,
       userId: ctx.auth.getUserOrFail().id,
       guestId: null,
     }
@@ -177,7 +181,8 @@ export default class GoogleController {
       if (intent.guestId !== null && guestIdOf(ctx) === intent.guestId) {
         guest = { id: intent.guestId, locale: intent.lang }
       }
-      const user = await loginWithGoogle(profile, locale, guest)
+      // Intention gardée avant cette version : pas de fuseau
+      const user = await loginWithGoogle(profile, locale, guest, intent.timezone ?? null)
       await startSession(ctx, user, intent.remember)
       return ctx.response.redirect(frontUrl('login', null))
     } catch (error) {

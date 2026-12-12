@@ -128,7 +128,8 @@ date, il reçoit seulement le résultat.
   `goalReached` vaut vrai le jour exact où la série l'atteint.
 - **Fuseau horaire** (`users.timezone`, IANA, `Africa/Kinshasa` par défaut) :
   le jour est celui de l'élève, calculé par le serveur au moment de
-  l'événement. Envoyé à `POST /api/guests`, à l'inscription et par
+  l'événement. Envoyé à `POST /api/guests`, à l'inscription, à la connexion
+  (avant la fusion d'un invité), au départ vers Google (`?tz=`) et par
   `PUT /api/account/profile` ; fuseau inconnu : `422`. Un changement par
   24 h au plus (les suivants sont ignorés), pour ne pas gagner de jours.
 - Fin du QCM : `result.rewards` = `{ xpGained, xpTotal, streak: { count,
