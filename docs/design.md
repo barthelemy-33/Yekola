@@ -146,7 +146,7 @@ sans-serif`), 16 px minimum pour le texte courant.
 ### Parcours
 
 ```
-Visiteur ─► Landing (explique Yekola, « Continuer sur le navigateur »)
+Visiteur ─► Landing (explique Yekola, « Continuer » : compte invité)
    │          └─► compte invité (serveur) ─► Onboarding ─► choix d'un cours ─► 1re leçon
    │                 └─► « C'est le moment de créer ton profil » : Créer un profil / Plus tard
    │                        └─► (Plus tard) 2e leçon (2 au total, tous cours confondus),
@@ -186,8 +186,8 @@ vérifié, sans bloquer l'apprentissage.
 
 **Accueil (visiteur)** : logo, une phrase (« Apprends le développement web,
 une petite leçon à la fois »), **choix de la langue** (Français / English,
-préselectionné selon le navigateur), bouton principal « Continuer sur le
-navigateur » (compte invité, 2 leçons d'essai gardées sur cet appareil),
+préselectionné selon le navigateur), bouton principal « Continuer » (compte invité, 2 leçons d'essai, sans
+phrase d'explication sous le bouton),
 liens « Créer un compte » et « J'ai déjà un compte ». La langue choisie est gardée dans le navigateur et
 envoyée à l'inscription (`locale`) et à la connexion Google (`?lang=`).
 

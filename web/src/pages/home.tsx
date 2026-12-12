@@ -12,10 +12,10 @@ import { LanguageSwitch } from '../components/language_switch.tsx'
 
 /**
  * Accueil des visiteurs (parcours d'entrée) : choix de la langue, puis
- * « Continuer sur le navigateur » (compte invité, 2 leçons d'essai), ou
+ * « Continuer » (compte invité, 2 leçons d'essai), ou
  * créer un compte, ou se connecter.
  *
- * Après « Continuer sur le navigateur », la garde de la page envoie l'invité
+ * Après « Continuer », la garde de la page envoie l'invité
  * vers l'onboarding, puis le choix d'un cours.
  */
 export default function Home() {
@@ -51,7 +51,6 @@ export default function Home() {
         <Button onClick={continueAsGuest} loading={submitting} className="w-full">
           {t('home.guest')}
         </Button>
-        <p className="text-sm text-muted">{t('home.guest_hint')}</p>
         <Alert>{error}</Alert>
         <Link to={PATHS.signup} className={buttonClass('secondary')}>
           {t('home.start')}

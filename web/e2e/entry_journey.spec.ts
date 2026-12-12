@@ -3,7 +3,7 @@ import { createAccount, passLesson, skipOnboarding, uniqueEmail } from './helper
 
 /**
  * Parcours d'entrée d'un visiteur, sur le vrai contenu :
- * « Continuer sur le navigateur » → onboarding → cours HTML → leçons d'essai.
+ * « Continuer » → onboarding → cours HTML → leçons d'essai.
  */
 
 // Deux vraies leçons (et leurs reprises) par test : plus long que la limite par défaut.
@@ -12,7 +12,7 @@ test.describe.configure({ timeout: 120_000 })
 /** Visiteur : compte invité, onboarding passé, inscrit au cours HTML, 1re leçon ouverte. */
 async function startAsGuest(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Continuer sur le navigateur' }).click()
+  await page.getByRole('button', { name: 'Continuer', exact: true }).click()
   await skipOnboarding(page)
   await expect(page).toHaveURL(/\/apprendre$/)
   await page.goto('/cours/html')

@@ -68,7 +68,7 @@ export function makeUser(overrides: Partial<User> = {}): User {
   }
 }
 
-/** Invité (« Continuer sur le navigateur ») : ni nom ni email, 2 leçons d'essai. */
+/** Invité (« Continuer » sur l'accueil) : ni nom ni email, 2 leçons d'essai. */
 export function makeGuest(overrides: Partial<User> = {}): User {
   return makeUser({
     id: 50,

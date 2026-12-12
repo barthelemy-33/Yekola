@@ -16,8 +16,7 @@ export const fr = {
   'offline.title': 'Pas de connexion',
   'offline.text': 'Vérifie ta connexion internet, puis réessaie.',
 
-  'home.guest': 'Continuer sur le navigateur',
-  'home.guest_hint': "Sans compte : 2 leçons d'essai, gardées sur cet appareil.",
+  'home.guest': 'Continuer',
   'home.pitch': 'Des leçons courtes, des petits quiz, à ton rythme.',
   'home.start': 'Créer un compte',
   'home.login': "J'ai déjà un compte",

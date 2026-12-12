@@ -3,7 +3,7 @@ import type { Locale } from '../i18n/types.ts'
 /** Compte renvoyé par l'API (UserTransformer), dans `data`. */
 export interface User {
   id: number
-  /** null pour un invité (« Continuer sur le navigateur »). */
+  /** null pour un invité (« Continuer » sur l'accueil). */
   fullName: string | null
   email: string | null
   role: 'user' | 'admin'

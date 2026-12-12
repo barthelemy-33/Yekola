@@ -15,8 +15,7 @@ export const en: Messages = {
   'offline.title': 'No connection',
   'offline.text': 'Check your internet connection, then try again.',
 
-  'home.guest': 'Continue in the browser',
-  'home.guest_hint': 'No account: 2 trial lessons, saved on this device.',
+  'home.guest': 'Continue',
   'home.pitch': 'Short lessons, small quizzes, at your own pace.',
   'home.start': 'Create an account',
   'home.login': 'I already have an account',

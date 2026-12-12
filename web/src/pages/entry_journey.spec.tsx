@@ -19,16 +19,15 @@ function currentUrl(router: { state: { location: { pathname: string; search: str
 }
 
 describe('parcours d’entrée : accueil', () => {
-  test('« Continuer sur le navigateur » crée un invité, puis ouvre l’onboarding', async () => {
+  test('« Continuer » crée un invité, puis ouvre l’onboarding', async () => {
     const guest = makeGuest({ onboardingCompletedAt: null })
     const api = fakeApi({
       'POST /guests': { status: 201, body: { data: guest } },
       'GET /onboarding': { status: 200, body: { data: {} } },
     })
     const { router } = renderRoutes(routes, '/', { user: null })
-    expect(
-      screen.getByText("Sans compte : 2 leçons d'essai, gardées sur cet appareil.")
-    ).toBeInTheDocument()
+    // Pas de phrase sous le bouton (retirée à la demande)
+    expect(screen.queryByText(/leçons d'essai/)).toBeNull()
     expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
       'href',
       '/inscription'
@@ -39,7 +38,7 @@ describe('parcours d’entrée : accueil', () => {
     )
 
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Continuer sur le navigateur' }))
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
     await waitFor(() => expect(currentUrl(router)).toBe('/bienvenue'))
     const calls = api.callsTo('POST /guests')
     expect(calls).toHaveLength(1)
@@ -57,7 +56,7 @@ describe('parcours d’entrée : accueil', () => {
     renderRoutes(routes, '/', { user: null })
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'English' }))
-    await user.click(await screen.findByRole('button', { name: 'Continue in the browser' }))
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
     await waitFor(() => expect(api.callsTo('POST /guests')).toHaveLength(1))
     expect(api.callsTo('POST /guests')[0]?.body).toEqual({ locale: 'en' })
   })
@@ -71,7 +70,7 @@ describe('parcours d’entrée : accueil', () => {
     })
     const { router } = renderRoutes(routes, '/', { user: null })
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Continuer sur le navigateur' }))
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
     expect(await screen.findByText('Trop de tentatives.')).toBeInTheDocument()
     expect(currentUrl(router)).toBe('/')
   })
@@ -87,7 +86,7 @@ describe('parcours d’entrée : accueil', () => {
     })
     const { router } = renderRoutes(routes, '/', { user: null })
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Continuer sur le navigateur' }))
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
     await waitFor(() => expect(currentUrl(router)).toBe('/apprendre'))
     expect(api.callsTo('GET /auth/me')).toHaveLength(1)
     expect(screen.queryByText('Déjà connecté.')).toBeNull()
