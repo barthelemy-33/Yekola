@@ -79,6 +79,8 @@ test.group('Invités | inscription : l’invité devient le compte', (group) => 
     const data = signup.body().data
     assert.equal(data.id, guest.id)
     assert.isFalse(data.isGuest)
+    // Vrai compte : plus de compteur de leçons d'essai
+    assert.isNull(data.guestLessonsLeft)
     assert.equal(data.email, 'awa@yekola.dev')
     assert.equal(data.fullName, 'Awa Mbuyi')
     assert.isFalse(data.emailVerified)
@@ -186,6 +188,7 @@ test.group('Invités | connexion à un compte existant : fusion', (group) => {
     login.assertStatus(200)
     assert.equal(login.body().data.id, account.id)
     assert.isFalse(login.body().data.isGuest)
+    assert.isNull(login.body().data.guestLessonsLeft)
 
     const merged = await progressOf(account.id, intro)
     assert.equal(merged.best_score, 100)
@@ -203,6 +206,7 @@ test.group('Invités | connexion à un compte existant : fusion', (group) => {
     assert.lengthOf(await db.from('quiz_attempts').where('user_id', guest.id), 0)
     const me = await browser.get('/api/auth/me')
     assert.equal(me.body().data.id, account.id)
+    assert.isNull(me.body().data.guestLessonsLeft)
   })
 
   test('le compte garde sa réussite et son onboarding', async ({ client, assert }) => {
@@ -253,6 +257,8 @@ test.group('Invités | connexion à un compte existant : fusion', (group) => {
     assert.isNotNull(await User.find(guest.id))
     const me = await browser.get('/api/auth/me')
     assert.equal(me.body().data.id, guest.id)
+    // Toujours invité : 1 leçon d'essai ouverte, il en reste 1
+    assert.strictEqual(me.body().data.guestLessonsLeft, 1)
   })
 })
 
@@ -304,6 +310,7 @@ test.group('Invités | Google', (group) => {
 
     const me = await browser.get('/api/auth/me')
     assert.equal(me.body().data.id, guest.id)
+    assert.isNull(me.body().data.guestLessonsLeft)
     assert.isTrue(me.body().data.googleLinked)
   })
 
@@ -323,6 +330,7 @@ test.group('Invités | Google', (group) => {
     assert.deepEqual(await enrolledSlugs(account.id), ['css', 'html'])
     const me = await browser.get('/api/auth/me')
     assert.equal(me.body().data.id, account.id)
+    assert.isNull(me.body().data.guestLessonsLeft)
   })
 
   test('invité déconnecté avant le retour de Google : pas de conversion', async ({

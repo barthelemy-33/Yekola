@@ -98,7 +98,11 @@ exercices, un niveau validé compte entièrement), l'étape suivante (`next`) et
   compte (inscriptions ajoutées, meilleur score, essais additionnés, première
   réussite, onboarding repris si le compte ne l'a pas fait), puis l'invité
   est supprimé. Google sans compte existant : l'invité devient le compte.
-- `GET /api/auth/me` renvoie `isGuest`.
+- `GET /api/auth/me` renvoie `isGuest` et `guestLessonsLeft` : leçons d'essai
+  qui restent (2, 1 ou 0) pour un invité, `null` pour un vrai compte (aussi
+  dans les réponses d'inscription et de connexion). Une leçon compte dès
+  qu'elle est ouverte ; le front s'en sert pour ses écrans, le serveur
+  décide toujours.
 - `last_active_at` mis à jour au plus une fois par heure ;
   `node ace guests:prune [--days=30]` supprime les invités inactifs.
 - Stats admin : `guests` (invités actuels, commencés et convertis sur 30

@@ -36,6 +36,7 @@ export async function login(browser: BrowserSession, email = 'awa@yekola.dev') {
   await browser.fetchCsrfToken()
   const response = await browser.post('/api/auth/login', { email, password: PASSWORD })
   response.assertStatus(200)
+  return response
 }
 
 /**
