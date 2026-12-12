@@ -15,9 +15,13 @@ export const en: Messages = {
   'offline.title': 'No connection',
   'offline.text': 'Check your internet connection, then try again.',
 
-  'home.start': 'Get started',
+  'home.guest': 'Continue in the browser',
+  'home.guest_hint': 'No account: 2 trial lessons, saved on this device.',
+  'home.pitch': 'Short lessons, small quizzes, at your own pace.',
+  'home.start': 'Create an account',
   'home.login': 'I already have an account',
 
+  'login.guest_intro': 'The trial lessons done on this device will be added to your account.',
   'login.title': 'Log in',
 
   'not_found.title': 'Page not found',
@@ -61,6 +65,7 @@ export const en: Messages = {
   'auth.remember_hint': 'Leave unchecked on a shared computer or phone.',
   'auth.google': 'Continue with Google',
 
+  'signup.guest_intro': 'Your trial lessons and results will be kept in your new profile.',
   'signup.title': 'Create your account',
   'signup.submit': 'Create my account',
   'signup.has_account': 'Already have an account?',
@@ -148,6 +153,7 @@ export const en: Messages = {
 
   'learn.title': 'My course',
   'learn.hello': 'Hello {name}!',
+  'learn.hello_guest': 'Hello!',
   'nav.label': 'Main navigation',
   'nav.learn': 'My course',
   'nav.catalogue': 'Courses',
@@ -204,6 +210,9 @@ export const en: Messages = {
   'path.action.review': 'Review',
   'path.action.test': 'Take the test',
   'path.action.retest': 'Take the test again',
+  'path.account_needed': 'profile needed',
+  'path.account_lesson': 'You finished your 2 trial lessons: create your profile to keep going.',
+  'path.account_test': 'The end-of-level test needs a profile.',
   'path.locked_lesson': 'Finish the previous lesson first.',
   'path.locked_level': 'Pass the previous level first.',
   'path.preview_title': "You're not following this course yet",
@@ -218,6 +227,10 @@ export const en: Messages = {
   'visitor.text': "It's free. Your lessons and results will be saved.",
   'visitor.signup': 'Create an account',
   'visitor.login': 'Log in',
+  'guest.title': 'Your progress is only saved on this device',
+  'guest.text':
+    'Create your profile to find it everywhere and keep going after your 2 trial lessons. It’s free.',
+  'guest.signup': 'Create a profile',
 
   'lesson.soon_title': 'Lessons are coming soon',
   'lesson.soon_text': 'Lessons and their quizzes arrive in the next Yekola update.',
@@ -273,6 +286,13 @@ export const en: Messages = {
   'end.score_label': 'Your score',
   'end.score_sr': 'Your score: {score}%',
   'end.perfect': 'Perfect, no mistakes!',
+  'end.guest.suggest_title': 'Time to create your profile',
+  'end.guest.suggest_text':
+    'This lesson is only saved on this device. With a profile, you find it everywhere, and you can keep going after your 2nd trial lesson.',
+  'end.guest.later': 'Later',
+  'end.guest.required_title': 'Create your profile to keep going',
+  'end.guest.required_text':
+    'Well done, you finished your 2 trial lessons! Your profile keeps everything you learned. It’s free.',
   'end.passed': 'Lesson passed!',
   'end.failed': 'Almost! You need {passScore}% right on the first try to pass.',
   'end.unlocked': 'New lesson unlocked: {title}',

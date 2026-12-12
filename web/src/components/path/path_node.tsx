@@ -2,19 +2,19 @@ import type { Ref } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../lib/auth_context.tsx'
 import { useI18n } from '../../lib/i18n_context.tsx'
-import { nodeKindLabel, nodeName, type PathNode } from '../../lib/course_path.ts'
-import { exercisePath, lessonPath } from '../../lib/redirects.ts'
+import { needsAccount, nodeKindLabel, nodeName, type PathNode } from '../../lib/course_path.ts'
+import { exercisePath, lessonPath, PATHS } from '../../lib/redirects.ts'
 import { Button, buttonClass } from '../button.tsx'
 import { VisitorCard } from '../side_panel.tsx'
 import { IconBook, IconCheck, IconFlag, IconLock, IconStar } from '../icons.tsx'
 import { LightBurst } from '../lesson/effects.tsx'
 
-function NodeIcon({ node }: { node: PathNode }) {
+function NodeIcon({ node, account }: { node: PathNode; account: boolean }) {
   const size = 'size-8'
   if (node.state === 'completed') {
     return <IconCheck className={size} />
   }
-  if (node.state === 'locked') {
+  if (node.state === 'locked' || account) {
     return <IconLock className={size} />
   }
   if (node.kind === 'exercise') {
@@ -26,7 +26,7 @@ function NodeIcon({ node }: { node: PathNode }) {
   return <IconStar className={size} />
 }
 
-function nodeClass(node: PathNode): string {
+function nodeClass(node: PathNode, account: boolean): string {
   let shape = 'size-16 rounded-full'
   if (node.kind === 'exercise') {
     shape = 'h-16 w-24 rounded-2xl'
@@ -43,6 +43,10 @@ function nodeClass(node: PathNode): string {
   }
   if (node.state === 'next') {
     state = 'path-node-next'
+  }
+  // Cadenas « compte » (invité) : gris, sans anneau ni onde
+  if (account) {
+    state = 'path-node-locked'
   }
   return `path-node grid place-items-center ${shape} ${state}`
 }
@@ -61,6 +65,23 @@ function NodeAction({ node, preview, enrolling, onEnroll }: Omit<NodeCardProps, 
   const { user } = useAuth()
   if (!user) {
     return <VisitorCard />
+  }
+  if (needsAccount(node, user)) {
+    let message = t('path.account_lesson')
+    if (node.type === 'exercise') {
+      message = t('path.account_test')
+    }
+    return (
+      <>
+        <p className="text-muted">{message}</p>
+        <Link to={PATHS.signup} className={buttonClass('primary')}>
+          {t('guest.signup')}
+        </Link>
+        <Link to={PATHS.login} className={buttonClass('secondary')}>
+          {t('home.login')}
+        </Link>
+      </>
+    )
   }
   if (preview) {
     return (
@@ -147,10 +168,16 @@ export function PathNodeItem({
   ...cardProps
 }: PathNodeItemProps) {
   const { t } = useI18n()
+  const { user } = useAuth()
   const cardId = `card-${node.key}`
+  const account = needsAccount(node, user)
+  let name = nodeName(node, t)
+  if (account) {
+    name = `${name}, ${t('path.account_needed')}`
+  }
 
   let bubble = null
-  if (node.bubble) {
+  if (node.bubble && !account) {
     let text = t('path.bubble.start')
     if (node.bubble === 'continue') {
       text = t('path.bubble.continue')
@@ -190,13 +217,13 @@ export function PathNodeItem({
         <button
           ref={nodeRef}
           type="button"
-          aria-label={nodeName(node, t)}
+          aria-label={name}
           aria-expanded={expanded}
           aria-controls={cardId}
           onClick={onToggle}
-          className={nodeClass(node)}
+          className={nodeClass(node, account)}
         >
-          <NodeIcon node={node} />
+          <NodeIcon node={node} account={account} />
         </button>
       </span>
       {card}

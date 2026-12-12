@@ -75,6 +75,11 @@ export function redirectFor(
     if (!user) {
       return null
     }
+    // Invité : il peut créer son profil ou se connecter (sa progression suit).
+    // L'accueil le renvoie à son cours, comme un élève.
+    if (user.isGuest && location.pathname !== PATHS.home) {
+      return null
+    }
     const next = new URLSearchParams(location.search).get('suite')
     return homeFor(user, next)
   }

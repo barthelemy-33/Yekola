@@ -81,7 +81,14 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
       applyUser(await fetchMe())
       setStatus('ready')
     } catch {
-      setStatus('error')
+      // Session déjà connue (relecture en cours de route) : un raté réseau ne
+      // bloque pas l'app, on garde ce qu'on sait. Sinon : « Pas de connexion ».
+      setStatus((current) => {
+        if (current === 'ready') {
+          return 'ready'
+        }
+        return 'error'
+      })
     }
   }, [applyUser])
 

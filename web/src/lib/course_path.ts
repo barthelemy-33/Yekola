@@ -144,3 +144,23 @@ export function nodeName(node: PathNode, t: Translate): string {
   }
   return `${nodeKindLabel(node, t)}, ${node.title}, ${state}`
 }
+
+/**
+ * Invité : ce nœud demande un compte (cadenas « compte »).
+ * - l'exercice de fin de niveau : jamais pour un invité ;
+ * - une leçon pas encore ouverte, quand ses 2 leçons d'essai sont prises
+ *   (les leçons déjà ouvertes restent pour réviser). Le serveur décide
+ *   toujours : ceci n'évite que d'ouvrir une page refusée.
+ */
+export function needsAccount(
+  node: PathNode,
+  user: { isGuest: boolean; guestLessonsLeft: number | null } | null
+): boolean {
+  if (!user || !user.isGuest || node.state === 'locked') {
+    return false
+  }
+  if (node.type === 'exercise') {
+    return true
+  }
+  return user.guestLessonsLeft === 0 && node.state !== 'completed' && !node.started
+}

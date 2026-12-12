@@ -19,7 +19,12 @@ import { GoogleButton } from '../components/google_button.tsx'
  */
 export default function Signup() {
   const { t, locale } = useI18n()
-  const { signIn } = useAuth()
+  const { signIn, user } = useAuth()
+  // Invité : sa progression suit (devient celle du compte, ou y est ajoutée)
+  let intro: string | undefined = undefined
+  if (user && user.isGuest) {
+    intro = t('signup.guest_intro')
+  }
   const { submitting, fieldErrors, error, run } = useSubmit()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -42,7 +47,7 @@ export default function Signup() {
   }
 
   return (
-    <AuthLayout title={t('signup.title')} back={PATHS.home}>
+    <AuthLayout title={t('signup.title')} intro={intro} back={PATHS.home}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <Alert>{error}</Alert>
         <Field

@@ -6,10 +6,11 @@ import { useI18n } from '../lib/i18n_context.tsx'
 import { fetchLesson, sendAnswer, startQuiz } from '../lib/lessons.ts'
 import { myCourseHref } from '../lib/my_course.ts'
 import { isRetry, nextQuestion, recordAnswer, startFlow, type QuizFlow } from '../lib/quiz_flow.ts'
-import { coursePath, PATHS } from '../lib/redirects.ts'
+import { coursePath, lessonPath, PATHS } from '../lib/redirects.ts'
 import { playSound } from '../lib/sounds.ts'
 import { vibrate } from '../lib/vibration.ts'
 import { clearLessonDone, markLessonDone } from '../lib/just_done.ts'
+import { guestPrompt } from '../lib/guest_prompt.ts'
 import { comboTier, pitchStep, type ComboTier } from '../lib/combo.ts'
 import type { AnswerResult, Lesson } from '../lib/types.ts'
 import { useLoad } from '../lib/use_load.ts'
@@ -125,6 +126,7 @@ function errorMessage(error: unknown, fallback: string): string {
 
 function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const { t } = useI18n()
+  const { user } = useAuth()
   const [phase, setPhase] = useState<Phase>('steps')
   const [stepIndex, setStepIndex] = useState(0)
   const [flow, setFlow] = useState<QuizFlow>(() => startFlow([]))
@@ -234,6 +236,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           retrying={busy}
           onRetry={() => void beginQuiz()}
           onReread={reread}
+          guest={guestPrompt(user, flow.result.passed)}
         />
         <Alert>{error}</Alert>
       </LessonFrame>
@@ -382,10 +385,20 @@ function LessonLoader({ lessonId }: { lessonId: number }) {
     clearLessonDone()
   }, [])
   const { t } = useI18n()
-  const { user } = useAuth()
+  const { user, refresh } = useAuth()
   const load = useCallback(() => fetchLesson(lessonId), [lessonId])
   const lesson = useLoad(load)
   const back = myCourseHref(user)
+
+  // Invité : le serveur vient peut-être de compter cette leçon d'essai ; on
+  // relit le compteur pour que l'écran de fin soit juste.
+  const opened = lesson.data !== null && lesson.data !== undefined
+  const isGuest = user !== null && user.isGuest
+  useEffect(() => {
+    if (opened && isGuest) {
+      void refresh()
+    }
+  }, [opened, isGuest, refresh])
 
   if (lesson.loading) {
     return (
@@ -403,6 +416,26 @@ function LessonLoader({ lessonId }: { lessonId: number }) {
       {t('lesson.back')}
     </Link>
   )
+  if (error && error.code === 'E_ACCOUNT_REQUIRED') {
+    const suite = encodeURIComponent(lessonPath(lessonId))
+    return (
+      <LessonMessage
+        closeTo={back}
+        title={t('end.guest.required_title')}
+        text={error.message}
+        action={
+          <div className="flex w-full max-w-sm flex-col gap-3">
+            <Link to={`${PATHS.signup}?suite=${suite}`} className={buttonClass('primary')}>
+              {t('guest.signup')}
+            </Link>
+            <Link to={`${PATHS.login}?suite=${suite}`} className={buttonClass('secondary')}>
+              {t('home.login')}
+            </Link>
+          </div>
+        }
+      />
+    )
+  }
   if (error && error.code === 'E_LOCKED') {
     return (
       <LessonMessage

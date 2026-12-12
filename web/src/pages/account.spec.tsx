@@ -57,7 +57,9 @@ describe('gardes', () => {
     await user.click(await screen.findByRole('button', { name: 'Déconnexion' }))
     await waitFor(() => expect(currentUrl(router)).toBe('/'))
     expect(api.callsTo('POST /auth/logout')).toHaveLength(1)
-    expect(await screen.findByRole('link', { name: 'Commencer' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Continuer sur le navigateur' })
+    ).toBeInTheDocument()
   })
 })
 
@@ -506,7 +508,9 @@ describe('langue', () => {
     renderRoutes(routes, '/')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'English' }))
-    expect(await screen.findByRole('link', { name: 'Get started' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Continue in the browser' })
+    ).toBeInTheDocument()
     expect(api.calls).toHaveLength(0)
   })
 })
@@ -540,6 +544,8 @@ describe('démarrage', () => {
 
     up = true
     await userEvent.setup().click(screen.getByRole('button', { name: 'Réessayer' }))
-    expect(await screen.findByRole('link', { name: 'Commencer' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Continuer sur le navigateur' })
+    ).toBeInTheDocument()
   })
 })

@@ -12,7 +12,7 @@ test("inscription → onboarding → cours, puis vérification de l'email", asyn
   const email = uniqueEmail('inscription')
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Commencer' }).click()
+  await page.getByRole('link', { name: 'Créer un compte' }).click()
   await expect(page.getByRole('heading', { name: 'Crée ton compte' })).toBeVisible()
   await page.getByLabel('Ton nom').fill('Mado Kabeya')
   await page.getByLabel('Email').fill(email)

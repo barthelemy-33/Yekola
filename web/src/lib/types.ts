@@ -3,8 +3,9 @@ import type { Locale } from '../i18n/types.ts'
 /** Compte renvoyé par l'API (UserTransformer), dans `data`. */
 export interface User {
   id: number
-  fullName: string
-  email: string
+  /** null pour un invité (« Continuer sur le navigateur »). */
+  fullName: string | null
+  email: string | null
   role: 'user' | 'admin'
   locale: Locale
   onboardingCompletedAt: string | null
@@ -12,6 +13,10 @@ export interface User {
   emailVerified: boolean
   hasPassword: boolean
   googleLinked: boolean
+  /** Compte invité : lié à ce navigateur, 2 leçons d'essai au total. */
+  isGuest: boolean
+  /** Leçons d'essai qui restent à un invité (2, 1 ou 0) ; null pour un vrai compte. */
+  guestLessonsLeft: number | null
 }
 
 /** Enveloppe des réponses de l'API (serialize). */

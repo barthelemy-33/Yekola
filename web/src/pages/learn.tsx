@@ -34,10 +34,16 @@ export default function Learn() {
     }
   }
 
+  // Invité : pas encore de nom
+  let hello = t('learn.hello_guest')
+  if (user.fullName) {
+    hello = t('learn.hello', { name: user.fullName })
+  }
+
   return (
     <PageWithPanel wide panel={<AccountCards />}>
       <MobileAccountCards />
-      <h1 className="text-3xl font-bold">{t('learn.hello', { name: user.fullName })}</h1>
+      <h1 className="text-3xl font-bold">{hello}</h1>
       <p className="text-muted">{t('learn.choose')}</p>
       {body}
     </PageWithPanel>

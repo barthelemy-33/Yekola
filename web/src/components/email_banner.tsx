@@ -8,7 +8,8 @@ import { IconMail } from './icons.tsx'
 export function EmailBanner() {
   const { user } = useAuth()
   const { t } = useI18n()
-  if (!user || user.emailVerified) {
+  // Invité : pas d'email (sa carte invité le remplace)
+  if (!user || user.emailVerified || user.isGuest) {
     return null
   }
   return (

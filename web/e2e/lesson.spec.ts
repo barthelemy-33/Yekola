@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { createAccount, uniqueEmail } from './helpers.ts'
+import { expect, test } from '@playwright/test'
+import { createAccount, playQuiz, readSteps, uniqueEmail, type Answers } from './helpers.ts'
 
 /**
  * Élève inscrit au cours HTML : première leçon, sur le vrai contenu.
@@ -8,52 +8,6 @@ import { createAccount, uniqueEmail } from './helpers.ts'
  * Si ce passage échoue, « Réessayer » puis toutes les bonnes réponses.
  * À la fin : leçon réussie, la leçon suivante s'ouvre.
  */
-
-/** Bonne réponse de chaque question (texte de la question → texte de la réponse). */
-type Answers = Map<string, string>
-
-async function readSteps(page: Page) {
-  const counter = page.getByText(/^Étape \d+ sur \d+$/)
-  await expect(counter).toBeVisible()
-  const total = Number((await counter.textContent())?.match(/sur (\d+)/)?.[1])
-  expect(total).toBeGreaterThan(0)
-  for (let step = 1; step < total; step++) {
-    await expect(page.getByText(`Étape ${step} sur ${total}`)).toBeVisible()
-    await page.getByRole('button', { name: 'Continuer' }).click()
-  }
-  await expect(page.getByText(`Étape ${total} sur ${total}`)).toBeVisible()
-  await page.getByRole('button', { name: 'Commencer le QCM' }).click()
-}
-
-/**
- * Répond jusqu'à l'écran de fin (reprises comprises). Avec une bonne réponse
- * connue, on la choisit ; sinon la première.
- */
-async function playQuiz(page: Page, answers: Answers) {
-  const end = page.getByText(/^\d+ %$/)
-  const options = page.getByRole('list', { name: 'Réponses possibles' }).getByRole('button')
-  for (let turn = 0; turn < 30; turn++) {
-    await expect(options.first().or(end)).toBeVisible()
-    if (await end.isVisible()) {
-      return
-    }
-    const question = (await page.getByRole('heading', { level: 2 }).innerText()).trim()
-    const known = answers.get(question)
-    let choice = options.first()
-    if (known !== undefined) {
-      choice = options.filter({ hasText: known }).first()
-    }
-    await choice.click()
-    await page.getByRole('button', { name: 'Valider' }).click()
-    const bar = page.getByRole('status')
-    await expect(bar).toBeVisible()
-    // La bonne réponse porte la coche verte (le serveur l'a envoyée).
-    const correct = options.filter({ has: page.locator('svg.text-success') })
-    answers.set(question, (await correct.innerText()).trim())
-    await bar.getByRole('button', { name: 'Continuer' }).click()
-  }
-  throw new Error('QCM sans fin')
-}
 
 test('première leçon HTML : étapes, QCM corrigé par le serveur, leçon suivante', async ({
   page,

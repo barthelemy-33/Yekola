@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { routes } from '../router.tsx'
-import { makeUser, renderRoutes } from '../test/render.tsx'
+import { makeGuest, makeUser, renderRoutes } from '../test/render.tsx'
 import { apiErrors, fakeApi, type FakeCall } from '../test/fake_api.ts'
 import { resetSounds } from '../lib/sounds.ts'
 import { EndScreen } from '../components/lesson/end_screen.tsx'
@@ -75,10 +75,15 @@ function makeLesson(): Lesson {
  * Faux serveur du QCM, avec les mêmes règles que l'api : la première réponse
  * de chaque question compte, la dernière première réponse porte le résultat.
  */
-function quizServer(lesson = makeLesson(), next: QuizResult['next'] = null) {
+function quizServer(
+  lesson = makeLesson(),
+  next: QuizResult['next'] = null,
+  extra: Parameters<typeof fakeApi>[0] = {}
+) {
   let first: Record<number, boolean> = {}
   let order: number[] = []
   const api = fakeApi({
+    ...extra,
     [`GET /lessons/${lesson.id}`]: { status: 200, body: { data: lesson } },
     [`POST /lessons/${lesson.id}/quiz/start`]: () => {
       first = {}
@@ -683,6 +688,158 @@ describe('lecteur de leçon : vibrations et éclat sur le chemin', () => {
     renderRoutes(routes, '/lecons/3', { user: makeUser() })
     await screen.findByRole('button', { name: 'Continuer' })
     expect(sessionStorage.getItem('yekola-lecon-reussie')).toBeNull()
+  })
+})
+
+describe('lecteur de leçon : invité (parcours d’entrée)', () => {
+  /** Session relue après l'ouverture : le serveur a compté la leçon. */
+  function meAfterOpening(left: number) {
+    return {
+      'GET /auth/me': { status: 200, body: { data: makeGuest({ guestLessonsLeft: left }) } },
+    }
+  }
+
+  async function passQuiz(user: ReturnType<typeof userEvent.setup>) {
+    await reachQuiz(user)
+    for (const label of ['<h1>', '6', 'Oui']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+  }
+
+  test('1re leçon réussie : « C’est le moment de créer ton profil », puis « Plus tard »', async () => {
+    const api = quizServer(
+      makeLesson(),
+      { type: 'lesson', id: 4, title: 'Les paragraphes' },
+      meAfterOpening(1)
+    )
+    renderRoutes(routes, '/lecons/3', { user: makeGuest({ guestLessonsLeft: 2 }) })
+    const user = userEvent.setup()
+    // À l'ouverture, le compteur est relu (la leçon vient d'être comptée)
+    await waitFor(() => expect(api.callsTo('GET /auth/me')).toHaveLength(1))
+    await passQuiz(user)
+
+    expect(
+      await screen.findByRole('heading', { name: "C'est le moment de créer ton profil" })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Créer un profil' })).toHaveAttribute(
+      'href',
+      `/inscription?suite=${encodeURIComponent('/lecons/4')}`
+    )
+    // L'invite remplace la suite habituelle…
+    expect(screen.queryByRole('link', { name: 'Leçon suivante' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Plus tard' }))
+    // … et « Plus tard » la rend
+    expect(
+      screen.queryByRole('heading', { name: "C'est le moment de créer ton profil" })
+    ).toBeNull()
+    expect(screen.getByRole('link', { name: 'Leçon suivante' })).toHaveAttribute(
+      'href',
+      '/lecons/4'
+    )
+  })
+
+  test('QCM raté : pas d’invite (ni pendant « Réessayer »), seulement après la réussite', async () => {
+    quizServer(makeLesson(), null, meAfterOpening(1))
+    renderRoutes(routes, '/lecons/3', { user: makeGuest({ guestLessonsLeft: 2 }) })
+    const user = userEvent.setup()
+    await reachQuiz(user)
+    for (const label of ['<p>', '3', 'Oui', '<h1>', '6']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+    await screen.findByRole('button', { name: 'Réessayer' })
+    expect(
+      screen.queryByRole('heading', { name: "C'est le moment de créer ton profil" })
+    ).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Créer un profil' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Réessayer' }))
+    await screen.findByText('Question 1 sur 3')
+    expect(screen.queryByRole('link', { name: 'Créer un profil' })).toBeNull()
+    for (const label of ['<h1>', '6', 'Oui']) {
+      await answer(user, label)
+      await user.click(screen.getByRole('button', { name: 'Continuer' }))
+    }
+    expect(
+      await screen.findByRole('heading', { name: "C'est le moment de créer ton profil" })
+    ).toBeInTheDocument()
+  })
+
+  test('2e leçon réussie : compte obligatoire, pas de « Plus tard » ni de leçon suivante', async () => {
+    quizServer(makeLesson(), { type: 'lesson', id: 4, title: 'Les paragraphes' }, meAfterOpening(0))
+    renderRoutes(routes, '/lecons/3', { user: makeGuest({ guestLessonsLeft: 1 }) })
+    const user = userEvent.setup()
+    await passQuiz(user)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Crée ton profil pour continuer' })
+    ).toBeInTheDocument()
+    const suite = encodeURIComponent('/lecons/4')
+    expect(screen.getByRole('link', { name: 'Créer un profil' })).toHaveAttribute(
+      'href',
+      `/inscription?suite=${suite}`
+    )
+    expect(screen.getByRole('link', { name: "J'ai déjà un compte" })).toHaveAttribute(
+      'href',
+      `/connexion?suite=${suite}`
+    )
+    expect(screen.getByRole('link', { name: 'Retour au chemin' })).toHaveAttribute(
+      'href',
+      '/cours/html'
+    )
+    expect(screen.queryByRole('button', { name: 'Plus tard' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Leçon suivante' })).toBeNull()
+  })
+
+  test('compteur impossible à relire (réseau) : la leçon continue, pas « Pas de connexion »', async () => {
+    const api = quizServer(makeLesson(), null, {
+      'GET /auth/me': { status: 500, body: apiErrors({ code: 'E_UNKNOWN', message: 'Oups' }) },
+    })
+    renderRoutes(routes, '/lecons/3', { user: makeGuest({ guestLessonsLeft: 2 }) })
+    await waitFor(() => expect(api.callsTo('GET /auth/me')).toHaveLength(1))
+    expect(await screen.findByRole('button', { name: 'Continuer' })).toBeInTheDocument()
+    expect(screen.queryByText('Pas de connexion')).toBeNull()
+  })
+
+  test('vrai compte : jamais d’invite, et le compteur n’est pas relu', async () => {
+    const api = quizServer(makeLesson(), { type: 'lesson', id: 4, title: 'Les paragraphes' })
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await passQuiz(user)
+    expect(await screen.findByRole('link', { name: 'Leçon suivante' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Créer un profil' })).toBeNull()
+    expect(api.callsTo('GET /auth/me')).toHaveLength(0)
+  })
+
+  test('3e leçon refusée par le serveur : « Crée ton profil pour continuer »', async () => {
+    const api = fakeApi({
+      'GET /lessons/5': {
+        status: 403,
+        body: apiErrors({
+          code: 'E_ACCOUNT_REQUIRED',
+          message: 'Tu as fait tes 2 leçons d’essai : crée ton profil pour continuer.',
+        }),
+      },
+    })
+    renderRoutes(routes, '/lecons/5', { user: makeGuest({ guestLessonsLeft: 0 }) })
+    expect(
+      await screen.findByRole('heading', { name: 'Crée ton profil pour continuer' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Tu as fait tes 2 leçons d’essai : crée ton profil pour continuer.')
+    ).toBeInTheDocument()
+    const suite = encodeURIComponent('/lecons/5')
+    expect(screen.getByRole('link', { name: 'Créer un profil' })).toHaveAttribute(
+      'href',
+      `/inscription?suite=${suite}`
+    )
+    expect(screen.getByRole('link', { name: "J'ai déjà un compte" })).toHaveAttribute(
+      'href',
+      `/connexion?suite=${suite}`
+    )
+    // Leçon pas ouverte : rien n'a été compté, le compteur n'est pas relu
+    expect(api.callsTo('GET /auth/me')).toHaveLength(0)
   })
 })
 

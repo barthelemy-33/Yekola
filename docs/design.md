@@ -132,6 +132,9 @@ sans-serif`), 16 px minimum pour le texte courant.
 - **Panneau de droite (grand écran)**, des cartes empilées :
   - visiteur : « Crée un compte pour garder ta progression », avec
     « Créer un compte » (bouton principal) et « Se connecter » (secondaire) ;
+  - invité : « Ta progression n'est gardée que sur cet appareil », avec
+    « Créer un profil » (bouton principal) et « Se connecter » (secondaire),
+    qui reviennent ensuite à la page en cours (`?suite=`) ;
   - connecté : progression du cours (pourcentage, niveau en cours), et
     « Vérifie ton email » tant que ce n'est pas fait ;
   - plus tard (Phase 4) : série de jours et quête du jour (liée à l'objectif
@@ -158,12 +161,34 @@ Visiteur ─► Landing (explique Yekola, « Continuer sur le navigateur »)
 Le bandeau « Vérifie ton email » s'affiche en haut tant que l'email n'est pas
 vérifié, sans bloquer l'apprentissage.
 
+**Parcours d'entrée (invité)** :
+
+- Le front lit `isGuest` et `guestLessonsLeft` dans `GET /api/auth/me`. Un
+  invité passe les gardes comme un élève connecté (onboarding, cours,
+  leçons), mais pas le bandeau « Vérifie ton email », ni la vérification de
+  l'email, ni le nom, l'email et la déconnexion dans Profil.
+- Le serveur compte une leçon dès qu'elle est ouverte ; le front ne propose
+  le profil **qu'à la réussite d'une leçon** (80 %), jamais après un QCM raté
+  ni pendant « Réessayer ». Écran de fin, à la place des boutons habituels :
+  - encore une leçon d'essai : « C'est le moment de créer ton profil » avec
+    « Créer un profil » et « Plus tard » (qui rend les boutons habituels) ;
+  - plus de leçon d'essai : « Crée ton profil pour continuer » avec
+    « Créer un profil », « J'ai déjà un compte » et « Retour au chemin ».
+- Sur le chemin, sans leçon d'essai restante : les leçons jamais ouvertes et
+  les exercices (jamais pour un invité) prennent le cadenas « profil
+  nécessaire », avec les liens d'inscription et de connexion.
+- Une leçon refusée par le serveur (`E_ACCOUNT_REQUIRED`) affiche son
+  message avec les mêmes liens, qui ramènent ensuite à cette leçon.
+- Inscription et connexion rassurent l'invité : ses leçons d'essai sont
+  gardées (inscription) ou ajoutées à son compte (connexion).
+
 ## 7. Écrans
 
 **Accueil (visiteur)** : logo, une phrase (« Apprends le développement web,
 une petite leçon à la fois »), **choix de la langue** (Français / English,
-préselectionné selon le navigateur), bouton principal « Commencer », lien
-« J'ai déjà un compte ». La langue choisie est gardée dans le navigateur et
+préselectionné selon le navigateur), bouton principal « Continuer sur le
+navigateur » (compte invité, 2 leçons d'essai gardées sur cet appareil),
+liens « Créer un compte » et « J'ai déjà un compte ». La langue choisie est gardée dans le navigateur et
 envoyée à l'inscription (`locale`) et à la connexion Google (`?lang=`).
 
 **Inscription / Connexion** : formulaire court, bouton « Continuer avec
@@ -379,16 +404,16 @@ payante » pendant une leçon.
 - **Combo de bonnes réponses** (compté dans la leçon, remis à zéro par une
   erreur) :
 
-  | Bonnes réponses de suite | Couleur de la barre de progression | Messages |
-  | --- | --- | --- |
-  | 0 à 2 | bleu (`primary`) | « Bien joué ! », « Exact ! »… |
-  | 3 et 4 | jaune (`accent`) | « Tu enchaînes ! », « Belle série ! »… |
-  | 5 et plus | orange (`combo` : #f57c00 clair, #ffa040 sombre) | « Rien ne t'arrête ! », « Tu es inarrêtable ! »… |
-
+  | Bonnes réponses de suite | Couleur de la barre de progression               | Messages                                         |
+  | ------------------------ | ------------------------------------------------ | ------------------------------------------------ |
+  | 0 à 2                    | bleu (`primary`)                                 | « Bien joué ! », « Exact ! »…                    |
+  | 3 et 4                   | jaune (`accent`)                                 | « Tu enchaînes ! », « Belle série ! »…           |
+  | 5 et plus                | orange (`combo` : #f57c00 clair, #ffa040 sombre) | « Rien ne t'arrête ! », « Tu es inarrêtable ! »… |
   - dès 3 de suite, une pastille **« 3 de suite ! »** apparaît dans la barre
     verte avec un petit « pop » ;
   - le **son de bonne réponse monte d'un ton** à chaque bonne réponse de
     suite (Web Audio, 6 tons au plus), puis repart du bas après une erreur.
+
 - **Questions ratées reprises** à la fin de la leçon, jusqu'à ce qu'elles
   soient justes.
 

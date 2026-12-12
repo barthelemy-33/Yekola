@@ -606,14 +606,14 @@ Corrections de sécurité de cette étape :
 - [x] Effets de récompense dans la leçon : combo (« 3 de suite ! », barre bleu → jaune → orange, son qui monte), étoiles, coche dessinée, brillance de la barre, fin festive (score qui monte, confettis, son de victoire plus long)
 - [x] Effets, 2e version : réponses qui entrent l'une après l'autre, étapes qui glissent, rebond élastique, 12 étoiles, 36 confettis, chiffres qui sautent, onde sur la prochaine leçon, éclat de lumière sur le chemin, vibrations (Android), réglages « Effets » et « Vibrations » dans le profil
 - [x] Sons plus chauds : marimba pour la bonne réponse et la victoire, cloche douce pour la mauvaise réponse (Web Audio, montée de ton du combo)
-- [ ] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon
+- [x] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon (front : écran de fin à la réussite seulement, cadenas « profil nécessaire », carte invité ; e2e invité → inscription et invité → connexion)
 - [ ] Proposé : avancer ici XP, série de jours et objectif de série (7, 14, 30 jours), juste après le parcours d'entrée (à valider)
 - [ ] F5 : exercice avec éditeur
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
-- [x] Markdown affiché avec le HTML brut désactivé (F4 : afficheur maison, seulement **gras**, *italique* et `code`, les seuls utilisés par les cours ; un test affiche toutes les leçons des 3 cours)
+- [x] Markdown affiché avec le HTML brut désactivé (F4 : afficheur maison, seulement **gras**, _italique_ et `code`, les seuls utilisés par les cours ; un test affiche toutes les leçons des 3 cours)
 - [ ] Animations légères en CSS/SVG (cadenas qui s'ouvre, validation)
 - [ ] Étape « à toi d'essayer » (éditeur libre sans correction)
 - [ ] Mode hors ligne pour les leçons déjà chargées
