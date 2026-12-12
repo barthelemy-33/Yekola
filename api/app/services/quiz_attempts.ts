@@ -5,6 +5,7 @@ import { correctOptionOf, gradeQuiz, type GradableQuestion } from '#services/qui
 import { recordQuizAttempt, touchEnrollment } from '#services/lesson_progress'
 import { recordQuestionStats } from '#services/quiz_question_stats'
 import { loadCourseProgress, unlockedLesson, type CourseProgress } from '#services/course_progress'
+import { rewardLessonPass, type Rewards } from '#services/rewards'
 
 /*
 |--------------------------------------------------------------------------
@@ -40,6 +41,8 @@ export type QuizResult = {
   next: CourseProgress['next']
   courseCompleted: boolean
   unlocked: { id: number; title: string } | null
+  /** XP et série gagnés (null : QCM raté, ou invité qui n'a pas de compte). */
+  rewards: Rewards | null
 }
 
 export type AnswerResult = {
@@ -150,6 +153,8 @@ async function storedAnswer(
  */
 export async function answerQuestion(input: {
   userId: number
+  /** Un invité ne gagne ni XP ni série. */
+  isGuest: boolean
   lesson: Lesson
   enrollmentId: number
   before: CourseProgress
@@ -245,11 +250,11 @@ async function countAnswers(trx: TransactionClientContract, attemptId: number) {
 
 /**
  * Fin de l'essai : score sur les premières réponses, validation de la leçon,
- * étape suivante. Le résultat est gardé avec l'essai, pour une réponse renvoyée.
+ * XP et série (élève seulement), étape suivante. Le résultat est gardé avec l'essai, pour une réponse renvoyée.
  */
 async function finishAttempt(
   trx: TransactionClientContract,
-  input: { userId: number; lesson: Lesson; before: CourseProgress },
+  input: { userId: number; isGuest: boolean; lesson: Lesson; before: CourseProgress },
   questions: GradableQuestion[],
   attemptId: number
 ): Promise<QuizResult> {
@@ -270,12 +275,17 @@ async function finishAttempt(
     grade.passed
   )
   const after = await loadCourseProgress(input.userId, input.lesson.level.course.id, trx)
+  let rewards: Rewards | null = null
+  if (grade.passed && !input.isGuest) {
+    rewards = await rewardLessonPass(trx, input.userId, input.lesson.id, grade.score)
+  }
   const result: QuizResult = {
     ...grade,
     progress,
     next: after.next,
     courseCompleted: after.courseCompleted,
     unlocked: unlockedLesson(input.before, after),
+    rewards,
   }
   await trx
     .from('quiz_attempts')

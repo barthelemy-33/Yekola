@@ -99,6 +99,7 @@ export default class LessonsController {
     const { questionId, optionId } = await request.validateUsing(quizAnswerValidator)
     const outcome = await answerQuestion({
       userId: user.id,
+      isGuest: user.isGuest,
       lesson: access.lesson,
       enrollmentId: access.enrollment.id,
       before: access.progress,

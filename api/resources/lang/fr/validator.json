@@ -18,7 +18,8 @@
       "database.unique": "Cette valeur est déjà utilisée.",
       "email.database.unique": "Un compte existe déjà avec cet email.",
       "passwordConfirmation.sameAs": "Les deux mots de passe ne sont pas identiques.",
-      "regex": "Le champ « {field} » n’a pas le bon format."
+      "regex": "Le champ « {field} » n’a pas le bon format.",
+      "timezone": "Fuseau horaire inconnu."
     },
     "fields": {
       "fullName": "nom complet",
@@ -33,7 +34,9 @@
       "goal": "objectif",
       "experience": "expérience",
       "dailyMinutes": "temps par jour",
-      "source": "comment tu as connu Yekola"
+      "source": "comment tu as connu Yekola",
+      "timezone": "fuseau horaire",
+      "streakGoal": "objectif de série"
     }
   }
 }

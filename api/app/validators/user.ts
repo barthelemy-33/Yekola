@@ -1,6 +1,15 @@
 import vine from '@vinejs/vine'
 import { LANGUAGES } from '#types/content'
 import { ONBOARDING_DAILY_MINUTES } from '#types/onboarding'
+import { isValidTimezone, STREAK_GOALS } from '#services/streaks'
+
+/** Fuseau horaire IANA (« Africa/Kinshasa ») connu du serveur. */
+const timezoneRule = vine.createRule((value, _options, field) => {
+  if (typeof value !== 'string' || !isValidTimezone(value)) {
+    field.report('Fuseau horaire inconnu', 'timezone', field)
+  }
+})
+export const timezone = () => vine.string().trim().maxLength(64).use(timezoneRule())
 
 const email = () => vine.string().trim().toLowerCase().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(64)
@@ -21,6 +30,8 @@ export const signupValidator = vine.create({
   rememberMe: vine.boolean().optional(),
   // Langue de l'interface ET du catalogue : 'fr' par défaut
   locale: vine.enum(LANGUAGES).optional(),
+  // Fuseau du navigateur, pour la série de jours ('Africa/Kinshasa' par défaut)
+  timezone: timezone().optional(),
 })
 
 /**
@@ -76,12 +87,16 @@ export const googleRedirectValidator = vine.create({
 })
 
 /**
- * Profil : nom et objectif quotidien (même colonne que la réponse
- * d'onboarding « temps par jour »). Champs absents = inchangés.
+ * Profil : nom, objectif quotidien (même colonne que la réponse
+ * d'onboarding « temps par jour »), objectif de série (7, 14 ou 30 jours,
+ * null pour aucun) et fuseau horaire (un changement par 24 h au plus).
+ * Champs absents = inchangés.
  */
 export const profileValidator = vine.create({
   fullName: vine.string().trim().minLength(2).maxLength(100).optional(),
   dailyMinutes: vine.enum(ONBOARDING_DAILY_MINUTES).nullable().optional(),
+  streakGoal: vine.enum(STREAK_GOALS).nullable().optional(),
+  timezone: timezone().optional(),
 })
 
 /**

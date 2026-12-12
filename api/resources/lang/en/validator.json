@@ -18,7 +18,8 @@
       "database.unique": "This value is already in use.",
       "email.database.unique": "An account already exists with this email.",
       "passwordConfirmation.sameAs": "The two passwords do not match.",
-      "regex": "The “{field}” field does not have the right format."
+      "regex": "The “{field}” field does not have the right format.",
+      "timezone": "Unknown time zone."
     },
     "fields": {
       "fullName": "full name",
@@ -33,7 +34,9 @@
       "goal": "goal",
       "experience": "experience",
       "dailyMinutes": "time per day",
-      "source": "how you heard about Yekola"
+      "source": "how you heard about Yekola",
+      "timezone": "time zone",
+      "streakGoal": "streak goal"
     }
   }
 }

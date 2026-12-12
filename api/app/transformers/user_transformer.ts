@@ -9,6 +9,7 @@ export default class UserTransformer extends BaseTransformer<User> {
       'email',
       'role',
       'locale',
+      'timezone',
       'onboardingCompletedAt',
       'createdAt',
     ])
@@ -16,6 +17,8 @@ export default class UserTransformer extends BaseTransformer<User> {
       ...fields,
       isGuest: this.resource.isGuest,
       guestLessonsLeft: this.resource.guestLessonsLeft,
+      xp: this.resource.xp,
+      streak: this.resource.streak,
       emailVerified: this.resource.emailVerified,
       hasPassword: this.resource.hasPassword,
       googleLinked: this.resource.googleLinked,

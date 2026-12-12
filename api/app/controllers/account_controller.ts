@@ -5,6 +5,7 @@ import User from '#models/user'
 import AccountNotice from '#mails/account_notice'
 import UserTransformer from '#transformers/user_transformer'
 import { loadAccount } from '#services/account'
+import { applyTimezone } from '#services/timezones'
 import { verifyCode, type CodePurpose } from '#services/email_codes'
 import { sendEmailCode } from '#services/email_code_sender'
 import { apiError } from '#services/i18n'
@@ -73,10 +74,12 @@ export default class AccountController {
   }
 
   /**
-   * Nom et objectif quotidien.
+   * Nom, objectif quotidien, objectif de série et fuseau horaire (ignoré
+   * s'il a déjà changé depuis moins de 24 h).
    */
   async updateProfile({ auth, request, serialize }: HttpContext) {
-    const { fullName, dailyMinutes } = await request.validateUsing(profileValidator)
+    const { fullName, dailyMinutes, streakGoal, timezone } =
+      await request.validateUsing(profileValidator)
     const user = auth.getUserOrFail()
 
     if (fullName !== undefined) {
@@ -85,6 +88,10 @@ export default class AccountController {
     if (dailyMinutes !== undefined) {
       user.onboardingDailyMinutes = dailyMinutes
     }
+    if (streakGoal !== undefined) {
+      user.streakGoal = streakGoal
+    }
+    applyTimezone(user, timezone)
     await user.save()
 
     return serialize(UserTransformer.transform(await loadAccount(user)))

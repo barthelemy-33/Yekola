@@ -8,6 +8,7 @@ import { startSession } from '#services/sessions'
 import { sendEmailCode } from '#services/email_code_sender'
 import { convertGuest, mergeGuestInto } from '#services/guests'
 import db from '@adonisjs/lucid/services/db'
+import { DEFAULT_TIMEZONE } from '#services/streaks'
 
 const UNIQUE_VIOLATION = '23505'
 
@@ -21,7 +22,7 @@ export default class AuthController {
    */
   async signup(ctx: HttpContext) {
     const { request, response, serialize } = ctx
-    const { fullName, email, password, rememberMe, locale } =
+    const { fullName, email, password, rememberMe, locale, timezone } =
       await request.validateUsing(signupValidator)
 
     // Le rôle n'est jamais lu depuis la requête : la base met 'user' par défaut.
@@ -29,10 +30,22 @@ export default class AuthController {
     try {
       const current = ctx.auth.user
       if (current && current.isGuest) {
-        user = await convertGuest(current.id, { fullName, email, password, locale: locale ?? null })
+        user = await convertGuest(current.id, {
+          fullName,
+          email,
+          password,
+          locale: locale ?? null,
+          timezone,
+        })
       }
       if (!user) {
-        user = await User.create({ fullName, email, password, locale: locale ?? 'fr' })
+        user = await User.create({
+          fullName,
+          email,
+          password,
+          locale: locale ?? 'fr',
+          timezone: timezone ?? DEFAULT_TIMEZONE,
+        })
       }
     } catch (error) {
       // Deux inscriptions simultanées avec le même email : la seconde bute
