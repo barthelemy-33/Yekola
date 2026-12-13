@@ -232,6 +232,10 @@ async function findOrLinkAccount(
  */
 export async function linkGoogle(user: User, profile: GoogleProfile) {
   await withRetry(async (trx) => {
+    // Verrou sur la ligne du compte : deux retours de Google en même temps
+    // passent l'un après l'autre, et le second trouve la liaison déjà faite
+    // (« rien à faire ») au lieu de croire à un autre compte Google.
+    await trx.from('users').where('id', user.id).forUpdate().first()
     const identity = await findIdentity(trx, profile)
     if (identity) {
       if (identity.user_id === user.id) {

@@ -38,16 +38,21 @@ test.group('Google | retours simultanés', (group) => {
     assert.lengthOf(await db.from('user_identities'), 1)
   })
 
-  test('relier : 5 essais en même temps, une seule identité', async ({ assert }) => {
+  test('relier : 10 essais en même temps, une seule identité, aucune erreur', async ({
+    assert,
+  }) => {
     const user = await createUser()
     user.emailVerifiedAt = DateTime.now()
     await user.save()
 
+    // 10 essais : sans verrou, l'un d'eux répondait parfois (à tort) « ton
+    // compte a déjà un autre Google », la liaison venant d'être faite
     const calls: Promise<void>[] = []
-    for (let index = 0; index < 5; index++) {
+    for (let index = 0; index < 10; index++) {
       calls.push(linkGoogle(user, { ...PROFILE, email: 'awa.perso@gmail.com' }))
     }
 
+    // Aucun essai ne doit échouer
     await Promise.all(calls)
     assert.lengthOf(await db.from('user_identities'), 1)
   })
