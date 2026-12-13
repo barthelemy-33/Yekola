@@ -16,24 +16,31 @@ import { localDay, streakAfter, type StreakState } from '#services/streaks'
 | - leçon réussie la 1re fois : 10 XP, +5 si le QCM est parfait (100 %) ;
 | - révision réussie d'une leçon déjà validée : 2 XP, une fois par leçon et
 |   par jour ;
-| - un jour (chez l'élève) avec au moins une leçon réussie compte pour la
-|   série.
+| - exercice de fin de niveau réussi la 1re fois : 20 XP, ou 30 si cette
+|   réussite fait sauter le niveau par test (30 en tout, pas 20 + 30) ;
+| - exercice déjà réussi, réussi à nouveau : 2 XP, une fois par exercice et
+|   par jour ;
+| - un jour (chez l'élève) avec au moins une leçon ou un exercice réussi
+|   compte pour la série.
 |
 */
 
 export const LESSON_XP = 10
 export const PERFECT_BONUS_XP = 5
 export const REVISION_XP = 2
+export const EXERCISE_XP = 20
+export const EXERCISE_SKIP_XP = 30
+export const EXERCISE_REDO_XP = 2
 
 export type Rewards = {
-  /** XP gagnés par ce QCM (0 si la révision du jour a déjà rapporté). */
+  /** XP gagnés par ce QCM ou cet exercice (0 si la révision du jour a déjà rapporté). */
   xpGained: number
   xpTotal: number
   streak: {
     count: number
     best: number
     goal: number | null
-    /** La série vient de gagner un jour (première leçon réussie du jour). */
+    /** La série vient de gagner un jour (première réussite du jour). */
     extended: boolean
     /** L'objectif vient d'être atteint (ce jour-ci exactement). */
     goalReached: boolean
@@ -65,18 +72,31 @@ async function lockUser(trx: TransactionClientContract, userId: number): Promise
  * Un gain d'XP. Rien si les index uniques le refusent (réussite déjà
  * comptée, révision du jour déjà comptée). Renvoie les XP vraiment gagnés.
  */
+type XpEvent =
+  | { userId: number; source: 'lesson' | 'revision'; lessonId: number; amount: number }
+  | { userId: number; source: 'exercise' | 'exercise_redo'; exerciseId: number; amount: number }
+
 async function insertXp(
   trx: TransactionClientContract,
-  event: { userId: number; source: 'lesson' | 'revision'; lessonId: number; amount: number },
+  event: XpEvent,
   day: string,
   at: Date
 ): Promise<number> {
+  // Colonne visée : une leçon ou un exercice (nom fixé ici, jamais venu de l'élève)
+  let target = 'lesson_id'
+  let targetId: number
+  if ('lessonId' in event) {
+    targetId = event.lessonId
+  } else {
+    target = 'level_exercise_id'
+    targetId = event.exerciseId
+  }
   const result = await trx.rawQuery(
-    `insert into xp_events (user_id, source, lesson_id, amount, earned_on, created_at)
+    `insert into xp_events (user_id, source, ${target}, amount, earned_on, created_at)
      values (?, ?, ?, ?, ?, ?)
      on conflict do nothing
      returning amount`,
-    [event.userId, event.source, event.lessonId, event.amount, day, at]
+    [event.userId, event.source, targetId, event.amount, day, at]
   )
   if (result.rows.length === 0) {
     return 0
@@ -148,19 +168,43 @@ async function addXp(trx: TransactionClientContract, user: UserRow, gained: numb
   return user.xp_total + gained
 }
 
-/**
- * QCM réussi par un élève (pas un invité) : XP, jour actif, série.
- * À appeler dans la transaction qui valide la leçon.
- */
-export async function rewardLessonPass(
+/** XP d'un exercice réussi : 1re réussite (20, ou 30 si saut par test) ou nouvelle réussite (2 par jour). */
+async function awardExercisePass(
   trx: TransactionClientContract,
-  userId: number,
-  lessonId: number,
-  score: number
+  user: UserRow,
+  exerciseId: number,
+  skippedLevel: boolean,
+  at: Date
+): Promise<number> {
+  const day = localDay(at, user.timezone)
+  let amount = EXERCISE_XP
+  if (skippedLevel) {
+    amount = EXERCISE_SKIP_XP
+  }
+  const first = await insertXp(
+    trx,
+    { userId: user.id, source: 'exercise', exerciseId, amount },
+    day,
+    at
+  )
+  if (first > 0) {
+    return first
+  }
+  return insertXp(
+    trx,
+    { userId: user.id, source: 'exercise_redo', exerciseId, amount: EXERCISE_REDO_XP },
+    day,
+    at
+  )
+}
+
+/** Après un gain : total d'XP, jour actif, série. */
+async function settleRewards(
+  trx: TransactionClientContract,
+  user: UserRow,
+  gained: number,
+  at: Date
 ): Promise<Rewards> {
-  const user = await lockUser(trx, userId)
-  const at = clock.now()
-  const gained = await awardLessonPass(trx, user, lessonId, score, at)
   const xpTotal = await addXp(trx, user, gained)
   const streak = await recordActiveDay(trx, user, localDay(at, user.timezone))
   return {
@@ -174,6 +218,39 @@ export async function rewardLessonPass(
       goalReached: streak.extended && streak.count === user.streak_goal,
     },
   }
+}
+
+/**
+ * QCM réussi par un élève (pas un invité) : XP, jour actif, série.
+ * À appeler dans la transaction qui valide la leçon.
+ */
+export async function rewardLessonPass(
+  trx: TransactionClientContract,
+  userId: number,
+  lessonId: number,
+  score: number
+): Promise<Rewards> {
+  const user = await lockUser(trx, userId)
+  const at = clock.now()
+  const gained = await awardLessonPass(trx, user, lessonId, score, at)
+  return settleRewards(trx, user, gained, at)
+}
+
+/**
+ * Exercice de fin de niveau réussi : XP, jour actif, série.
+ * `skippedLevel` : cette réussite a validé le niveau « sauté par test ».
+ * À appeler dans la transaction qui valide le niveau.
+ */
+export async function rewardExercisePass(
+  trx: TransactionClientContract,
+  userId: number,
+  exerciseId: number,
+  skippedLevel: boolean
+): Promise<Rewards> {
+  const user = await lockUser(trx, userId)
+  const at = clock.now()
+  const gained = await awardExercisePass(trx, user, exerciseId, skippedLevel, at)
+  return settleRewards(trx, user, gained, at)
 }
 
 /**

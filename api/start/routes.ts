@@ -101,18 +101,23 @@ router
       .use([middleware.auth({ guests: true }), quizIpThrottle, quizUserThrottle])
 
     /**
-     * Exercice de fin de niveau : connecté, inscrit, niveau ouvert
+     * Exercice de fin de niveau : connecté, email vérifié, inscrit, niveau ouvert
      */
     router
       .get('exercises/:id', [controllers.Exercises, 'show'])
       .where('id', router.matchers.number())
       .as('exercises.show')
-      .use(middleware.auth())
+      .use([middleware.auth(), middleware.verifiedEmail()])
     router
       .post('exercises/:id/submit', [controllers.Exercises, 'submit'])
       .where('id', router.matchers.number())
       .as('exercises.submit')
-      .use([middleware.auth(), exerciseIpThrottle, exerciseUserThrottle])
+      .use([
+        middleware.auth(),
+        middleware.verifiedEmail(),
+        exerciseIpThrottle,
+        exerciseUserThrottle,
+      ])
 
     /**
      * Langue de l'interface et du catalogue : aussi pour un invité.

@@ -8,6 +8,7 @@ import {
   validateLevel,
 } from '#services/exercise_progress'
 import { touchEnrollment } from '#services/lesson_progress'
+import { rewardExercisePass, type Rewards } from '#services/rewards'
 import { exerciseSubmissionValidator } from '#validators/exercise'
 import { loadCourseProgress, unlockedLevel } from '#services/course_progress'
 import { exerciseAccessError, loadExerciseForUser } from '#services/exercise_access'
@@ -77,6 +78,7 @@ export default class ExercisesController {
    * 200 dès que la vérification a eu lieu (réussite ou échec).
    * Réponse : libellés, réussi ou non, indice des vérifications ratées,
    * erreur du code de l'élève (JS) ; jamais la solution ni les paramètres.
+   * Réussite : XP et série dans `rewards` (null après un échec).
    */
   async submit({ auth, params, request, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
@@ -111,7 +113,13 @@ export default class ExercisesController {
       }
       await touchEnrollment(trx, access.enrollment.id)
       const level = await levelValidationOf(trx, user.id, exercise.levelId)
-      return { progress, level }
+      // XP et série : seulement pour une réussite (un invité n'arrive pas ici)
+      let rewards: Rewards | null = null
+      if (grade.passed) {
+        const skippedLevel = level.validationMethod === 'saute_par_test'
+        rewards = await rewardExercisePass(trx, user.id, exercise.id, skippedLevel)
+      }
+      return { progress, level, rewards }
     })
 
     // Étape suivante, et niveau débloqué (seulement à la première validation)
@@ -126,6 +134,7 @@ export default class ExercisesController {
         next: after.next,
         courseCompleted: after.courseCompleted,
         levelUnlocked,
+        rewards: saved.rewards,
       },
     }
   }

@@ -119,9 +119,16 @@ date, il reçoit seulement le résultat.
   parfait (100 %) ; 2 XP pour une révision réussie, une fois par leçon et
   par jour. Un QCM raté ne rapporte rien. Table `xp_events` (index uniques :
   pas de double comptage, même avec deux requêtes en même temps) et total
-  `users.xp_total`. Exercice (20 XP) et saut de niveau (30 XP) : en F5.
-- **Série** : un jour avec au moins une leçon réussie (révisions comprises)
-  compte. Actif hier : +1 ; déjà actif aujourd'hui : rien ; sinon : 1.
+  `users.xp_total`.
+- **XP des exercices** (F5), dans la transaction qui valide le niveau :
+  20 XP la 1re fois qu'un exercice est réussi, 30 en tout si cette réussite
+  fait sauter le niveau par test (pas 20 + 30) ; 2 XP pour un exercice déjà
+  réussi et réussi à nouveau, une fois par exercice et par jour. Un exercice
+  raté ne rapporte rien (`rewards: null`). Sources `exercise` et
+  `exercise_redo` de `xp_events`, colonne `level_exercise_id` (une ligne vise
+  une leçon ou un exercice, jamais les deux).
+- **Série** : un jour avec au moins une leçon ou un exercice réussi
+  (révisions comprises) compte. Actif hier : +1 ; déjà actif aujourd'hui : rien ; sinon : 1.
   Affichée à 0 si le dernier jour actif est avant hier (le record reste).
   Table `activity_days`, cache `users.streak_count/best/last_day`.
 - **Objectif de série** : 7, 14 ou 30 jours, ou aucun (`streak_goal`).
@@ -190,6 +197,8 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
   20 000 caractères de code. Exercices JS limités à la logique pour le MVP
   (pas de DOM).
 - **Limites de requêtes** : 10 soumissions par minute par utilisateur, 100 par IP.
+- **Email vérifié obligatoire** pour voir et soumettre un exercice
+  (403 `E_EMAIL_NOT_VERIFIED`) ; un invité reçoit d'abord `E_ACCOUNT_REQUIRED`.
 - **Contenu** : la solution de chaque exercice doit réussir 100 % de ses
   vérifications, sinon `content:sync` et le seeder refusent le contenu.
 - **Risque résiduel assumé** : un élève peut fausser ses propres résultats JS en
