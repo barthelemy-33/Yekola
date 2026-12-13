@@ -655,7 +655,12 @@ Corrections de sécurité de cette étape :
 - [x] Sons plus chauds : marimba pour la bonne réponse et la victoire, cloche douce pour la mauvaise réponse (Web Audio, montée de ton du combo)
 - [x] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon (front : écran de fin à la réussite seulement, cadenas « profil nécessaire », carte invité ; e2e invité → inscription et invité → connexion)
 - [x] XP, série de jours et objectif de série (7, 14, 30 jours), avancés de la Phase 4 : XP calculés par le serveur, série dans le fuseau de l'élève (envoyé automatiquement), rien pour les invités, leçons d'essai créditées à l'inscription ; front : récompenses en fin de leçon, carte « Ma série », objectif dans le profil
-- [ ] F5 : exercice avec éditeur
+- [x] F5 : exercice avec éditeur (`/exercices/:id`, plein écran)
+  - API : email vérifié obligatoire (403 `E_EMAIL_NOT_VERIFIED`, carte « Vérifie ton email » dans l'exercice, avec « Renvoyer le code » et « Mauvais email ? Le changer ») ; XP des exercices (20, 30 pour un saut de niveau, 2 par jour pour un exercice refait) et série
+  - éditeur CodeMirror 6 chargé à la demande (cœur 97 Ko gzip, plus le langage : CSS 17 Ko, JS 39 Ko, HTML 58 Ko car il embarque CSS et JS) ; ni autocorrection, ni majuscule automatique, ni correcteur ; guillemets courbes remplacés par des guillemets droits ; barre de symboles collée au-dessus du clavier du téléphone (`visualViewport`)
+  - aperçu dans une iframe isolée (`sandbox`, sans `allow-same-origin`, CSP `default-src 'none'`) : HTML sans script, CSS sur le HTML d'aperçu, JS dans un Worker avec console, délai maximum de 3 s et bouton « Arrêter » (une boucle sans fin ne bloque jamais l'onglet) ; l'aperçu ne compte jamais pour la note
+  - brouillon gardé dans le navigateur, « Recommencer », résultat (score, ✓/✗, indices, erreur JS, jamais la solution), réussite (sons, confettis, XP, série, niveau débloqué, « Tu as sauté le niveau par test ! »), « Réessayer » et « Revoir les leçons »
+  - e2e : vraie solution HTML lue dans le contenu (ratée puis réussie, saut de niveau, niveau suivant ouvert), boucle sans fin, téléphone avec clavier simulé
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil

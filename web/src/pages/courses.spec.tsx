@@ -537,18 +537,4 @@ describe('Profil et leçon', () => {
     expect(screen.queryByRole('button', { name: 'Déconnexion' })).toBeNull()
     expect(api.calls).toHaveLength(0)
   })
-
-  test('exercice : « arrive bientôt », retour vers Mon cours', async () => {
-    fakeApi({})
-    renderRoutes(routes, '/exercices/7', { user: makeUser() })
-    expect(
-      await screen.findByRole('heading', { name: "L'exercice arrive bientôt" })
-    ).toBeInTheDocument()
-    // Flèche en haut et bouton : tous deux vers « Mon cours ».
-    const links = screen.getAllByRole('link', { name: 'Retour au chemin' })
-    expect(links).toHaveLength(2)
-    for (const link of links) {
-      expect(link).toHaveAttribute('href', '/apprendre')
-    }
-  })
 })

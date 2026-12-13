@@ -4,16 +4,13 @@ import { api } from '../lib/api.ts'
 import { useI18n } from '../lib/i18n_context.tsx'
 import { PATHS } from '../lib/redirects.ts'
 import { useSubmit } from '../lib/use_submit.ts'
-import { useCooldown } from '../lib/use_cooldown.ts'
+import { RESEND_DELAY_SECONDS, useCooldown } from '../lib/use_cooldown.ts'
 import { AuthLayout } from '../components/auth_layout.tsx'
 import { Field, PasswordField } from '../components/field.tsx'
 import { CodeInput } from '../components/code_input.tsx'
 import { Alert } from '../components/alert.tsx'
 import { Button } from '../components/button.tsx'
 import type { LoginState } from './login.tsx'
-
-/** Délai avant de pouvoir redemander un code. */
-export const RESEND_DELAY_SECONDS = 60
 
 /**
  * Mot de passe oublié, en 2 étapes :
