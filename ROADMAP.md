@@ -119,9 +119,16 @@ date, il reçoit seulement le résultat.
   parfait (100 %) ; 2 XP pour une révision réussie, une fois par leçon et
   par jour. Un QCM raté ne rapporte rien. Table `xp_events` (index uniques :
   pas de double comptage, même avec deux requêtes en même temps) et total
-  `users.xp_total`. Exercice (20 XP) et saut de niveau (30 XP) : en F5.
-- **Série** : un jour avec au moins une leçon réussie (révisions comprises)
-  compte. Actif hier : +1 ; déjà actif aujourd'hui : rien ; sinon : 1.
+  `users.xp_total`.
+- **XP des exercices** (F5), dans la transaction qui valide le niveau :
+  20 XP la 1re fois qu'un exercice est réussi, 30 en tout si cette réussite
+  fait sauter le niveau par test (pas 20 + 30) ; 2 XP pour un exercice déjà
+  réussi et réussi à nouveau, une fois par exercice et par jour. Un exercice
+  raté ne rapporte rien (`rewards: null`). Sources `exercise` et
+  `exercise_redo` de `xp_events`, colonne `level_exercise_id` (une ligne vise
+  une leçon ou un exercice, jamais les deux).
+- **Série** : un jour avec au moins une leçon ou un exercice réussi
+  (révisions comprises) compte. Actif hier : +1 ; déjà actif aujourd'hui : rien ; sinon : 1.
   Affichée à 0 si le dernier jour actif est avant hier (le record reste).
   Table `activity_days`, cache `users.streak_count/best/last_day`.
 - **Objectif de série** : 7, 14 ou 30 jours, ou aucun (`streak_goal`).
@@ -190,6 +197,8 @@ Seules les leçons publiées comptent pour calculer « la leçon suivante » et
   20 000 caractères de code. Exercices JS limités à la logique pour le MVP
   (pas de DOM).
 - **Limites de requêtes** : 10 soumissions par minute par utilisateur, 100 par IP.
+- **Email vérifié obligatoire** pour voir et soumettre un exercice
+  (403 `E_EMAIL_NOT_VERIFIED`) ; un invité reçoit d'abord `E_ACCOUNT_REQUIRED`.
 - **Contenu** : la solution de chaque exercice doit réussir 100 % de ses
   vérifications, sinon `content:sync` et le seeder refusent le contenu.
 - **Risque résiduel assumé** : un élève peut fausser ses propres résultats JS en
@@ -646,7 +655,12 @@ Corrections de sécurité de cette étape :
 - [x] Sons plus chauds : marimba pour la bonne réponse et la victoire, cloche douce pour la mauvaise réponse (Web Audio, montée de ton du combo)
 - [x] Nouveau parcours d'entrée : landing, compte invité côté serveur (2 leçons au total), onboarding, « Créer un profil / Plus tard », compte obligatoire après la 2e leçon (front : écran de fin à la réussite seulement, cadenas « profil nécessaire », carte invité ; e2e invité → inscription et invité → connexion)
 - [x] XP, série de jours et objectif de série (7, 14, 30 jours), avancés de la Phase 4 : XP calculés par le serveur, série dans le fuseau de l'élève (envoyé automatiquement), rien pour les invités, leçons d'essai créditées à l'inscription ; front : récompenses en fin de leçon, carte « Ma série », objectif dans le profil
-- [ ] F5 : exercice avec éditeur
+- [x] F5 : exercice avec éditeur (`/exercices/:id`, plein écran)
+  - API : email vérifié obligatoire (403 `E_EMAIL_NOT_VERIFIED`, carte « Vérifie ton email » dans l'exercice, avec « Renvoyer le code » et « Mauvais email ? Le changer ») ; XP des exercices (20, 30 pour un saut de niveau, 2 par jour pour un exercice refait) et série
+  - éditeur CodeMirror 6 chargé à la demande (cœur 97 Ko gzip, plus le langage : CSS 17 Ko, JS 39 Ko, HTML 58 Ko car il embarque CSS et JS) ; ni autocorrection, ni majuscule automatique, ni correcteur ; guillemets courbes remplacés par des guillemets droits ; barre de symboles collée au-dessus du clavier du téléphone (`visualViewport`)
+  - aperçu dans une iframe isolée (`sandbox`, sans `allow-same-origin`, CSP `default-src 'none'`) : HTML sans script, CSS sur le HTML d'aperçu, JS dans un Worker avec console, délai maximum de 3 s et bouton « Arrêter » (une boucle sans fin ne bloque jamais l'onglet) ; l'aperçu ne compte jamais pour la note
+  - brouillon gardé dans le navigateur, « Recommencer », résultat (score, ✓/✗, indices, erreur JS, jamais la solution), réussite (sons, confettis, XP, série, niveau débloqué, « Tu as sauté le niveau par test ! »), « Réessayer » et « Revoir les leçons »
+  - e2e : vraie solution HTML lue dans le contenu (ratée puis réussie, saut de niveau, niveau suivant ouvert), boucle sans fin, téléphone avec clavier simulé
 - [ ] F6 : réglages, dont le réglage « Sons »
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil

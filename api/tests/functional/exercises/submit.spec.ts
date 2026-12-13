@@ -1,7 +1,8 @@
 import { test } from '@japa/runner'
 import UserProgress from '#models/user_progress'
 import { BrowserSession } from '#tests/helpers/browser_session'
-import { createUser, isolateEachTest, login } from '#tests/helpers/auth'
+import { isolateEachTest, login } from '#tests/helpers/auth'
+import { verifiedUser } from '#tests/helpers/account'
 import { SECRET_KEYS, enrollInDb } from '#tests/helpers/catalogue'
 import {
   HTML_SOLUTION,
@@ -16,7 +17,7 @@ import type { Difficulty } from '#types/content'
 type Client = ConstructorParameters<typeof BrowserSession>[0]
 
 async function enrolledStudent(client: Client, email = 'awa@yekola.dev') {
-  const user = await createUser(email)
+  const user = await verifiedUser(email)
   await enrollInDb(user, 'html')
   const browser = new BrowserSession(client)
   await login(browser, email)
@@ -45,7 +46,7 @@ test.group('Exercices | soumission : accès et validation', (group) => {
     const anonymous = await visitor.post(`/api/exercises/${id}/submit`, { code: HTML_SOLUTION })
     anonymous.assertStatus(401)
 
-    await createUser('bob@yekola.dev')
+    await verifiedUser('bob@yekola.dev')
     const stranger = new BrowserSession(client)
     await login(stranger, 'bob@yekola.dev')
     const notEnrolled = await stranger.post(`/api/exercises/${id}/submit`, { code: HTML_SOLUTION })

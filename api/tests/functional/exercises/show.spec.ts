@@ -2,13 +2,14 @@ import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import { BrowserSession } from '#tests/helpers/browser_session'
 import { createUser, isolateEachTest, login } from '#tests/helpers/auth'
+import { verifiedUser } from '#tests/helpers/account'
 import { SECRET_KEYS, enrollInDb, setLocale } from '#tests/helpers/catalogue'
 import { exerciseIdOf, seedThreeLevels, validateLevelInDb } from '#tests/helpers/exercises'
 
 type Client = ConstructorParameters<typeof BrowserSession>[0]
 
 async function enrolledStudent(client: Client) {
-  const user = await createUser()
+  const user = await verifiedUser()
   await enrollInDb(user, 'html')
   const browser = new BrowserSession(client)
   await login(browser)
@@ -27,7 +28,7 @@ test.group('Exercices | GET /api/exercises/:id', (group) => {
   })
 
   test('connecté mais pas inscrit → 403 E_NOT_ENROLLED', async ({ client }) => {
-    await createUser()
+    await verifiedUser()
     const id = await exerciseIdOf('debutant')
     const browser = new BrowserSession(client)
     await login(browser)
@@ -35,6 +36,28 @@ test.group('Exercices | GET /api/exercises/:id', (group) => {
     const response = await browser.get(`/api/exercises/${id}`)
     response.assertStatus(403)
     response.assertBodyContains({ errors: [{ code: 'E_NOT_ENROLLED' }] })
+  })
+
+  test('email pas vérifié → 403 E_EMAIL_NOT_VERIFIED (voir et soumettre)', async ({
+    client,
+    assert,
+  }) => {
+    const user = await createUser()
+    await enrollInDb(user, 'html')
+    const id = await exerciseIdOf('debutant')
+    const browser = new BrowserSession(client)
+    await login(browser)
+
+    const show = await browser.get(`/api/exercises/${id}`)
+    show.assertStatus(403)
+    show.assertBodyContains({ errors: [{ code: 'E_EMAIL_NOT_VERIFIED' }] })
+
+    const submit = await browser.post(`/api/exercises/${id}/submit`, { code: '<h1>x</h1>' })
+    submit.assertStatus(403)
+    submit.assertBodyContains({ errors: [{ code: 'E_EMAIL_NOT_VERIFIED' }] })
+
+    const attempts = await db.from('user_progress').where('user_id', user.id).count('* as total')
+    assert.equal(Number(attempts[0].total), 0)
   })
 
   test('premier niveau : ouvert sans aucune leçon faite (saut par test possible)', async ({

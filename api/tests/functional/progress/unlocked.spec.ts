@@ -1,6 +1,7 @@
 import { test } from '@japa/runner'
 import { BrowserSession } from '#tests/helpers/browser_session'
-import { createUser, isolateEachTest, login } from '#tests/helpers/auth'
+import { isolateEachTest, login } from '#tests/helpers/auth'
+import { verifiedUser } from '#tests/helpers/account'
 import { enrollInDb, findLessonId } from '#tests/helpers/catalogue'
 import { takeQuiz } from '#tests/helpers/quiz'
 import { completeLessonInDb } from '#tests/helpers/progress'
@@ -9,7 +10,7 @@ import { HTML_SOLUTION, JS_SOLUTION, exerciseIdOf, seedThreeLevels } from '#test
 type Client = ConstructorParameters<typeof BrowserSession>[0]
 
 async function enrolledStudent(client: Client) {
-  const user = await createUser()
+  const user = await verifiedUser()
   await enrollInDb(user, 'html')
   const browser = new BrowserSession(client)
   await login(browser)

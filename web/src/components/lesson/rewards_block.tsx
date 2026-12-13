@@ -12,7 +12,14 @@ import { useCountUp } from './effects.tsx'
  * calculées : XP gagnés (qui montent), série du jour, objectif atteint.
  * Jamais pour un invité (le serveur n'en envoie pas).
  */
-export function RewardsBlock({ rewards }: { rewards: Rewards }) {
+export function RewardsBlock({
+  rewards,
+  noneText,
+}: {
+  rewards: Rewards
+  /** Texte quand rien n'est gagné (révision ou exercice déjà compté aujourd'hui). */
+  noneText?: string
+}) {
   const { t, locale } = useI18n()
   const shownXp = useCountUp(rewards.xpGained)
   const streak = rewards.streak
@@ -20,7 +27,7 @@ export function RewardsBlock({ rewards }: { rewards: Rewards }) {
 
   let xp = (
     <p className="text-sm text-muted" data-testid="xp-gained">
-      {t('end.xp_none')}
+      {noneText ?? t('end.xp_none')}
     </p>
   )
   if (rewards.xpGained > 0) {
