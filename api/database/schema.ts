@@ -413,7 +413,7 @@ export class UserSchema extends BaseModel {
 }
 
 export class XpEventSchema extends BaseModel {
-  static $columns = ['amount', 'createdAt', 'earnedOn', 'id', 'lessonId', 'source', 'userId'] as const
+  static $columns = ['amount', 'createdAt', 'earnedOn', 'id', 'lessonId', 'levelExerciseId', 'source', 'userId'] as const
   $columns = XpEventSchema.$columns
   @column()
   declare amount: number
@@ -425,6 +425,8 @@ export class XpEventSchema extends BaseModel {
   declare id: number
   @column()
   declare lessonId: number | null
+  @column()
+  declare levelExerciseId: number | null
   @column()
   declare source: string
   @column()
