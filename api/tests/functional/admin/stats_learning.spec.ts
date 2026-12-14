@@ -25,6 +25,19 @@ async function inactiveForDays(userId: number, days: number) {
     .update({ last_activity_at: DateTime.now().minus({ days }).toJSDate() })
 }
 
+async function setAttempts(userId: number, lessonId: number, attempts: number) {
+  await db
+    .from('user_progress')
+    .where('user_id', userId)
+    .where('lesson_id', lessonId)
+    .update({ attempts })
+}
+
+/** Ajoute des essais justes à chaque question (pour passer le seuil du classement). */
+async function addRightAnswers(count: number) {
+  await db.from('quiz_question_stats').increment('attempts', count)
+}
+
 test.group('Admin | statistiques d’apprentissage', (group) => {
   isolateEachTest(group)
 
@@ -60,7 +73,7 @@ test.group('Admin | statistiques d’apprentissage', (group) => {
     })
     await inactiveForDays(kevin.id, 20)
     await inactiveForDays(grace.id, 20)
-    return { intro }
+    return { intro, kevin }
   }
 
   test('cours suivis et progression moyenne (même calcul que le parcours)', async ({
@@ -95,19 +108,33 @@ test.group('Admin | statistiques d’apprentissage', (group) => {
     assert.sameMembers(titles, ["C'est quoi HTML ?:1", 'Les balises:1'])
   })
 
-  test('QCM les plus ratés : essais moins réussites', async ({ client, assert }) => {
-    await seedLearners()
-    const data = await statsAs(client)
+  test('QCM les plus ratés : essais moins réussites, à partir de 10 essais', async ({
+    client,
+    assert,
+  }) => {
+    const { kevin, intro } = await seedLearners()
 
-    // 2 + 3 + 1 = 6 essais, 2 réussites → 4 ratés (67 %)
+    // 2 + 3 + 1 = 6 essais : pas assez pour le classement
+    let data = await statsAs(client)
+    assert.equal(data.rankingMinAttempts, 10)
+    assert.deepEqual(data.failedQuizzes, [])
+
+    // 2 + 6 + 1 = 9 essais : toujours pas
+    await setAttempts(kevin.id, intro, 6)
+    data = await statsAs(client)
+    assert.deepEqual(data.failedQuizzes, [])
+
+    // 2 + 7 + 1 = 10 essais, 2 réussites → 8 ratés (80 %)
+    await setAttempts(kevin.id, intro, 7)
+    data = await statsAs(client)
     assert.deepEqual(data.failedQuizzes, [
       {
         course: 'html',
         language: 'fr',
         lesson: "C'est quoi HTML ?",
-        attempts: 6,
-        failedAttempts: 4,
-        failureRate: 67,
+        attempts: 10,
+        failedAttempts: 8,
+        failureRate: 80,
       },
     ])
   })
@@ -137,11 +164,22 @@ test.group('Admin | statistiques d’apprentissage', (group) => {
     assert.equal(attempts, 10)
     assert.equal(wrong, 2)
 
-    const data = await statsAs(client)
+    // 2 essais par question : pas assez pour le classement
+    let data = await statsAs(client)
+    assert.deepEqual(data.missedQuestions, [])
+
+    // 9 essais : toujours pas
+    await addRightAnswers(7)
+    data = await statsAs(client)
+    assert.deepEqual(data.missedQuestions, [])
+
+    // 10 essais : les 2 questions ratées une fois sont classées (10 %)
+    await addRightAnswers(1)
+    data = await statsAs(client)
     assert.lengthOf(data.missedQuestions, 2)
-    assert.equal(data.missedQuestions[0].attempts, 2)
+    assert.equal(data.missedQuestions[0].attempts, 10)
     assert.equal(data.missedQuestions[0].wrong, 1)
-    assert.equal(data.missedQuestions[0].errorRate, 50)
+    assert.equal(data.missedQuestions[0].errorRate, 10)
     assert.notInclude(JSON.stringify(data), 'awa@yekola.dev')
   })
 

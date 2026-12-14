@@ -133,6 +133,18 @@ export function IconUser({ className }: IconProps) {
   )
 }
 
+/** Stats (admin) : trois barres de hauteurs différentes, posées sur une ligne. */
+export function IconStats({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M3 21h18" />
+      <rect x="5" y="12" width="3.5" height="6" rx="1" />
+      <rect x="10.25" y="5" width="3.5" height="13" rx="1" />
+      <rect x="15.5" y="9" width="3.5" height="9" rx="1" />
+    </Icon>
+  )
+}
+
 /* ---------- Chemin d'un cours ---------- */
 
 /** Leçon : étoile pleine. */

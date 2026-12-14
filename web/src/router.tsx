@@ -2,7 +2,7 @@ import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
 import { RootLayout } from './components/root_layout.tsx'
 import { RouteError } from './components/route_error.tsx'
-import { Guard } from './components/guard.tsx'
+import { AdminOnly, Guard } from './components/guard.tsx'
 import { AppLayout } from './components/app_layout.tsx'
 import { PATHS } from './lib/redirects.ts'
 import Home from './pages/home.tsx'
@@ -30,6 +30,10 @@ const userPages: RouteObject[] = [
 const appPages: RouteObject[] = [
   { path: PATHS.learn, lazy: page(() => import('./pages/learn.tsx')) },
   { path: PATHS.settings, lazy: page(() => import('./pages/settings.tsx')) },
+  {
+    element: <AdminOnly />,
+    children: [{ path: PATHS.adminStats, lazy: page(() => import('./pages/admin_stats.tsx')) }],
+  },
 ]
 
 /**

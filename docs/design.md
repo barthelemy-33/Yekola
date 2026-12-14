@@ -324,9 +324,15 @@ un compte Google, par code) ; Google (relier / délier) ; déconnexion ;
 supprimer mon compte (bordure rouge, confirmation en deux temps). Chaque
 action sensible s'ouvre dans sa carte, avec « Annuler ».
 
-**Stats admin** (après F6) : chiffres clés en cartes, tableaux simples
-(inscriptions, cours, abandons, QCM et questions les plus ratés), sans
-bibliothèque de graphiques.
+**Stats admin** (`/admin/stats`, entrée « Stats » du menu pour l'admin) :
+une colonne de cartes sur téléphone, deux sur grand écran. Vue d'ensemble en
+4 chiffres (2 × 2) ; inscriptions en barres verticales SVG maison (30 jours
+ou 12 semaines, total et meilleur jour dessous ; un jour à 0 garde un trait) ;
+invités ; cours (inscrits, barre de progression moyenne, terminés) ; listes
+classées (abandons, QCM et questions les plus ratés : le taux en gros, les
+essais en petit) ; réponses d'onboarding en barres horizontales, « Sans
+réponse » à part. Classements à partir de 10 essais, « Peu de données » en
+dessous. Pas de bibliothèque de graphiques.
 
 ## 8. Composants communs
 

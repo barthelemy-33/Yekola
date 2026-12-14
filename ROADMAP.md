@@ -258,6 +258,10 @@ chiffres, 8.5 vérification de l'email, 8.6 revue de sécurité.
 - `missedQuestions` : questions les plus ratées, depuis la table
   `quiz_question_stats` (essais et erreurs par question, sans lien avec
   l'élève, incrémentés en une requête atomique `INSERT … ON CONFLICT`).
+- `rankingMinAttempts` (10) : `failedQuizzes` et `missedQuestions` ne
+  classent que les QCM et questions avec au moins 10 essais, pour qu'un
+  « 1 sur 1 raté » (100 %) ne passe pas devant tout le reste. Sous ce seuil,
+  la page Stats affiche « Peu de données ».
 
 Limite connue : les progressions sont recalculées à chaque appel (deux
 requêtes par cours). À mettre en cache si le nombre d'élèves devient grand.
@@ -665,6 +669,11 @@ Corrections de sécurité de cette étape :
   - profil (nom, objectif quotidien), apparence et sons (thème, langue, effets, **sons**, vibrations), email (changement avec le mot de passe ou un code pour un compte Google, puis vérification sur place), mot de passe, Google (relier, délier, ou explication si c'est le seul moyen de connexion), déconnexion, suppression du compte en deux temps (brouillons de l'appareil effacés, message sur l'accueil)
   - « Mot de passe oublié » ouvert aussi à un élève connecté (créer ou changer son mot de passe par code) : email déjà rempli, prévenu qu'il sera déconnecté puis se reconnectera avec le nouveau mot de passe
   - un invité n'a que l'apparence ; un visiteur la règle sur le profil
+- [x] Page Stats admin (`/admin/stats`, GET /api/admin/stats), lisible sur téléphone
+  - entrée « Stats » dans le menu de l'app pour l'admin seulement (barre du bas, menu à gauche) ; un élève non admin voit « Page introuvable » sans télécharger la page, et le serveur reste le seul juge (403)
+  - cartes : vue d'ensemble (2 × 2), inscriptions en barres SVG maison (30 jours / 12 semaines, total et meilleur jour), invités, cours (inscrits, progression moyenne, terminés), où les élèves s'arrêtent, QCM les plus ratés, questions les plus manquées (coupées à 2 lignes, un tap les ouvre), réponses d'onboarding en % ; deux colonnes sur grand écran
+  - classements à partir de 10 essais (seuil appliqué par l'API, sinon le top 10 serait rempli de « 1 sur 1 ») ; « Peu de données » en dessous
+  - e2e sur écran de téléphone : le compte passe admin par SQL dans `yekola_e2e` (jamais par l'API), pas de défilement de côté
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée

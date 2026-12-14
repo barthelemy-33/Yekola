@@ -493,7 +493,7 @@ test.group('Invités | stats admin', (group) => {
     client,
     assert,
   }) => {
-    const { browser: guestBrowser } = await startGuest(client)
+    const { browser: guestBrowser, guest } = await startGuest(client)
     await guestBrowser.put('/api/onboarding', { goal: 'trouver_emploi' })
     await enrollByApi(guestBrowser, 'html')
     await takeQuiz(guestBrowser, await findLessonId('html', 'introduction'), 2)
@@ -536,8 +536,13 @@ test.group('Invités | stats admin', (group) => {
       convertedLast30Days: 1,
       conversionRate: 33,
     })
-    // QCM raté par l'invité : compté dans la qualité du contenu
-    assert.lengthOf(data.failedQuizzes, 1)
-    assert.isAbove(data.missedQuestions.length, 0)
+    // QCM raté par l'invité : compté dans la qualité du contenu (sous le
+    // seuil du classement, les compteurs sont vérifiés dans la base)
+    assert.deepEqual(data.failedQuizzes, [])
+    const progress = await db.from('user_progress').where('user_id', guest.id)
+    assert.lengthOf(progress, 1)
+    assert.equal(progress[0].attempts, 1)
+    const wrong = await db.from('quiz_question_stats').sum('wrong as total').first()
+    assert.equal(Number(wrong.total), 2)
   })
 })
