@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 const MAILPIT = 'http://localhost:8025/api/v1'
@@ -130,4 +133,41 @@ export async function skipOnboarding(page: Page) {
     await expect(page.getByText(`Question ${question} sur 4`)).toBeVisible()
     await page.getByRole('button', { name: 'Passer' }).click()
   }
+}
+
+/**
+ * Passe un compte admin, à la main en base comme en vrai (jamais par l'API),
+ * sur yekola_e2e SEULEMENT (nom écrit en dur, comme dans start_api.mjs).
+ * Les accès viennent de api/.env ; le mot de passe passe par PGPASSWORD,
+ * jamais dans la commande.
+ */
+export function makeAdmin(email: string) {
+  const env = parseEnv(readFileSync(new URL('../../api/.env', import.meta.url), 'utf8'))
+  const result = spawnSync(
+    'psql',
+    [
+      '--no-psqlrc',
+      '--quiet',
+      '--tuples-only',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-v',
+      `email=${email}`,
+      '-h',
+      env.DB_HOST ?? 'localhost',
+      '-p',
+      env.DB_PORT ?? '5432',
+      '-U',
+      env.DB_USER ?? 'postgres',
+      '-d',
+      'yekola_e2e',
+    ],
+    {
+      input: "update users set role = 'admin' where email = :'email' returning id;",
+      env: { ...process.env, PGPASSWORD: env.DB_PASSWORD ?? '' },
+      encoding: 'utf8',
+    }
+  )
+  expect(result.status, result.stderr).toBe(0)
+  expect(result.stdout.trim(), 'compte introuvable').not.toBe('')
 }

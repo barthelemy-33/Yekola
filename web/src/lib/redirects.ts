@@ -14,6 +14,7 @@ export const PATHS = {
   course: '/cours/:slug',
   profile: '/profil',
   settings: '/reglages',
+  adminStats: '/admin/stats',
   lesson: '/lecons/:id',
   exercise: '/exercices/:id',
 } as const

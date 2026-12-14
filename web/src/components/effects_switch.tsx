@@ -5,7 +5,7 @@ import { setSoundsEnabled, useSoundsEnabled } from '../lib/sounds.ts'
 import type { MessageKey } from '../i18n/types.ts'
 
 /** Groupe de boutons à choix unique (même style que le choix du thème). */
-function Choices<T extends string>({
+export function Choices<T extends string>({
   label,
   options,
   value,

@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth_context.tsx'
 import { useI18n } from '../lib/i18n_context.tsx'
 import { myCourseHref } from '../lib/my_course.ts'
 import { PATHS } from '../lib/redirects.ts'
-import { IconCourses, IconPath, IconUser } from './icons.tsx'
+import { IconCourses, IconPath, IconStats, IconUser } from './icons.tsx'
 import { Logo } from './logo.tsx'
 
 /**
@@ -51,7 +51,7 @@ function NavItem({
 }
 
 /** « Mon cours » : /apprendre et le chemin d'un cours ; « Cours » : le catalogue. */
-export function activeEntry(pathname: string): 'learn' | 'catalogue' | 'profile' | null {
+export function activeEntry(pathname: string): 'learn' | 'catalogue' | 'profile' | 'stats' | null {
   if (pathname === PATHS.learn || pathname.startsWith(`${PATHS.catalogue}/`)) {
     return 'learn'
   }
@@ -61,6 +61,9 @@ export function activeEntry(pathname: string): 'learn' | 'catalogue' | 'profile'
   if (pathname === PATHS.profile) {
     return 'profile'
   }
+  if (pathname === PATHS.adminStats) {
+    return 'stats'
+  }
   return null
 }
 
@@ -69,6 +72,19 @@ export function AppLayout() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const active = activeEntry(pathname)
+
+  // « Stats » : seulement pour l'admin (le serveur refuse les autres de toute façon)
+  let stats = null
+  if (user?.role === 'admin') {
+    stats = (
+      <NavItem
+        to={PATHS.adminStats}
+        active={active === 'stats'}
+        icon={<IconStats className="size-6" />}
+        label={t('nav.stats')}
+      />
+    )
+  }
 
   return (
     <div className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-24 xl:pl-60">
@@ -102,6 +118,7 @@ export function AppLayout() {
             icon={<IconUser className="size-6" />}
             label={t('nav.profile')}
           />
+          {stats}
         </ul>
       </nav>
       <Outlet />

@@ -364,7 +364,8 @@ describe('chemin du cours', () => {
     pathApi()
     renderRoutes(routes, '/cours/html', { user: makeUser() })
     await screen.findByRole('heading', { name: 'HTML' })
-    expect(localStorage.getItem('yekola-cours')).toBe('html')
+    // Enregistré par un effet, lancé juste après l'affichage (pas au même moment)
+    await waitFor(() => expect(localStorage.getItem('yekola-cours')).toBe('html'))
   })
 
   test('grand écran : panneau de droite avec la progression', async () => {
