@@ -94,6 +94,7 @@ test.group('Admin | statistiques', (group) => {
       'dropOffs',
       'failedQuizzes',
       'missedQuestions',
+      'rankingMinAttempts',
       'onboarding',
     ])
     assert.deepEqual(Object.keys(response.body().data.users), [

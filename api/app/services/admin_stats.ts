@@ -12,6 +12,12 @@ export const DROP_OFF_DAYS = 14
 
 const TOP = 10
 
+/**
+ * Classements des QCM et des questions : seulement à partir de ce nombre
+ * d'essais, pour qu'un 1 sur 1 raté (100 %) ne passe pas devant tout le reste.
+ */
+export const RANKING_MIN_ATTEMPTS = 10
+
 function percent(part: number, total: number) {
   if (total === 0) {
     return 0
@@ -167,7 +173,7 @@ export async function guestStats() {
 }
 
 /**
- * QCM les plus ratés, par leçon (invités compris : c'est la qualité du
+ * QCM les plus ratés (au moins RANKING_MIN_ATTEMPTS essais), par leçon (invités compris : c'est la qualité du
  * contenu qu'on mesure, comme les stats par question). Les essais ratés sont estimés à partir de
  * la progression : essais au total moins élèves qui ont réussi.
  */
@@ -184,10 +190,11 @@ export async function mostFailedQuizzes() {
     where user_progress.lesson_id is not null
     group by lessons.id, courses.slug, courses.language
     having sum(user_progress.attempts) > count(user_progress.completed_at)
+      and sum(user_progress.attempts) >= ?
     order by sum(user_progress.attempts) - count(user_progress.completed_at) desc, lessons.id
     limit ?
   `,
-    [TOP]
+    [RANKING_MIN_ATTEMPTS, TOP]
   )
   const quizzes = []
   for (const row of rows.rows) {
@@ -205,7 +212,7 @@ export async function mostFailedQuizzes() {
 }
 
 /**
- * Questions les plus ratées (compteurs agrégés, sans lien avec les élèves).
+ * Questions les plus ratées, à partir de RANKING_MIN_ATTEMPTS essais (compteurs agrégés, sans lien avec les élèves).
  */
 export async function mostMissedQuestions() {
   const rows = await db.rawQuery(
@@ -217,11 +224,11 @@ export async function mostMissedQuestions() {
     join lessons on lessons.id = quiz_questions.lesson_id
     join levels on levels.id = lessons.level_id
     join courses on courses.id = levels.course_id
-    where stats.wrong > 0
+    where stats.wrong > 0 and stats.attempts >= ?
     order by stats.wrong::float / stats.attempts desc, stats.wrong desc, quiz_questions.id
     limit ?
   `,
-    [TOP]
+    [RANKING_MIN_ATTEMPTS, TOP]
   )
   const questions = []
   for (const row of rows.rows) {

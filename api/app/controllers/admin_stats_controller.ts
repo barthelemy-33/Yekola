@@ -5,6 +5,7 @@ import {
   mostMissedQuestions,
   signupsPerWeek,
   guestStats,
+  RANKING_MIN_ATTEMPTS,
 } from '#services/admin_stats'
 import {
   ONBOARDING_DAILY_MINUTES,
@@ -102,6 +103,7 @@ export default class AdminStatsController {
         ...(await coursesAndDropOffs()),
         failedQuizzes: await mostFailedQuizzes(),
         missedQuestions: await mostMissedQuestions(),
+        rankingMinAttempts: RANKING_MIN_ATTEMPTS,
         onboarding: {
           goal: await distribution('onboarding_goal', ONBOARDING_GOALS),
           experience: await distribution('onboarding_experience', ONBOARDING_EXPERIENCES),
