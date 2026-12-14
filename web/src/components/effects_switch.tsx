@@ -1,6 +1,7 @@
 import { useI18n } from '../lib/i18n_context.tsx'
 import { storeEffects, useEffectsChoice, type EffectsChoice } from '../lib/motion.ts'
 import { canVibrate, setVibrationsEnabled, useVibrationsEnabled } from '../lib/vibration.ts'
+import { setSoundsEnabled, useSoundsEnabled } from '../lib/sounds.ts'
 import type { MessageKey } from '../i18n/types.ts'
 
 /** Groupe de boutons à choix unique (même style que le choix du thème). */
@@ -83,7 +84,30 @@ export function VibrationsSwitch() {
   )
 }
 
-/** Les deux réglages du profil, avec leur titre (Vibrations : seulement si possible). */
+const SOUNDS: { value: 'on' | 'off'; key: MessageKey }[] = [
+  { value: 'on', key: 'settings.sounds.on' },
+  { value: 'off', key: 'settings.sounds.off' },
+]
+
+/** Sons : Activés / Désactivés (gardé sur l'appareil). */
+export function SoundsSwitch() {
+  const { t } = useI18n()
+  const enabled = useSoundsEnabled()
+  let value: 'on' | 'off' = 'off'
+  if (enabled) {
+    value = 'on'
+  }
+  return (
+    <Choices
+      label={t('settings.sounds')}
+      options={SOUNDS}
+      value={value}
+      onChange={(next) => setSoundsEnabled(next === 'on')}
+    />
+  )
+}
+
+/** Effets, sons et vibrations, avec leur titre (Vibrations : seulement si possible). */
 export function MotionSettings() {
   const { t } = useI18n()
   let vibrations = null
@@ -101,6 +125,11 @@ export function MotionSettings() {
         <h3 className="font-bold">{t('settings.effects')}</h3>
         <p className="text-sm text-muted">{t('settings.effects.hint')}</p>
         <EffectsSwitch />
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-bold">{t('settings.sounds')}</h3>
+        <p className="text-sm text-muted">{t('settings.sounds.hint')}</p>
+        <SoundsSwitch />
       </div>
       {vibrations}
     </>

@@ -8,6 +8,8 @@
  * marimba, mauvaise réponse en cloche douce.
  */
 
+import { useSyncExternalStore } from 'react'
+
 export type Sound = 'correct' | 'wrong' | 'done'
 
 const SOUNDS_KEY = 'yekola-sons'
@@ -107,6 +109,8 @@ export function soundsEnabled(): boolean {
   }
 }
 
+const soundListeners = new Set<() => void>()
+
 export function setSoundsEnabled(enabled: boolean) {
   try {
     let value = 'off'
@@ -117,6 +121,21 @@ export function setSoundsEnabled(enabled: boolean) {
   } catch {
     // Stockage refusé : le réglage durera le temps de la page.
   }
+  for (const listener of soundListeners) {
+    listener()
+  }
+}
+
+function subscribeSounds(listener: () => void) {
+  soundListeners.add(listener)
+  return () => {
+    soundListeners.delete(listener)
+  }
+}
+
+/** Réglage « Sons », suivi en direct. */
+export function useSoundsEnabled(): boolean {
+  return useSyncExternalStore(subscribeSounds, soundsEnabled)
 }
 
 let context: AudioContext | null = null

@@ -456,7 +456,7 @@ describe('« Mon cours » et menu', () => {
 })
 
 describe('Profil et leçon', () => {
-  test('profil élève : cours suivis avec progression, thème, langue', async () => {
+  test('profil élève : cours suivis avec progression, lien vers les réglages', async () => {
     fakeApi({
       'GET /courses': {
         status: 200,
@@ -472,16 +472,23 @@ describe('Profil et leçon', () => {
     expect(await screen.findByRole('link', { name: /HTML/ })).toHaveAttribute('href', '/cours/html')
     expect(screen.queryByRole('link', { name: /CSS/ })).toBeNull()
     expect(screen.getByText('mado@yekola.dev')).toBeInTheDocument()
+    // Les réglages ont leur page
+    expect(screen.getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '/reglages')
+    expect(screen.queryByRole('group', { name: 'Thème' })).toBeNull()
+  })
 
+  test('réglages : thème appliqué tout de suite', async () => {
+    fakeApi({})
+    renderRoutes(routes, '/reglages', { user: makeUser() })
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Sombre' }))
+    await user.click(await screen.findByRole('button', { name: 'Sombre' }))
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
     expect(screen.getByRole('button', { name: 'Sombre' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  test('profil : réglage « Effets » (normal / réduits), gardé et appliqué tout de suite', async () => {
+  test('réglages : « Effets » (normal / réduits), gardé et appliqué tout de suite', async () => {
     fakeApi({ 'GET /courses': { status: 200, body: { data: [] } } })
-    renderRoutes(routes, '/profil', { user: makeUser() })
+    renderRoutes(routes, '/reglages', { user: makeUser() })
     const group = await screen.findByRole('group', { name: 'Effets' })
     const normal = within(group).getByRole('button', { name: 'Normal' })
     const reduced = within(group).getByRole('button', { name: 'Réduits' })
@@ -496,16 +503,16 @@ describe('Profil et leçon', () => {
     expect(document.documentElement).not.toHaveAttribute('data-effects')
   })
 
-  test('profil : réglage « Vibrations » seulement si le téléphone sait vibrer', async () => {
+  test('réglages : « Vibrations » seulement si le téléphone sait vibrer', async () => {
     fakeApi({ 'GET /courses': { status: 200, body: { data: [] } } })
-    const iphone = renderRoutes(routes, '/profil', { user: makeUser() })
+    const iphone = renderRoutes(routes, '/reglages', { user: makeUser() })
     await screen.findByRole('group', { name: 'Effets' })
     expect(screen.queryByRole('group', { name: 'Vibrations' })).toBeNull()
     iphone.unmount()
 
     fakeVibrate()
     try {
-      renderRoutes(routes, '/profil', { user: makeUser() })
+      renderRoutes(routes, '/reglages', { user: makeUser() })
       const group = await screen.findByRole('group', { name: 'Vibrations' })
       const on = within(group).getByRole('button', { name: 'Activées' })
       const off = within(group).getByRole('button', { name: 'Désactivées' })

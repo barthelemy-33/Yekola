@@ -5,29 +5,39 @@ import { useI18n } from '../lib/i18n_context.tsx'
 import { useSubmit } from '../lib/use_submit.ts'
 import { RESEND_DELAY_SECONDS, useCooldown } from '../lib/use_cooldown.ts'
 import type { Data, User } from '../lib/types.ts'
-import { Field, PasswordField } from './field.tsx'
+import { Field } from './field.tsx'
+import { ConfirmIdentity, confirmation } from './settings/confirm_identity.tsx'
 import { CodeInput } from './code_input.tsx'
 import { Alert } from './alert.tsx'
 import { Button } from './button.tsx'
 
-/** Changer l'email (« Mauvais email ? ») : nouvel email + mot de passe actuel. */
-function ChangeEmailForm({
+/**
+ * Changer l'email : nouvel email, puis le mot de passe actuel (ou, pour un
+ * compte Google sans mot de passe, un code reçu à l'adresse actuelle).
+ * Utilisé par « Mauvais email ? » et par les réglages.
+ */
+export function ChangeEmailForm({
+  user,
   onDone,
   onCancel,
 }: {
+  user: User
   onDone: (user: User) => void
   onCancel: () => void
 }) {
   const { t } = useI18n()
   const { submitting, fieldErrors, error, run } = useSubmit()
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [secret, setSecret] = useState('')
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     let updated: User | null = null
     const ok = await run(async () => {
-      const response = await api.put<Data<User>>('/account/email', { email, password })
+      const response = await api.put<Data<User>>('/account/email', {
+        email,
+        ...confirmation(user, secret),
+      })
       updated = response.data
     })
     if (ok && updated) {
@@ -48,15 +58,14 @@ function ChangeEmailForm({
         inputMode="email"
         required
       />
-      <PasswordField
-        label={t('verify.current_password')}
-        value={password}
-        onChange={setPassword}
-        error={fieldErrors.password}
-        autoComplete="current-password"
-        required
+      <ConfirmIdentity
+        user={user}
+        action="change_email"
+        value={secret}
+        onChange={setSecret}
+        error={fieldErrors.password ?? fieldErrors.code}
       />
-      <Button type="submit" loading={submitting}>
+      <Button type="submit" loading={submitting} disabled={secret === ''}>
         {t('verify.change_submit')}
       </Button>
       <Button variant="secondary" onClick={onCancel}>
@@ -122,6 +131,7 @@ export function VerifyEmailForm({
       t('verify.wrong_email'),
       undefined,
       <ChangeEmailForm
+        user={user}
         onCancel={() => setChanging(false)}
         onDone={(updated) => {
           signIn(updated)

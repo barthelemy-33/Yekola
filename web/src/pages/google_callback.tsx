@@ -7,17 +7,20 @@ import { homeFor, PATHS } from '../lib/redirects.ts'
 import { AuthLayout } from '../components/auth_layout.tsx'
 import { Alert } from '../components/alert.tsx'
 import { SkeletonCard } from '../components/skeleton.tsx'
+import type { SettingsState } from './settings.tsx'
 
 /**
  * Retour de Google : l'API redirige ici avec
  * ?intent=login|link&status=ok, ou &status=error&code=E_GOOGLE_…
- * Succès : on relit la session, puis on va à l'onboarding ou au cours.
+ * Succès : on relit la session, puis on va à l'onboarding ou au cours
+ * (« Relier » depuis les réglages : retour aux réglages).
  */
 export default function GoogleCallback() {
   const { t } = useI18n()
   const { user, refresh } = useAuth()
   const [params] = useSearchParams()
   const ok = params.get('status') === 'ok'
+  const linking = params.get('intent') === 'link'
   const [refreshed, setRefreshed] = useState(false)
 
   useEffect(() => {
@@ -42,6 +45,10 @@ export default function GoogleCallback() {
       </AuthLayout>
     )
   }
+  if (ok && user && linking) {
+    const state: SettingsState = { googleLinked: true }
+    return <Navigate to={PATHS.settings} replace state={state} />
+  }
   if (ok && user) {
     return <Navigate to={homeFor(user)} replace />
   }
@@ -55,6 +62,9 @@ export default function GoogleCallback() {
   let back: string = PATHS.login
   if (user) {
     back = homeFor(user)
+  }
+  if (user && linking) {
+    back = PATHS.settings
   }
   return (
     <AuthLayout title={t('google.error_title')}>

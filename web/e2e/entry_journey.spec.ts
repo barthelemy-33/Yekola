@@ -17,6 +17,7 @@ async function startAsGuest(page: Page) {
   await expect(page).toHaveURL(/\/apprendre$/)
   await page.goto('/cours/html')
   await page.getByRole('button', { name: 'Commencer ce cours' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu ne suis pas encore ce cours' })).toHaveCount(0)
   await page.getByRole('button', { name: /prochaine leçon$/ }).click()
   await page.getByRole('link', { name: 'Commencer', exact: true }).click()
   await expect(page).toHaveURL(/\/lecons\/\d+$/)

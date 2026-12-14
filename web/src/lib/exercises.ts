@@ -114,6 +114,25 @@ export function clearDraft(userId: number, exerciseId: number) {
   }
 }
 
+/** Efface tous les brouillons d'un élève sur cet appareil (compte supprimé). */
+export function clearAllDrafts(userId: number) {
+  const prefix = `${DRAFT_PREFIX}.${userId}.`
+  try {
+    const keys: string[] = []
+    for (let index = 0; index < window.localStorage.length; index++) {
+      const key = window.localStorage.key(index)
+      if (key && key.startsWith(prefix)) {
+        keys.push(key)
+      }
+    }
+    for (const key of keys) {
+      window.localStorage.removeItem(key)
+    }
+  } catch {
+    // Stockage interdit : rien à effacer
+  }
+}
+
 /** Code à l'ouverture : le brouillon, sinon le dernier code envoyé, sinon le code de départ. */
 export function initialCode(userId: number, exercise: Exercise): string {
   const draft = readDraft(userId, exercise.id)
