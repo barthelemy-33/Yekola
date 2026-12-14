@@ -316,9 +316,13 @@ vérification : score, liste des vérifications (libellés seulement) avec une
 icône coche ou croix,
 « Niveau suivant » si réussi (≥ 70 %).
 
-**Réglages** : nom, objectif quotidien, langue, thème (Clair / Sombre /
-Automatique), email, mot de passe, Google (relier / délier), supprimer mon
-compte (confirmation en deux temps).
+**Réglages** (`/reglages`, lien depuis le profil, F6) : une page en cartes.
+Profil (nom, objectif quotidien) ; apparence et sons (thème Clair / Sombre /
+Automatique, langue, effets, sons, vibrations) ; email (état, changement,
+vérification sur place) ; mot de passe (ou « Créer un mot de passe » pour
+un compte Google, par code) ; Google (relier / délier) ; déconnexion ;
+supprimer mon compte (bordure rouge, confirmation en deux temps). Chaque
+action sensible s'ouvre dans sa carte, avec « Annuler ».
 
 **Stats admin** (après F6) : chiffres clés en cartes, tableaux simples
 (inscriptions, cours, abandons, QCM et questions les plus ratés), sans

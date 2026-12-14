@@ -13,6 +13,7 @@ export const PATHS = {
   catalogue: '/cours',
   course: '/cours/:slug',
   profile: '/profil',
+  settings: '/reglages',
   lesson: '/lecons/:id',
   exercise: '/exercices/:id',
 } as const

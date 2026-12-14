@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../lib/auth_context.tsx'
 import type { User } from '../lib/types.ts'
@@ -6,16 +6,13 @@ import { useI18n } from '../lib/i18n_context.tsx'
 import { fetchCourses } from '../lib/courses.ts'
 import { coursePath, PATHS } from '../lib/redirects.ts'
 import { useLoad } from '../lib/use_load.ts'
-import { Alert } from '../components/alert.tsx'
-import { Button } from '../components/button.tsx'
+import { buttonClass } from '../components/button.tsx'
 import { CourseBadge } from '../components/course_badge.tsx'
-import { LanguageSwitch } from '../components/language_switch.tsx'
 import { NoConnection } from '../components/no_connection.tsx'
 import { ProgressBar } from '../components/path/progress_card.tsx'
 import { AccountCards, MobileAccountCards, PageWithPanel } from '../components/side_panel.tsx'
 import { SkeletonCard } from '../components/skeleton.tsx'
-import { ThemeSwitch } from '../components/theme_switch.tsx'
-import { MotionSettings } from '../components/effects_switch.tsx'
+import { AppearanceSection } from '../components/settings/appearance_section.tsx'
 import { StreakSettings } from '../components/streak_settings.tsx'
 
 /** Cours suivis, avec leur progression. */
@@ -64,28 +61,26 @@ function MyCourses({ user }: { user: User }) {
   return <ul className="flex flex-col gap-3">{items}</ul>
 }
 
-/** Profil simple : compte, série et XP, cours suivis, thème, langue, effets, vibrations, déconnexion. Le reste en F6. */
+/**
+ * Profil : compte, série et XP, cours suivis, et le lien vers les réglages.
+ * Un visiteur (sans compte) règle ici l'apparence.
+ */
 export default function Profile() {
   const { t } = useI18n()
-  const { user, logout } = useAuth()
-  const [leaving, setLeaving] = useState(false)
-  const [error, setError] = useState('')
-
-  async function handleLogout() {
-    setLeaving(true)
-    setError('')
-    try {
-      await logout()
-    } catch {
-      setError(t('offline.text'))
-      setLeaving(false)
-    }
-  }
+  const { user } = useAuth()
 
   let account = <MobileAccountCards />
   let streak = null
   let courses = null
-  let logoutButton = null
+  // Visiteur : pas de page de réglages, l'apparence se règle ici
+  let settings = <AppearanceSection />
+  if (user) {
+    settings = (
+      <Link to={PATHS.settings} className={buttonClass('secondary')}>
+        {t('profile.settings')}
+      </Link>
+    )
+  }
   if (user && user.isGuest) {
     // Invité : sa carte (Créer un profil / Se connecter) en haut ; pas de
     // déconnexion, qui lui ferait perdre sa progression.
@@ -113,14 +108,6 @@ export default function Profile() {
         <MyCourses user={user} />
       </section>
     )
-    logoutButton = (
-      <div className="flex flex-col gap-2">
-        <Alert>{error}</Alert>
-        <Button variant="secondary" onClick={handleLogout} loading={leaving}>
-          {t('common.logout')}
-        </Button>
-      </div>
-    )
   }
 
   return (
@@ -129,19 +116,7 @@ export default function Profile() {
       {account}
       {streak}
       {courses}
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold">{t('profile.settings')}</h2>
-        <div className="flex flex-col gap-2">
-          <h3 className="font-bold">{t('settings.theme')}</h3>
-          <ThemeSwitch />
-        </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="font-bold">{t('settings.language')}</h3>
-          <LanguageSwitch />
-        </div>
-        <MotionSettings />
-      </section>
-      {logoutButton}
+      {settings}
     </PageWithPanel>
   )
 }

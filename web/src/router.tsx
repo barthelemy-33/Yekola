@@ -18,7 +18,6 @@ const guestPages: RouteObject[] = [
   { index: true, Component: Home },
   { path: PATHS.signup, lazy: page(() => import('./pages/signup.tsx')) },
   { path: PATHS.login, lazy: page(() => import('./pages/login.tsx')) },
-  { path: PATHS.forgot, lazy: page(() => import('./pages/forgot_password.tsx')) },
 ]
 
 /** Élève connecté, même avant l'onboarding. */
@@ -30,6 +29,7 @@ const userPages: RouteObject[] = [
 /** L'app, après l'onboarding : « Mon cours ». */
 const appPages: RouteObject[] = [
   { path: PATHS.learn, lazy: page(() => import('./pages/learn.tsx')) },
+  { path: PATHS.settings, lazy: page(() => import('./pages/settings.tsx')) },
 ]
 
 /**
@@ -57,7 +57,12 @@ const children: RouteObject[] = [
   },
   {
     element: <Guard access="open" />,
-    children: [{ element: <AppLayout />, children: openPages }, ...fullScreenPages],
+    children: [
+      { element: <AppLayout />, children: openPages },
+      ...fullScreenPages,
+      // Aussi quand on est connecté : créer ou changer son mot de passe par code
+      { path: PATHS.forgot, lazy: page(() => import('./pages/forgot_password.tsx')) },
+    ],
   },
   // Retour de Google : ouvert à tous (connexion ou liaison d'un compte).
   { path: PATHS.google, lazy: page(() => import('./pages/google_callback.tsx')) },

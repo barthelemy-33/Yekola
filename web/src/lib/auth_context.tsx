@@ -31,6 +31,12 @@ interface AuthValue {
   /** Compte mis à jour sans nouvelle session (profil, XP et série après un QCM). */
   updateUser: (user: User) => void
   logout: () => Promise<void>
+  /**
+   * Oublie la session dans le navigateur, sans appel à l'API : le serveur
+   * l'a déjà fermée (mot de passe réinitialisé, compte supprimé).
+   * `toHome` : comme une déconnexion, les pages protégées renvoient à l'accueil.
+   */
+  forget: (toHome?: boolean) => void
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
@@ -142,9 +148,15 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
     setUser(null)
   }, [])
 
+  const forget = useCallback((toHome = false) => {
+    resetCsrfToken()
+    setLoggedOut(toHome)
+    setUser(null)
+  }, [])
+
   const value = useMemo(
-    () => ({ status, user, loggedOut, refresh, signIn, updateUser: applyUser, logout }),
-    [status, user, loggedOut, refresh, signIn, applyUser, logout]
+    () => ({ status, user, loggedOut, refresh, signIn, updateUser: applyUser, logout, forget }),
+    [status, user, loggedOut, refresh, signIn, applyUser, logout, forget]
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

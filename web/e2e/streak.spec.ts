@@ -20,6 +20,7 @@ test('élève : leçon réussie → XP et série 1, puis objectif de 7 jours', a
 
   await page.goto('/cours/html')
   await page.getByRole('button', { name: 'Commencer ce cours' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu ne suis pas encore ce cours' })).toHaveCount(0)
   // Grand écran : carte « Ma série » dans le panneau, pas encore de série
   const panel = page.getByRole('complementary')
   await expect(panel.getByText('0 jour de suite')).toBeVisible()

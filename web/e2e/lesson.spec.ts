@@ -27,6 +27,7 @@ test('première leçon HTML : étapes, QCM corrigé par le serveur, leçon suiva
   await expect(page).toHaveURL(/\/apprendre$/)
   await page.goto('/cours/html')
   await page.getByRole('button', { name: 'Commencer ce cours' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu ne suis pas encore ce cours' })).toHaveCount(0)
 
   const next = page.getByRole('button', { name: /prochaine leçon$/ })
   await next.click()

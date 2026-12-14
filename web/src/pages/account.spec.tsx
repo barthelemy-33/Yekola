@@ -52,7 +52,7 @@ describe('gardes', () => {
       'POST /auth/logout': { status: 204 },
       'GET /courses': { status: 200, body: { data: [] } },
     })
-    const { router } = renderRoutes(routes, '/profil', { user: makeUser() })
+    const { router } = renderRoutes(routes, '/reglages', { user: makeUser() })
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Déconnexion' }))
     await waitFor(() => expect(currentUrl(router)).toBe('/'))

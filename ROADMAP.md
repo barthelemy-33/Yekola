@@ -661,7 +661,10 @@ Corrections de sécurité de cette étape :
   - aperçu dans une iframe isolée (`sandbox`, sans `allow-same-origin`, CSP `default-src 'none'`) : HTML sans script, CSS sur le HTML d'aperçu, JS dans un Worker avec console, délai maximum de 3 s et bouton « Arrêter » (une boucle sans fin ne bloque jamais l'onglet) ; l'aperçu ne compte jamais pour la note
   - brouillon gardé dans le navigateur, « Recommencer », résultat (score, ✓/✗, indices, erreur JS, jamais la solution), réussite (sons, confettis, XP, série, niveau débloqué, « Tu as sauté le niveau par test ! »), « Réessayer » et « Revoir les leçons »
   - e2e : vraie solution HTML lue dans le contenu (ratée puis réussie, saut de niveau, niveau suivant ouvert), boucle sans fin, téléphone avec clavier simulé
-- [ ] F6 : réglages, dont le réglage « Sons »
+- [x] F6 : réglages (`/reglages`, lien depuis le profil), avec les routes de l'étape 10, sans changement de l'API
+  - profil (nom, objectif quotidien), apparence et sons (thème, langue, effets, **sons**, vibrations), email (changement avec le mot de passe ou un code pour un compte Google, puis vérification sur place), mot de passe, Google (relier, délier, ou explication si c'est le seul moyen de connexion), déconnexion, suppression du compte en deux temps (brouillons de l'appareil effacés, message sur l'accueil)
+  - « Mot de passe oublié » ouvert aussi à un élève connecté (créer ou changer son mot de passe par code) : email déjà rempli, prévenu qu'il sera déconnecté puis se reconnectera avec le nouveau mot de passe
+  - un invité n'a que l'apparence ; un visiteur la règle sur le profil
 - [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée

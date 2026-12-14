@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, ApiError } from '../lib/api.ts'
 import { useAuth } from '../lib/auth_context.tsx'
@@ -10,6 +11,7 @@ import { Button, buttonClass } from '../components/button.tsx'
 import { Logo } from '../components/logo.tsx'
 import { LanguageSwitch } from '../components/language_switch.tsx'
 import { deviceTimezone } from '../lib/timezone.ts'
+import { takeDeletedNotice } from '../lib/deleted_notice.ts'
 
 /**
  * Accueil des visiteurs (parcours d'entrée) : choix de la langue, puis
@@ -23,6 +25,8 @@ export default function Home() {
   const { t, locale } = useI18n()
   const { signIn, refresh } = useAuth()
   const { submitting, error, run } = useSubmit()
+  // Compte tout juste supprimé : un message, une seule fois
+  const [deleted] = useState(takeDeletedNotice)
 
   async function continueAsGuest() {
     await run(async () => {
@@ -46,6 +50,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 p-6 text-center">
       <Logo className="h-20" />
+      <Alert tone="success">{deleted && t('home.account_deleted')}</Alert>
       <div className="flex flex-col gap-2">
         <p className="text-xl">{t('app.tagline')}</p>
         <p className="text-muted">{t('home.pitch')}</p>
