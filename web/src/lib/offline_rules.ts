@@ -61,31 +61,68 @@ async function stamp(response: Response, savedAt: string): Promise<Response> {
   })
 }
 
+/** Au-delà de ce délai, la copie gardée est servie (bandeau « Hors ligne »). */
+export const NETWORK_TIMEOUT_MS = 6000
+
+export interface NetworkFirstOptions {
+  now?: () => Date
+  timeoutMs?: number
+  /** Garde le service worker en vie jusqu'à la fin de la mise à jour en arrière-plan. */
+  waitUntil?: (promise: Promise<unknown>) => void
+}
+
 /**
  * Le réseau d'abord : la réponse du serveur est toujours préférée. Une copie
- * n'est gardée que pour une réponse 200, et servie seulement quand le réseau
- * ne répond pas du tout (une erreur du serveur, 401 ou 403, passe telle quelle).
+ * n'est gardée que pour une réponse 200. Elle est servie quand le réseau ne
+ * répond pas du tout (une erreur du serveur, 401 ou 403, passe telle quelle),
+ * ou quand il met plus de timeoutMs à répondre : la copie est alors mise à
+ * jour en arrière-plan dès que le réseau répond.
  */
 export async function networkFirst(
   request: Request,
   cache: CacheLike,
   fetcher: (request: Request) => Promise<Response>,
-  now: () => Date = () => new Date()
+  options: NetworkFirstOptions = {}
 ): Promise<Response> {
-  let response: Response
+  const now = options.now ?? (() => new Date())
+  const timeoutMs = options.timeoutMs ?? NETWORK_TIMEOUT_MS
+  const network = fetcher(request).then(async (response) => {
+    if (response.status === 200) {
+      await cache.put(request, await stamp(response.clone(), now().toISOString()))
+    }
+    return response
+  })
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const slow = new Promise<'slow'>((resolve) => {
+    timer = setTimeout(() => resolve('slow'), timeoutMs)
+  })
   try {
-    response = await fetcher(request)
+    const first = await Promise.race([network, slow])
+    if (first !== 'slow') {
+      return first
+    }
+    const copy = await findCopy(cache, request)
+    if (copy) {
+      const background = network.catch(() => undefined)
+      if (options.waitUntil) {
+        options.waitUntil(background)
+      }
+      return copy
+    }
+    return await network
   } catch (error) {
-    // ignoreVary : la copie de la prochaine leçon (avec l'en-tête de
-    // préchargement) sert aussi quand l'élève l'ouvre
-    const copy = await cache.match(request, { ignoreVary: true })
+    const copy = await findCopy(cache, request)
     if (copy) {
       return copy
     }
     throw error
+  } finally {
+    clearTimeout(timer)
   }
-  if (response.status === 200) {
-    await cache.put(request, await stamp(response.clone(), now().toISOString()))
-  }
-  return response
+}
+
+// ignoreVary : la copie de la prochaine leçon (avec l'en-tête de
+// préchargement) sert aussi quand l'élève l'ouvre
+function findCopy(cache: CacheLike, request: Request) {
+  return cache.match(request, { ignoreVary: true })
 }

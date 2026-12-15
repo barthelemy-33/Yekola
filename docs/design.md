@@ -543,6 +543,10 @@ invité ne voit ni XP ni série.
   ligne. Le QCM a besoin d'internet pour être corrigé… », « Tu es hors ligne
   : la vérification a besoin d'internet. Ton code est gardé sur ce
   téléphone. »
+- **Réseau lent** : une lecture attend le serveur 6 secondes au plus ;
+  au-delà, la copie gardée s'affiche avec le bandeau « Hors ligne », et la
+  copie est mise à jour dès que le serveur répond (la page suivante la
+  montre). Sans copie, on attend le serveur.
 - **Cadenas qui s'ouvre** : au retour sur le chemin, la leçon que le serveur
   vient de débloquer apparaît grise avec un cadenas, l'anse se lève, puis le
   cadenas s'efface (1,3 s). Rien quand une leçon refaite ne débloque rien.

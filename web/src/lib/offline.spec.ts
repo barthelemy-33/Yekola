@@ -1,5 +1,11 @@
 import { describe, expect, test, vi } from 'vitest'
-import { CLIENT_VERSION, isOfflineReadable, networkFirst, OFFLINE_HEADER } from './offline_rules.ts'
+import {
+  CLIENT_VERSION,
+  isOfflineReadable,
+  NETWORK_TIMEOUT_MS,
+  networkFirst,
+  OFFLINE_HEADER,
+} from './offline_rules.ts'
 import { api, ApiError, prefetch } from './api.ts'
 import { getAppStatus, markUpdateReady, reloadApp } from './app_status.ts'
 
@@ -68,7 +74,7 @@ describe('hors ligne : le réseau d’abord', () => {
       new Request(URL_LESSON),
       cache,
       async () => Response.json({ data: { id: 3 } }),
-      () => new Date('2026-12-14T10:00:00Z')
+      { now: () => new Date('2026-12-14T10:00:00Z') }
     )
     expect(response.headers.get(OFFLINE_HEADER)).toBeNull()
     expect(await response.json()).toEqual({ data: { id: 3 } })
@@ -97,12 +103,9 @@ describe('hors ligne : le réseau d’abord', () => {
 
   test('pas de réseau : la copie (avec sa date) ; sans copie, l’erreur passe', async () => {
     const cache = memoryCache()
-    await networkFirst(
-      new Request(URL_LESSON),
-      cache,
-      async () => Response.json({ data: 1 }),
-      () => new Date('2026-12-14T10:00:00Z')
-    )
+    await networkFirst(new Request(URL_LESSON), cache, async () => Response.json({ data: 1 }), {
+      now: () => new Date('2026-12-14T10:00:00Z'),
+    })
     const offline = async (): Promise<Response> => {
       throw new TypeError('Failed to fetch')
     }
@@ -115,6 +118,124 @@ describe('hors ligne : le réseau d’abord', () => {
     await expect(
       networkFirst(new Request('https://yekola.test/api/lessons/4'), cache, offline)
     ).rejects.toThrow('Failed to fetch')
+  })
+})
+
+describe('hors ligne : réseau lent (délai maximum)', () => {
+  /** Réseau qui ne répond que quand le test le décide. */
+  function slowNetwork() {
+    let answer: (response: Response) => void = () => undefined
+    let fail: (error: Error) => void = () => undefined
+    const fetcher = () =>
+      new Promise<Response>((resolve, reject) => {
+        answer = resolve
+        fail = reject
+      })
+    return {
+      fetcher,
+      answer: (response: Response) => answer(response),
+      fail: (error: Error) => fail(error),
+    }
+  }
+
+  async function cacheWithCopy() {
+    const cache = memoryCache()
+    await networkFirst(
+      new Request(URL_LESSON),
+      cache,
+      async () => Response.json({ v: 'ancienne' }),
+      {
+        now: () => new Date('2026-12-14T10:00:00Z'),
+      }
+    )
+    return cache
+  }
+
+  test('le délai par défaut est d’environ 6 secondes', () => {
+    expect(NETWORK_TIMEOUT_MS).toBe(6000)
+  })
+
+  test('au-delà du délai : la copie (bandeau « Hors ligne »), puis mise à jour quand le réseau répond', async () => {
+    vi.useFakeTimers()
+    try {
+      const cache = await cacheWithCopy()
+      const network = slowNetwork()
+      const background: Promise<unknown>[] = []
+      const pending = networkFirst(new Request(URL_LESSON), cache, network.fetcher, {
+        now: () => new Date('2026-12-15T09:00:00Z'),
+        waitUntil: (promise) => background.push(promise),
+      })
+      await vi.advanceTimersByTimeAsync(NETWORK_TIMEOUT_MS - 1)
+      let settled = false
+      void pending.then(() => {
+        settled = true
+      })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(settled).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(1)
+      const copy = await pending
+      expect(copy.headers.get(OFFLINE_HEADER)).toBe('2026-12-14T10:00:00.000Z')
+      expect(await copy.json()).toEqual({ v: 'ancienne' })
+      expect(background).toHaveLength(1)
+
+      network.answer(Response.json({ v: 'nouvelle' }))
+      await background[0]
+      const updated = cache.store.get(URL_LESSON)
+      expect(updated?.headers.get(OFFLINE_HEADER)).toBe('2026-12-15T09:00:00.000Z')
+      expect(await updated?.json()).toEqual({ v: 'nouvelle' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('réseau lent sans copie : on attend la réponse du réseau', async () => {
+    vi.useFakeTimers()
+    try {
+      const cache = memoryCache()
+      const network = slowNetwork()
+      const pending = networkFirst(new Request(URL_LESSON), cache, network.fetcher)
+      await vi.advanceTimersByTimeAsync(NETWORK_TIMEOUT_MS * 3)
+      network.answer(Response.json({ v: 'nouvelle' }))
+      const response = await pending
+      expect(response.headers.get(OFFLINE_HEADER)).toBeNull()
+      expect(await response.json()).toEqual({ v: 'nouvelle' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('réseau rapide : sa réponse, même avec une copie', async () => {
+    const cache = await cacheWithCopy()
+    const response = await networkFirst(
+      new Request(URL_LESSON),
+      cache,
+      async () => Response.json({ v: 'nouvelle' }),
+      { timeoutMs: 50 }
+    )
+    expect(response.headers.get(OFFLINE_HEADER)).toBeNull()
+    expect(await response.json()).toEqual({ v: 'nouvelle' })
+  })
+
+  test('réseau lent qui finit en erreur : la copie reste, sans erreur non gérée', async () => {
+    vi.useFakeTimers()
+    try {
+      const cache = await cacheWithCopy()
+      const network = slowNetwork()
+      const background: Promise<unknown>[] = []
+      const pending = networkFirst(new Request(URL_LESSON), cache, network.fetcher, {
+        waitUntil: (promise) => background.push(promise),
+      })
+      await vi.advanceTimersByTimeAsync(NETWORK_TIMEOUT_MS)
+      const copy = await pending
+      expect(await copy.json()).toEqual({ v: 'ancienne' })
+
+      network.fail(new TypeError('Failed to fetch'))
+      await expect(background[0]).resolves.toBeUndefined()
+      expect(await cache.store.get(URL_LESSON)?.json()).toEqual({ v: 'ancienne' })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

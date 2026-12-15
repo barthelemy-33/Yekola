@@ -53,7 +53,11 @@ registerRoute(
 registerRoute(
   ({ url, request }) =>
     url.origin === self.location.origin && isOfflineReadable(request.method, url.pathname),
-  async ({ request }) => networkFirst(request, await caches.open(API_CACHE), fetch)
+  async ({ request, event }) =>
+    networkFirst(request, await caches.open(API_CACHE), fetch, {
+      // réseau lent : la copie est servie, la mise à jour finit en arrière-plan
+      waitUntil: (promise) => event.waitUntil(promise),
+    })
 )
 
 // « Recharger » dans l'app : la nouvelle version prend la main tout de suite
