@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useI18n } from '../../lib/i18n_context.tsx'
 import { Markdown } from '../../lib/markdown.tsx'
@@ -10,6 +10,9 @@ import { Button, buttonClass } from '../button.tsx'
 import { IconCheck, IconClose } from '../icons.tsx'
 import { Confetti, ScoreDigits, useCountUp } from './effects.tsx'
 import { RewardsBlock } from './rewards_block.tsx'
+import { InstallCard } from '../install.tsx'
+import { useAuth } from '../../lib/auth_context.tsx'
+import { prefetchNextLesson } from '../../lib/prefetch.ts'
 
 function labelOf(question: QuizQuestion, optionId: number): string {
   for (const option of question.options) {
@@ -106,6 +109,7 @@ export function EndScreen({
   guest?: GuestPrompt
 }) {
   const { t } = useI18n()
+  const { user } = useAuth()
   const [reviewing, setReviewing] = useState(false)
   // « Plus tard » : l'invité garde la suite habituelle (leçon suivante…)
   const [later, setLater] = useState(false)
@@ -120,6 +124,21 @@ export function EndScreen({
     if (result.score === 100) {
       message = t('end.perfect')
     }
+  }
+
+  // Leçon réussie : la suivante est gardée pour le hors ligne
+  const passed = result.passed
+  const next = result.next
+  useEffect(() => {
+    if (passed) {
+      prefetchNextLesson(user, next)
+    }
+  }, [passed, next, user])
+
+  // Élève (pas un invité, qui voit « Créer un profil ») : proposer d'installer l'app
+  let install = null
+  if (result.passed && user && !user.isGuest) {
+    install = <InstallCard />
   }
 
   // Leçon réussie : confettis légers (le son de victoire part avec l'écran)
@@ -253,6 +272,7 @@ export function EndScreen({
       </button>
       <div className="text-left">{review}</div>
       {actionList}
+      {install}
     </div>
   )
 }

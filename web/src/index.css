@@ -604,6 +604,48 @@
 :root[data-theme='dark'] .path-node-locked {
   --node-shadow: #354b61;
 }
+/*
+ * Leçon tout juste débloquée : le nœud apparaît d'abord verrouillé (gris,
+ * cadenas), l'anse se lève, puis le cadenas s'efface. Sans animation, le
+ * calque reste invisible (opacité 0) : le nœud est simplement ouvert.
+ */
+.path-unlock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--yk-locked);
+  color: var(--yk-on-primary);
+  pointer-events: none;
+  opacity: 0;
+  animation: yk-unlock-fade 1.3s ease-out both;
+}
+.path-unlock-shackle {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: yk-unlock-shackle 0.45s 0.25s ease-out both;
+}
+@keyframes yk-unlock-fade {
+  0%,
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@keyframes yk-unlock-shackle {
+  from {
+    transform: translateY(0) rotate(0);
+  }
+  to {
+    transform: translateY(-3px) rotate(-28deg);
+  }
+}
+
 /* Prochaine leçon : anneau jaune autour du nœud, et une onde douce qui s'en éloigne. */
 .path-node-next {
   position: relative;

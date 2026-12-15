@@ -182,7 +182,7 @@ function Workspace({ exercise, user }: { exercise: Exercise; user: User }) {
       })
     } catch (caught) {
       // Le code reste là : on peut renvoyer
-      setError(sendError(caught, t('exercise.send_failed')))
+      setError(sendError(caught, t('exercise.verify_offline')))
     } finally {
       setBusy(false)
     }

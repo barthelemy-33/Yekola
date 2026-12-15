@@ -54,6 +54,11 @@ users, courses, enrollments, levels, lessons, lesson_steps, quizzes (rattachés 
 - Éditeur de code dans le navigateur : CodeMirror 6, avec un aperçu dans une iframe isolée (`sandbox="allow-scripts"`). Choisi pour sa légèreté, son bon usage sur téléphone et son fonctionnement hors ligne (Monaco et Sandpack sont trop lourds pour notre public).
 - Vérification des exercices : le serveur est le seul arbitre. Le navigateur ne reçoit que les libellés des vérifications, jamais leurs paramètres, et ne montre que l'aperçu du code. Les solutions des exercices ne sont jamais envoyées au navigateur (après un échec, seulement l'explication). Pour les QCM, la bonne réponse d'une question n'est envoyée qu'après la réponse de l'élève à cette question, avec l'explication ; c'est toujours le serveur qui compte les réponses et valide la leçon (80 % sur la première réponse de chaque question).
 
+## Compatibilité front / api (app installée)
+
+- Les téléphones gardent l'ancienne version de l'app installée (PWA). Un changement d'api doit donc rester compatible avec l'ancien front pendant un certain temps : on ajoute (nouveau champ, nouvelle route, nouvel en-tête facultatif) plutôt que de renommer ou supprimer, et on retire l'ancien seulement plus tard.
+- Le front envoie sa version dans l'en-tête `X-Yekola-Client`. Si l'api reçoit un front trop ancien (`MIN_CLIENT_VERSION`), elle répond 426 `E_CLIENT_OUTDATED`, et le front affiche « Nouvelle version disponible : recharge » au lieu d'une erreur incompréhensible. On ne monte `MIN_CLIENT_VERSION` que quand l'ancien front ne peut vraiment plus marcher.
+
 ## Façon de travailler
 
 - Propose un plan et attends mon accord avant de créer ou modifier des fichiers.

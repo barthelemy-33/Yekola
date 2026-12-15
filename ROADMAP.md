@@ -674,13 +674,20 @@ Corrections de sécurité de cette étape :
   - cartes : vue d'ensemble (2 × 2), inscriptions en barres SVG maison (30 jours / 12 semaines, total et meilleur jour), invités, cours (inscrits, progression moyenne, terminés), où les élèves s'arrêtent, QCM les plus ratés, questions les plus manquées (coupées à 2 lignes, un tap les ouvre), réponses d'onboarding en % ; deux colonnes sur grand écran
   - classements à partir de 10 essais (seuil appliqué par l'API, sinon le top 10 serait rempli de « 1 sur 1 ») ; « Peu de données » en dessous
   - e2e sur écran de téléphone : le compte passe admin par SQL dans `yekola_e2e` (jamais par l'API), pas de défilement de côté
-- [ ] PWA installable (F7), « Installer l'app », vibration sur Android avec son réglage
+- [x] F7 : app installable (PWA) et hors ligne, le serveur restant seul juge
+  - `vite-plugin-pwa` (service worker écrit à la main, `src/sw/sw.ts`, désactivé en développement) : l'app gardée à l'installation (≈ 218 Ko gzip une fois), l'éditeur seulement au premier exercice ; manifest (`/apprendre`, `standalone`), icônes 192/512/maskable et iPhone produites par `scripts/make_icons.mjs`
+  - API : le réseau d'abord, copie relue seulement sans réseau, pour une liste blanche de lectures (`/auth/me`, catalogue, chemin, leçon, exercice) ; jamais d'écriture gardée ni mise en attente (QCM et « Vérifier » refusés hors ligne avec un message clair) ; copies effacées à la déconnexion, au compte oublié, au changement de compte, et quand le serveur dit « personne » (401)
+  - prochaine leçon gardée en arrière-plan (chemin, fin de leçon réussie), sauf invité, économie de données ou sans réseau ; l'API ne la marque pas « ouverte » (`X-Yekola-Prefetch`) et répond 204 à un invité (ses 2 leçons d'essai restent entières)
+  - version du front envoyée (`X-Yekola-Client`) : 426 `E_CLIENT_OUTDATED` sous `MIN_CLIENT_VERSION`, écran « Nouvelle version disponible » ; règle de compatibilité dans CLAUDE.md
+  - bandeaux « Hors ligne · données du … » et « Nouvelle version disponible / Recharger » (jamais forcé) ; « Installer l'app » dans les réglages et carte unique après une leçon réussie (élève connecté) ; cadenas qui s'ouvre sur la leçon débloquée par le serveur
+  - e2e sur l'app construite (projet Playwright « pwa », `vite preview`) : manifest et icônes, leçon préchargée relue après rechargement sans réseau, QCM et vérification refusés hors ligne, éditeur et brouillon hors ligne, retour en ligne, copies effacées à la déconnexion
+- [x] Vibration sur Android avec son réglage (déjà fait avec les effets de leçon)
 - [ ] Pages : inscription, connexion (email et Google), mot de passe oublié, onboarding, catalogue par catégorie, chemin d'un cours avec nœuds et cadenas, lecteur de leçon (« Étape 4 sur 5 »), QCM, exercice avec éditeur, profil
 - [ ] Éditeur CodeMirror 6 avec barre de symboles (<, >, /, ", =, { } ; ( )) et aperçu dans une iframe isolée
 - [x] Markdown affiché avec le HTML brut désactivé (F4 : afficheur maison, seulement **gras**, _italique_ et `code`, les seuls utilisés par les cours ; un test affiche toutes les leçons des 3 cours)
-- [ ] Animations légères en CSS/SVG (cadenas qui s'ouvre, validation)
+- [x] Animations légères en CSS/SVG (cadenas qui s'ouvre en F7, coche et éclat de validation en F4)
 - [ ] Étape « à toi d'essayer » (éditeur libre sans correction)
-- [ ] Mode hors ligne pour les leçons déjà chargées
+- [x] Mode hors ligne pour les leçons déjà chargées (F7, plus la prochaine leçon)
 - [ ] Test sur de vrais téléphones, accessibilité, poids des pages
 
 ## Phase 3 : mise en ligne et premiers utilisateurs

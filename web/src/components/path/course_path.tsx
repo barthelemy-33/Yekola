@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { prefetchNextLesson } from '../../lib/prefetch.ts'
 import { Link } from 'react-router'
 import { useAuth } from '../../lib/auth_context.tsx'
 import { useI18n } from '../../lib/i18n_context.tsx'
@@ -6,7 +7,7 @@ import { ApiError } from '../../lib/api.ts'
 import { enroll, fetchPlan, storeCurrentCourse } from '../../lib/courses.ts'
 import { levelNodes } from '../../lib/course_path.ts'
 import { prefersReducedMotion } from '../../lib/motion.ts'
-import { clearLessonDone, readLessonDone } from '../../lib/just_done.ts'
+import { clearLessonDone, readLessonDone, readLessonUnlocked } from '../../lib/just_done.ts'
 import { PATHS } from '../../lib/redirects.ts'
 import type { CoursePlan, PlanLevel } from '../../lib/types.ts'
 import { useLoad } from '../../lib/use_load.ts'
@@ -190,6 +191,8 @@ function PathContent({
   const guideRef = useRef<HTMLButtonElement>(null)
   // Leçon tout juste réussie : son nœud fait un éclat de lumière, une seule fois.
   const [justDone] = useState(readLessonDone)
+  // Leçon tout juste débloquée : son cadenas s'ouvre, une fois.
+  const [justUnlocked] = useState(readLessonUnlocked)
   useEffect(() => {
     clearLessonDone()
   }, [])
@@ -198,6 +201,15 @@ function PathContent({
   useEffect(() => {
     storeCurrentCourse(plan.slug)
   }, [plan.slug])
+
+  // Prochaine leçon gardée pour le hors ligne (élève inscrit seulement)
+  const nextStep = plan.progress.next
+  const enrolled = plan.enrolled
+  useEffect(() => {
+    if (enrolled) {
+      prefetchNextLesson(user, nextStep)
+    }
+  }, [user, enrolled, nextStep])
 
   // À l'ouverture : défile jusqu'à la prochaine leçon (instantané si moins de mouvement).
   useEffect(() => {
@@ -241,6 +253,7 @@ function PathContent({
           }}
           nodeRef={nodeRef}
           celebrate={node.type === 'lesson' && node.state === 'completed' && node.id === justDone}
+          unlocking={node.type === 'lesson' && node.state !== 'locked' && node.id === justUnlocked}
           preview={plan.preview}
           enrolling={enrolling}
           onEnroll={onEnroll}

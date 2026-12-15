@@ -48,7 +48,7 @@ function nodeClass(node: PathNode, account: boolean): string {
   if (account) {
     state = 'path-node-locked'
   }
-  return `path-node grid place-items-center ${shape} ${state}`
+  return `path-node relative grid place-items-center ${shape} ${state}`
 }
 
 interface NodeCardProps {
@@ -156,6 +156,32 @@ interface PathNodeItemProps {
   nodeRef?: Ref<HTMLButtonElement>
   /** Leçon tout juste réussie : éclat de lumière autour du nœud. */
   celebrate?: boolean
+  /** Leçon tout juste débloquée : son cadenas s'ouvre puis s'efface. */
+  unlocking?: boolean
+}
+
+/**
+ * Cadenas posé sur le nœud tout juste débloqué : l'anse se lève, puis le
+ * cadenas s'efface et laisse voir le nœud. Invisible sans animation
+ * (moins de mouvement demandé) : le nœud est simplement ouvert.
+ */
+function UnlockingLock() {
+  return (
+    <span className="path-unlock" aria-hidden="true" data-testid="unlocking">
+      <svg
+        viewBox="0 0 24 24"
+        className="size-8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="5" y="10.5" width="14" height="10" rx="2" />
+        <path className="path-unlock-shackle" d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+      </svg>
+    </span>
+  )
 }
 
 /** Un nœud du chemin : bulle éventuelle, bouton rond, carte au toucher. */
@@ -165,6 +191,7 @@ export function PathNodeItem({
   onToggle,
   nodeRef,
   celebrate = false,
+  unlocking = false,
   ...cardProps
 }: PathNodeItemProps) {
   const { t } = useI18n()
@@ -200,6 +227,11 @@ export function PathNodeItem({
     burst = <LightBurst />
   }
 
+  let lock = null
+  if (unlocking) {
+    lock = <UnlockingLock />
+  }
+
   let card = null
   if (expanded) {
     card = <NodeCard node={node} id={cardId} {...cardProps} />
@@ -224,6 +256,7 @@ export function PathNodeItem({
           className={nodeClass(node, account)}
         >
           <NodeIcon node={node} account={account} />
+          {lock}
         </button>
       </span>
       {card}

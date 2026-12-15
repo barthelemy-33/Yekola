@@ -98,8 +98,11 @@ il y a toujours aussi une icône (coche ou croix, en SVG) et un mot.
 | `logo-encre.svg`    | une seule couleur : sur fond jaune, impression |
 | `icone-y.svg`       | favicon, petit en-tête, base des icônes PWA    |
 
-Les icônes PWA (192 et 512 px, version « maskable ») seront produites en PNG
-à partir de `icone-y.svg` à l'étape F7. Pas de mascotte pour l'instant.
+Les icônes de l'app installée (`icon-192.png`, `icon-512.png`, version
+« maskable » avec le Y dans la zone sûre, `apple-touch-icon.png` pour iPhone)
+sont produites à partir de `icone-y.svg` par `web/scripts/make_icons.mjs`
+(Chrome de Playwright, à relancer si le logo change). Pas de mascotte pour
+l'instant.
 
 ## 5. Typographie
 
@@ -518,7 +521,34 @@ invité ne voit ni XP ni série.
 - **Fuseau horaire** de l'appareil envoyé automatiquement à la création de
   l'invité, à l'inscription, à la connexion et au départ vers Google.
 
-## 11. Règles de code du front
+## 11. App installée et hors ligne (F7)
+
+- **Installer l'app** : carte dans les Réglages (bouton du navigateur sur
+  Android et Chrome ; sur iPhone, « Partager → Sur l'écran d'accueil » ;
+  « L'app est installée » une fois faite ; cachée si le navigateur ne sait
+  pas installer). Après une leçon réussie, un élève connecté (pas un invité)
+  voit une seule fois la carte « Installe Yekola sur ton téléphone », avec
+  « Plus tard ».
+- **Bandeaux en haut de l'écran** (pastilles centrées, par-dessus la page) :
+  « Hors ligne · données du 14 déc., 11:00 » quand l'app relit des copies,
+  retiré dès que le serveur répond ; « Nouvelle version disponible » avec
+  « Recharger », jamais forcé (l'élève finit sa leçon d'abord).
+- **Front trop ancien** (l'API répond 426) : écran plein « Nouvelle version
+  disponible », « Recharge l'app pour continuer. Ta progression est
+  gardée. », bouton « Recharger ». Jamais d'erreur incompréhensible.
+- **Hors ligne** : le catalogue, le chemin, les leçons déjà ouvertes et la
+  prochaine leçon (gardée en arrière-plan, sauf invité ou économie de
+  données) se relisent ; l'éditeur et l'aperçu marchent. Le QCM et
+  « Vérifier » attendent le réseau, avec un message clair : « Tu es hors
+  ligne. Le QCM a besoin d'internet pour être corrigé… », « Tu es hors ligne
+  : la vérification a besoin d'internet. Ton code est gardé sur ce
+  téléphone. »
+- **Cadenas qui s'ouvre** : au retour sur le chemin, la leçon que le serveur
+  vient de débloquer apparaît grise avec un cadenas, l'anse se lève, puis le
+  cadenas s'efface (1,3 s). Rien quand une leçon refaite ne débloque rien.
+  Sans animation (moins de mouvement), le nœud est simplement ouvert.
+
+## 12. Règles de code du front
 
 - TypeScript, boucles plutôt que `reduce()`, **aucun opérateur ternaire, y
   compris dans le JSX** : on utilise des `if` avant le `return`, des petites

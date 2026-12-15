@@ -158,7 +158,8 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setPhase('quiz')
       toTop()
     } catch (caught) {
-      setError(errorMessage(caught, t('lesson.send_failed')))
+      // Hors ligne : le QCM est corrigé par le serveur, il attend le réseau
+      setError(errorMessage(caught, t('lesson.quiz_offline')))
     } finally {
       setBusy(false)
     }
@@ -210,8 +211,9 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       if (next.result.passed) {
         playSound('done')
         vibrate('done')
-        // Au retour sur le chemin, son nœud fera un éclat de lumière.
-        markLessonDone(lesson.id)
+        // Au retour sur le chemin, son nœud fera un éclat de lumière, et la
+        // leçon débloquée par le serveur ouvrira son cadenas.
+        markLessonDone(lesson.id, next.result.unlocked?.id ?? null)
       }
       // XP et série du serveur : le panneau et le profil sont à jour sans relire le compte
       if (next.result.rewards && user) {
