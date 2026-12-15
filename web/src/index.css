@@ -726,3 +726,28 @@
     transform: scale(1) rotate(0);
   }
 }
+
+/* ---------- Accueil (docs/design.md, section 13) ---------- */
+
+/*
+ * Sections de l'accueil : apparaissent en montant au défilement, sans
+ * JavaScript, là où le navigateur sait lier une animation au défilement.
+ * Ailleurs, ou avec moins de mouvement, elles sont simplement visibles.
+ */
+@supports (animation-timeline: view()) {
+  .landing-reveal {
+    animation: yk-landing-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@keyframes yk-landing-reveal {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

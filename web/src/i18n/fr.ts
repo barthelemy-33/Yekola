@@ -34,6 +34,30 @@ export const fr = {
   'home.pitch': 'Des leçons courtes, des petits quiz, à ton rythme.',
   'home.start': 'Créer un compte',
   'home.login': "J'ai déjà un compte",
+  'home.short.title': 'Des leçons courtes',
+  'home.short.text':
+    'Quelques minutes par jour : une explication, un exemple de code, un petit QCM. Pas de vidéo, peu de données.',
+  'home.feedback.title': 'Corrigé tout de suite',
+  'home.feedback.text':
+    'Chaque réponse du QCM est expliquée aussitôt, et ton code est vérifié automatiquement à la fin de chaque niveau.',
+  'home.offline.title': 'Même sans connexion',
+  'home.offline.text':
+    "Les leçons déjà ouvertes et la suivante se relisent hors ligne, et tu peux écrire ton code. Les QCM et la vérification attendent le retour d'internet.",
+  'home.free.title': 'Gratuit pour commencer',
+  'home.free.text':
+    'Essaie deux leçons sans compte, puis crée ton compte gratuitement pour continuer.',
+  'home.install.title': "Installe l'app",
+  'home.install.text':
+    "Ajoute Yekola à ton écran d'accueil : elle s'ouvre comme une app, sans passer par un store.",
+  'home.install.phone': "Ouvre Yekola sur ton téléphone pour l'installer.",
+  'home.cta.title': 'Prêt à commencer ?',
+  'home.cta.button': 'Essayer une leçon',
+  'home.footer.label': 'Informations',
+  'home.footer.contact': 'Contact',
+  'legal.privacy': 'Confidentialité',
+  'legal.terms': 'Conditions',
+  'legal.updated': 'Mise à jour : {date}',
+  'legal.contact': 'Pour toute question, écris-nous :',
 
   'login.guest_intro': 'Tes leçons d’essai faites sur cet appareil seront ajoutées à ton compte.',
   'login.title': 'Connexion',
