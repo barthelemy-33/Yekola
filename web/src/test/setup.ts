@@ -4,6 +4,7 @@ import { cleanup, configure } from '@testing-library/react'
 import { installMatchMedia, resetMedia } from './media.ts'
 import { resetCsrfToken } from '../lib/api.ts'
 import { resetEffects } from '../lib/motion.ts'
+import { resetAppStatus } from '../lib/app_status.ts'
 
 installMatchMedia()
 
@@ -18,6 +19,7 @@ beforeEach(() => {
   resetMedia()
   resetCsrfToken()
   resetEffects()
+  resetAppStatus()
   document.documentElement.removeAttribute('data-theme')
   // Navigateur en français par défaut (jsdom est en anglais).
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-FR'])

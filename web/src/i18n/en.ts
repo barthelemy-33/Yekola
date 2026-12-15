@@ -14,6 +14,20 @@ export const en: Messages = {
 
   'offline.title': 'No connection',
   'offline.text': 'Check your internet connection, then try again.',
+  'offline.banner': 'Offline',
+  'offline.banner_since': 'Offline · data from {date}',
+  'update.available': 'New version available',
+  'update.reload': 'Reload',
+  'update.outdated_title': 'New version available',
+  'update.outdated_text': 'Reload the app to continue. Your progress is kept.',
+  'install.title': 'Install the app',
+  'install.text':
+    'Open Yekola from your home screen, like an app. Lessons you already opened can be read again even without a connection.',
+  'install.button': 'Install the app',
+  'install.ios': 'On iPhone: tap Share, then “Add to Home Screen”.',
+  'install.done': 'The app is installed on this device.',
+  'install.card_title': 'Install Yekola on your phone',
+  'install.later': 'Later',
 
   'home.guest': 'Continue',
   'home.pitch': 'Short lessons, small quizzes, at your own pace.',
@@ -361,7 +375,8 @@ export const en: Messages = {
   'exercise.hide_preview': 'Hide preview',
   'exercise.check': 'Check',
   'exercise.restart': 'Start over (starter code)',
-  'exercise.send_failed': 'Could not send. Your code is kept: try again.',
+  'exercise.verify_offline':
+    'You are offline: checking needs the internet. Your code is kept on this phone.',
   'exercise.preview': 'Preview',
   'exercise.preview_note': 'The preview is for testing: it does not count for your score.',
   'exercise.preview_title': 'Preview of your page',
@@ -435,6 +450,8 @@ export const en: Messages = {
   'lesson.explain': 'Explain my answer',
   'lesson.hide_explain': 'Hide the explanation',
   'lesson.send_failed': "Your answer wasn't sent. Check your connection, then try again.",
+  'lesson.quiz_offline':
+    'You are offline. The quiz needs the internet to be checked: reconnect, then try again.',
   'lesson.not_enrolled_title': "You're not following this course",
   'lesson.not_enrolled_text': 'Start the course from the catalogue to open its lessons.',
   'lesson.locked_title': 'Lesson locked',

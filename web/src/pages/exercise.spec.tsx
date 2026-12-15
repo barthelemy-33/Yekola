@@ -193,6 +193,23 @@ describe('exercice : correction par le serveur', () => {
     expect(view.state.doc.toString()).toBe('<h1>Bonjour Yekola</h1>')
   })
 
+  test('hors ligne : « Vérifier » ne note rien, message clair, le code est gardé', async () => {
+    const { view } = await openExercise(makeExercise(), makeUser(), {
+      'POST /exercises/9/submit': () => {
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    type(view, '<h1>Bonjour Yekola</h1>')
+    fireEvent.click(screen.getByRole('button', { name: 'Vérifier' }))
+    expect(
+      await screen.findByText(
+        "Tu es hors ligne : la vérification a besoin d'internet. Ton code est gardé sur ce téléphone."
+      )
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('exercise-result')).toBeNull()
+    expect(view.state.doc.toString()).toBe('<h1>Bonjour Yekola</h1>')
+  })
+
   test('erreur du code JS affichée telle que le serveur la donne', async () => {
     const { view } = await openExercise(
       makeExercise({ language: 'js', starterCode: '' }),

@@ -4,11 +4,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { api, ApiError, resetCsrfToken } from './api.ts'
 import { useI18n } from './i18n_context.tsx'
+import { clearOfflineData } from './offline_data.ts'
 import type { Data, User } from './types.ts'
 
 /**
@@ -47,6 +49,8 @@ async function fetchMe(): Promise<User | null> {
     return response.data
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
+      // Le serveur dit que personne n'est connecté : plus de copies à garder
+      await clearOfflineData()
       return null
     }
     throw error
@@ -72,10 +76,17 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
   const [status, setStatus] = useState<Status>(initialStatus)
   const [user, setUser] = useState<User | null>(initialUser ?? null)
   const [loggedOut, setLoggedOut] = useState(false)
+  // Compte précédent : un autre compte sur l'appareil efface les copies hors ligne
+  const previousId = useRef<number | null>(initialUser?.id ?? null)
 
   /** La langue du compte passe avant celle de l'appareil. */
   const applyUser = useCallback(
     (next: User | null) => {
+      const nextId = next?.id ?? null
+      if (previousId.current !== null && previousId.current !== nextId) {
+        void clearOfflineData()
+      }
+      previousId.current = nextId
       setUser(next)
       if (next) {
         setLocale(next.locale)
@@ -144,12 +155,16 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
       }
     }
     resetCsrfToken()
+    await clearOfflineData()
+    previousId.current = null
     setLoggedOut(true)
     setUser(null)
   }, [])
 
   const forget = useCallback((toHome = false) => {
     resetCsrfToken()
+    void clearOfflineData()
+    previousId.current = null
     setLoggedOut(toHome)
     setUser(null)
   }, [])

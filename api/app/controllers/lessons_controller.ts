@@ -15,9 +15,17 @@ export default class LessonsController {
    * avec l'identifiant de la réponse, jamais avec sa position.
    *
    * 401 : visiteur (middleware auth) ; 404 / 403 : voir loadLessonForUser.
+   *
+   * Préchargement (en-tête X-Yekola-Prefetch, la prochaine leçon gardée pour
+   * le hors ligne) : la leçon n'est PAS marquée « déjà ouverte », et un
+   * invité ne reçoit rien (204), pour ne pas consommer ses 2 leçons d'essai.
    */
-  async show({ auth, params, response, i18n }: HttpContext) {
+  async show({ auth, params, request, response, i18n }: HttpContext) {
     const user = auth.getUserOrFail()
+    const prefetch = request.header('x-yekola-prefetch') === '1'
+    if (prefetch && user.isGuest) {
+      return response.noContent()
+    }
     const access = await loadLessonForUser(user, params.id)
     if (access.status !== 'ok') {
       return lessonAccessError(response, i18n, access)
@@ -50,8 +58,10 @@ export default class LessonsController {
       })
     }
 
-    // « Déjà ouverte » pour le chemin du cours.
-    await markLessonOpened(user.id, lesson.id)
+    // « Déjà ouverte » pour le chemin du cours (pas pour un préchargement).
+    if (!prefetch) {
+      await markLessonOpened(user.id, lesson.id)
+    }
 
     return {
       data: {

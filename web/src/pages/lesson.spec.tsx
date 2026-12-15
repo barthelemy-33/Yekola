@@ -478,6 +478,35 @@ describe('lecteur de leçon : QCM', () => {
     expect(screen.getByText('Étape 1 sur 2')).toBeInTheDocument()
   })
 
+  test('hors ligne : le QCM ne démarre pas (corrigé par le serveur), message clair, puis Réessayer', async () => {
+    const lesson = makeLesson()
+    let offline = true
+    quizServer(lesson)
+    const realFetch = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
+      if (input.endsWith('/quiz/start') && offline) {
+        throw new TypeError('Failed to fetch')
+      }
+      return realFetch(input, init)
+    })
+    renderRoutes(routes, '/lecons/3', { user: makeUser() })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Continuer' }))
+    await user.click(screen.getByRole('button', { name: 'Commencer le QCM' }))
+    expect(
+      await screen.findByText(
+        "Tu es hors ligne. Le QCM a besoin d'internet pour être corrigé : reconnecte-toi, puis réessaie."
+      )
+    ).toBeInTheDocument()
+    // L'élève reste sur sa dernière étape, aucune question n'est affichée
+    expect(screen.getByText('Étape 2 sur 2')).toBeInTheDocument()
+    expect(screen.queryByText('Question 1 sur 3')).toBeNull()
+
+    offline = false
+    await user.click(screen.getByRole('button', { name: 'Commencer le QCM' }))
+    expect(await screen.findByText('Question 1 sur 3')).toBeInTheDocument()
+  })
+
   test('réponse perdue (pas de réseau) : message, puis la même réponse est renvoyée', async () => {
     const lesson = makeLesson()
     let fail = true

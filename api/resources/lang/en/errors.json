@@ -20,6 +20,7 @@
     "missingAnswer": "An answer is missing for one of the questions."
   },
   "E_INVALID_CODE": "Invalid or expired code. Check the email and the code, or ask for a new code.",
+  "E_CLIENT_OUTDATED": "A new version of Yekola is available: reload the app to continue.",
   "E_EMAIL_NOT_VERIFIED": "Verify your email address first: type the code you received by email.",
   "E_GOOGLE_DISABLED": "Sign-in with Google is not available right now.",
   "E_GOOGLE_CANCELLED": "Sign-in with Google was cancelled.",

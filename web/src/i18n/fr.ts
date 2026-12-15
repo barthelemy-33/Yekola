@@ -15,6 +15,20 @@ export const fr = {
 
   'offline.title': 'Pas de connexion',
   'offline.text': 'Vérifie ta connexion internet, puis réessaie.',
+  'offline.banner': 'Hors ligne',
+  'offline.banner_since': 'Hors ligne · données du {date}',
+  'update.available': 'Nouvelle version disponible',
+  'update.reload': 'Recharger',
+  'update.outdated_title': 'Nouvelle version disponible',
+  'update.outdated_text': "Recharge l'app pour continuer. Ta progression est gardée.",
+  'install.title': "Installer l'app",
+  'install.text':
+    "Ouvre Yekola depuis ton écran d'accueil, comme une app. Tes leçons déjà ouvertes se relisent même sans connexion.",
+  'install.button': "Installer l'app",
+  'install.ios': "Sur iPhone : touche Partager, puis « Sur l'écran d'accueil ».",
+  'install.done': "L'app est installée sur cet appareil.",
+  'install.card_title': 'Installe Yekola sur ton téléphone',
+  'install.later': 'Plus tard',
 
   'home.guest': 'Continuer',
   'home.pitch': 'Des leçons courtes, des petits quiz, à ton rythme.',
@@ -364,7 +378,8 @@ export const fr = {
   'exercise.hide_preview': 'Masquer l’aperçu',
   'exercise.check': 'Vérifier',
   'exercise.restart': 'Recommencer (code de départ)',
-  'exercise.send_failed': 'Envoi impossible. Ton code est gardé : réessaie.',
+  'exercise.verify_offline':
+    "Tu es hors ligne : la vérification a besoin d'internet. Ton code est gardé sur ce téléphone.",
   'exercise.preview': 'Aperçu',
   'exercise.preview_note': 'L’aperçu sert à tester : il ne compte pas pour la note.',
   'exercise.preview_title': 'Aperçu de ta page',
@@ -438,6 +453,8 @@ export const fr = {
   'lesson.explain': 'Explique ma réponse',
   'lesson.hide_explain': 'Masquer l’explication',
   'lesson.send_failed': 'Ta réponse n’est pas partie. Vérifie ta connexion, puis réessaie.',
+  'lesson.quiz_offline':
+    "Tu es hors ligne. Le QCM a besoin d'internet pour être corrigé : reconnecte-toi, puis réessaie.",
   'lesson.not_enrolled_title': 'Tu ne suis pas ce cours',
   'lesson.not_enrolled_text': 'Commence le cours depuis le catalogue pour ouvrir ses leçons.',
   'lesson.locked_title': 'Leçon verrouillée',

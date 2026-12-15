@@ -6,7 +6,7 @@ import type { ApiClient, ApiRequest, ApiResponse } from '@japa/api-client'
  */
 const ENCRYPTED_COOKIES = ['remember_web', 'google_oauth_state']
 
-type WriteOptions = { csrfToken?: string; ip?: string }
+type WriteOptions = { csrfToken?: string; ip?: string; headers?: Record<string, string> }
 
 export const SESSION_COOKIE = 'yekola_session'
 export const REMEMBER_COOKIE = 'remember_web'
@@ -40,11 +40,18 @@ export class BrowserSession {
   /**
    * `followRedirects: false` pour lire une redirection (Location) au lieu
    * de la suivre, comme les allers-retours avec Google.
+   * `headers` : en-têtes en plus (version du front, préchargement…).
    */
-  async get(url: string, options: { followRedirects?: boolean } = {}) {
+  async get(
+    url: string,
+    options: { followRedirects?: boolean; headers?: Record<string, string> } = {}
+  ) {
     const request = this.#client.get(url).accept('json')
     if (options.followRedirects === false) {
       request.redirects(0)
+    }
+    for (const [name, value] of Object.entries(options.headers ?? {})) {
+      request.header(name, value)
     }
     return this.#send(request)
   }
@@ -92,6 +99,9 @@ export class BrowserSession {
     }
     if (options.ip) {
       request.header('X-Forwarded-For', options.ip)
+    }
+    for (const [name, value] of Object.entries(options.headers ?? {})) {
+      request.header(name, value)
     }
     return this.#send(request)
   }

@@ -12,6 +12,7 @@ import { GoogleSection } from '../components/settings/google_section.tsx'
 import { PasswordSection } from '../components/settings/password_section.tsx'
 import { ProfileSection } from '../components/settings/profile_section.tsx'
 import { SettingsCard } from '../components/settings/settings_card.tsx'
+import { InstallSection } from '../components/install.tsx'
 
 /** État reçu en arrivant ici (retour de Google après « Relier »). */
 export interface SettingsState {
@@ -68,6 +69,7 @@ export default function Settings() {
         <h1 className="text-3xl font-bold">{t('settings.title')}</h1>
         <MobileAccountCards />
         <AppearanceSection />
+        <InstallSection />
       </PageWithPanel>
     )
   }
@@ -77,6 +79,7 @@ export default function Settings() {
       <h1 className="text-3xl font-bold">{t('settings.title')}</h1>
       <ProfileSection user={user} />
       <AppearanceSection />
+      <InstallSection />
       <EmailSection user={{ ...user, email: user.email }} />
       <PasswordSection user={user} />
       <GoogleSection user={user} justLinked={state.googleLinked === true} />

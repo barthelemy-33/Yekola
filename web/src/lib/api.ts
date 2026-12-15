@@ -6,7 +6,13 @@
  *   X-CSRF-TOKEN sur chaque requête qui modifie quelque chose. Si l'API répond
  *   E_BAD_CSRF_TOKEN (session renouvelée), on relit le token et on réessaie une fois.
  * - Les erreurs deviennent des ApiError, avec un code lisible par l'interface.
+ * - Version du front envoyée à chaque requête (X-Yekola-Client) : un front
+ *   trop ancien reçoit 426 E_CLIENT_OUTDATED, l'app propose de recharger.
+ * - Une réponse lue dans une copie (hors ligne, voir offline_rules.ts)
+ *   affiche le bandeau « Hors ligne ».
  */
+import { markOffline, markOnline, markOutdated } from './app_status.ts'
+import { CLIENT_HEADER, CLIENT_VERSION, OFFLINE_HEADER, PREFETCH_HEADER } from './offline_rules.ts'
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
@@ -21,6 +27,7 @@ export interface ApiFieldError {
 export const NETWORK_ERROR = 'E_NETWORK'
 export const BAD_CSRF_ERROR = 'E_BAD_CSRF_TOKEN'
 export const UNKNOWN_ERROR = 'E_UNKNOWN'
+export const CLIENT_OUTDATED_ERROR = 'E_CLIENT_OUTDATED'
 
 export class ApiError extends Error {
   readonly status: number
@@ -81,11 +88,26 @@ function needsCsrf(method: Method): boolean {
   return method !== 'GET'
 }
 
-async function send(method: Method, path: string, body: unknown): Promise<Response> {
-  const headers: Record<string, string> = {
+function baseHeaders(): Record<string, string> {
+  return {
     'Accept': 'application/json',
     'Accept-Language': locale,
+    [CLIENT_HEADER]: String(CLIENT_VERSION),
   }
+}
+
+/** Copie hors ligne ou réponse du serveur : met à jour le bandeau « Hors ligne ». */
+function noteSource(response: Response) {
+  const savedAt = response.headers.get(OFFLINE_HEADER)
+  if (savedAt) {
+    markOffline(savedAt)
+  } else {
+    markOnline()
+  }
+}
+
+async function send(method: Method, path: string, body: unknown): Promise<Response> {
+  const headers = baseHeaders()
   const init: RequestInit = { method, headers, credentials: 'same-origin' }
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json'
@@ -94,11 +116,15 @@ async function send(method: Method, path: string, body: unknown): Promise<Respon
   if (needsCsrf(method)) {
     headers['X-CSRF-TOKEN'] = await getCsrfToken()
   }
+  let response: Response
   try {
-    return await fetch(API_PREFIX + path, init)
+    response = await fetch(API_PREFIX + path, init)
   } catch {
+    markOffline(null)
     throw new ApiError(0, NETWORK_ERROR, 'Network error')
   }
+  noteSource(response)
+  return response
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -114,6 +140,14 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 function toApiError(status: number, payload: unknown): ApiError {
+  const error = readApiError(status, payload)
+  if (error.code === CLIENT_OUTDATED_ERROR) {
+    markOutdated()
+  }
+  return error
+}
+
+function readApiError(status: number, payload: unknown): ApiError {
   let errors: ApiFieldError[] = []
   if (payload && typeof payload === 'object' && 'errors' in payload) {
     const list = (payload as { errors: unknown }).errors
@@ -143,12 +177,14 @@ export async function getCsrfToken(): Promise<string> {
   let response: Response
   try {
     response = await fetch(`${API_PREFIX}/csrf-token`, {
-      headers: { 'Accept': 'application/json', 'Accept-Language': locale },
+      headers: baseHeaders(),
       credentials: 'same-origin',
     })
   } catch {
+    markOffline(null)
     throw new ApiError(0, NETWORK_ERROR, 'Network error')
   }
+  noteSource(response)
   const payload = await readJson(response)
   if (!response.ok) {
     throw toApiError(response.status, payload)
@@ -178,6 +214,22 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
     throw toApiError(response.status, payload)
   }
   return payload as T
+}
+
+/**
+ * Garde une leçon pour le hors ligne, sans la marquer « ouverte » (en-tête de
+ * préchargement). En arrière-plan : une erreur est ignorée, et le bandeau
+ * « Hors ligne » ne bouge pas.
+ */
+export async function prefetch(path: string): Promise<void> {
+  try {
+    await fetch(API_PREFIX + path, {
+      headers: { ...baseHeaders(), [PREFETCH_HEADER]: '1' },
+      credentials: 'same-origin',
+    })
+  } catch {
+    // Pas de réseau : rien à garder
+  }
 }
 
 export const api = {
