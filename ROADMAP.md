@@ -688,6 +688,7 @@ Corrections de sécurité de cette étape :
 - [x] Animations légères en CSS/SVG (cadenas qui s'ouvre en F7, coche et éclat de validation en F4)
 - [ ] Étape « à toi d'essayer » (éditeur libre sans correction)
 - [x] Mode hors ligne pour les leçons déjà chargées (F7, plus la prochaine leçon)
+- [x] Landing v2 : 5 sections avec icônes SVG à nous, rappel « Essayer une leçon », bas de page Confidentialité / Conditions / Contact ; icône sur chaque réponse de l'onboarding
 - [ ] Test sur de vrais téléphones, accessibilité, poids des pages
 
 ## Phase 3 : mise en ligne et premiers utilisateurs
@@ -695,7 +696,8 @@ Corrections de sécurité de cette étape :
 - [ ] Hébergement, nom de domaine, HTTPS, sauvegardes de la base, variables d'environnement, surveillance des erreurs
 - [ ] `npm run audit:prod` avant chaque déploiement (QuickJS en priorité)
 - [ ] Revoir les limites par IP (réseaux partagés : cybercafés, réseaux mobiles) et `trustProxy` derrière le reverse proxy
-- [ ] Page de politique de confidentialité, liée depuis la landing (exigée pour la validation de la connexion Google)
+- [x] Page de politique de confidentialité, liée depuis la landing (exigée pour la validation de la connexion Google) : `/confidentialite` et `/conditions` (landing v2)
+- [ ] Avant la mise en ligne, rendre vrais les points des pages Confidentialité / Conditions qui ne le sont pas encore (hébergeur nommé, HTTPS, sauvegardes de 3 mois au plus, `guests:prune` quotidien, nettoyage des limites par IP, éditeur et adresse de contact)
 - [ ] Tâche planifiée quotidienne `node ace guests:prune` (invités inactifs depuis 30 jours)
 - [ ] Faire les trois cours comme un élève et noter tout ce qui est confus ou faux
 - [ ] 10 à 20 premiers utilisateurs, retours, corrections

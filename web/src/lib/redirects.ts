@@ -17,6 +17,8 @@ export const PATHS = {
   adminStats: '/admin/stats',
   lesson: '/lecons/:id',
   exercise: '/exercices/:id',
+  privacy: '/confidentialite',
+  terms: '/conditions',
 } as const
 
 export function coursePath(slug: string): string {

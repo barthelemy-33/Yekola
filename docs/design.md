@@ -563,3 +563,31 @@ invité ne voit ni XP ni série.
   réponse de l'élève : le front n'affiche que ce que l'API renvoie.
 - Poids visé : moins de 150 Ko (compressé) de JavaScript au premier
   chargement, sans l'éditeur.
+
+## 13. Accueil (landing v2) et pages Confidentialité / Conditions
+
+- **Haut inchangé, visible sans défiler** : logo, titre, « Continuer »
+  (compte invité), « Créer un compte », « J'ai déjà un compte », langue.
+- **5 sections qui défilent**, chacune avec une icône SVG à nous dans un carré
+  arrondi (pas d'illustration) : leçons courtes, corrigé tout de suite, même
+  sans connexion (en disant que le QCM et « Vérifier » attendent internet),
+  gratuit pour commencer (jamais « gratuit pour toujours »), installe l'app
+  (bouton, explication iPhone, « ouvre Yekola sur ton téléphone » sur
+  ordinateur ; section cachée si l'app est déjà installée). Sur grand écran,
+  icône et texte alternent gauche / droite.
+- **Apparition au défilement** en CSS seul (`animation-timeline: view()`),
+  coupée avec moins de mouvement ; sans support, les sections sont visibles.
+- **Rappel en bas** : « Prêt à commencer ? » et « Essayer une leçon » (même
+  action que « Continuer »). Une erreur s'affiche à côté du bouton utilisé.
+- **Bas de page** : Confidentialité, Conditions, Contact (`mailto:` réglé par
+  `VITE_CONTACT_EMAIL` au build, lien caché sans adresse valable).
+- **Pages `/confidentialite` et `/conditions`** : ouvertes à tous, connecté ou
+  non ; textes dans `web/src/pages/legal_texts.ts`, chargés seulement avec ces
+  pages. Chaque phrase doit rester vraie : une nouvelle donnée gardée, un
+  nouveau service ou une durée changée demande de relire ces textes et de
+  changer la date de mise à jour.
+- **Onboarding** : une icône à nous devant chaque réponse (décorative, le nom
+  du bouton reste le libellé). Expérience : 3 barres, autant de pleines que
+  de niveau ; temps par jour : une horloge dont le secteur suit les minutes ;
+  sources : icônes génériques (bulle, pouce, note de musique, lecture, appareil
+  photo, enveloppe…), jamais le logo de la marque.

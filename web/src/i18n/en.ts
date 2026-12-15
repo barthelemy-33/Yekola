@@ -33,6 +33,28 @@ export const en: Messages = {
   'home.pitch': 'Short lessons, small quizzes, at your own pace.',
   'home.start': 'Create an account',
   'home.login': 'I already have an account',
+  'home.short.title': 'Short lessons',
+  'home.short.text':
+    'A few minutes a day: an explanation, a code example, a small quiz. No videos, little data.',
+  'home.feedback.title': 'Corrected right away',
+  'home.feedback.text':
+    'Every quiz answer is explained at once, and your code is checked automatically at the end of each level.',
+  'home.offline.title': 'Even offline',
+  'home.offline.text':
+    'Lessons you already opened, and the next one, can be read offline, and you can write your code. Quizzes and code checks wait for the internet to come back.',
+  'home.free.title': 'Free to start',
+  'home.free.text': 'Try two lessons without an account, then create a free account to continue.',
+  'home.install.title': 'Install the app',
+  'home.install.text': 'Add Yekola to your home screen: it opens like an app, no app store needed.',
+  'home.install.phone': 'Open Yekola on your phone to install it.',
+  'home.cta.title': 'Ready to start?',
+  'home.cta.button': 'Try a lesson',
+  'home.footer.label': 'Information',
+  'home.footer.contact': 'Contact',
+  'legal.privacy': 'Privacy',
+  'legal.terms': 'Terms',
+  'legal.updated': 'Updated: {date}',
+  'legal.contact': 'For any question, write to us:',
 
   'login.guest_intro': 'The trial lessons done on this device will be added to your account.',
   'login.title': 'Log in',

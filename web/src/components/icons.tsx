@@ -5,11 +5,11 @@ import type { ReactNode } from 'react'
  * Elles prennent la couleur du texte (currentColor) et sont décoratives par défaut :
  * le texte à côté donne le sens.
  */
-interface IconProps {
+export interface IconProps {
   className?: string
 }
 
-function Icon({ className = 'size-6', children }: IconProps & { children: ReactNode }) {
+export function Icon({ className = 'size-6', children }: IconProps & { children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"

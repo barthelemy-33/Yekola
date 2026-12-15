@@ -12,6 +12,7 @@ import { Alert } from '../components/alert.tsx'
 import { Button } from '../components/button.tsx'
 import { SkeletonCard } from '../components/skeleton.tsx'
 import { NoConnection } from '../components/no_connection.tsx'
+import { OnboardingIcon } from '../components/onboarding_icons.tsx'
 
 /** Les 4 questions, dans l'ordre. Les valeurs possibles viennent de l'API. */
 export const QUESTIONS = ['goal', 'experience', 'dailyMinutes', 'source'] as const
@@ -125,9 +126,14 @@ export default function Onboarding() {
             type="button"
             aria-pressed={selected}
             onClick={() => setAnswers({ ...answers, [question]: choice })}
-            className={`min-h-12 w-full rounded-xl border-2 px-4 py-3 text-left font-semibold ${style}`}
+            className={`flex min-h-12 w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left font-semibold ${style}`}
           >
-            {label(question, choice)}
+            <OnboardingIcon
+              question={question}
+              choice={choice}
+              className="size-6 shrink-0 text-primary"
+            />
+            <span>{label(question, choice)}</span>
           </button>
         </li>
       )

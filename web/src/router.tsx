@@ -70,6 +70,15 @@ const children: RouteObject[] = [
   },
   // Retour de Google : ouvert à tous (connexion ou liaison d'un compte).
   { path: PATHS.google, lazy: page(() => import('./pages/google_callback.tsx')) },
+  // Confidentialité et Conditions : ouvertes à tous, connecté ou non.
+  {
+    path: PATHS.privacy,
+    lazy: async () => ({ Component: (await import('./pages/legal.tsx')).PrivacyPage }),
+  },
+  {
+    path: PATHS.terms,
+    lazy: async () => ({ Component: (await import('./pages/legal.tsx')).TermsPage }),
+  },
 ]
 
 // Page Démo : en développement seulement, absente du build de production.

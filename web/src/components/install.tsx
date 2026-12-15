@@ -5,7 +5,7 @@ import { Button } from './button.tsx'
 import { SettingsCard } from './settings/settings_card.tsx'
 
 /** Bouton (Android, Chrome) ou explication (iPhone) ; rien si le navigateur ne sait pas. */
-function InstallAction() {
+export function InstallAction() {
   const { t } = useI18n()
   const state = useInstallState()
   if (state === 'available') {
