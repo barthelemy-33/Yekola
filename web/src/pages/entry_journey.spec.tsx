@@ -55,7 +55,10 @@ describe('parcours d’entrée : accueil', () => {
     })
     renderRoutes(routes, '/', { user: null })
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'English' }))
+    // Le choix de langue du haut (le bas de page a aussi le sien)
+    await user.click(
+      within(screen.getByRole('group', { name: 'Langue' })).getByRole('button', { name: 'English' })
+    )
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     await waitFor(() => expect(api.callsTo('POST /guests')).toHaveLength(1))
     expect(api.callsTo('POST /guests')[0]?.body).toEqual({
