@@ -15,6 +15,7 @@ import { SkeletonCard } from '../components/skeleton.tsx'
 import { AppearanceSection } from '../components/settings/appearance_section.tsx'
 import { StreakSettings } from '../components/streak_settings.tsx'
 import { EmptyArt } from '../components/art/state_art.tsx'
+import { UserAvatar } from '../components/avatar/user_avatar.tsx'
 
 /** Cours suivis, avec leur progression. */
 function MyCourses({ user }: { user: User }) {
@@ -95,13 +96,23 @@ export default function Profile() {
       </section>
     )
   } else if (user) {
+    let avatarLabel = t('avatar.create')
+    if (user.avatar) {
+      avatarLabel = t('avatar.edit')
+    }
     account = (
       <>
         {/* La série est détaillée ici : pas de ligne « série » en plus */}
         <MobileAccountCards streak={false} />
-        <div>
-          <p className="text-xl font-bold">{user.fullName}</p>
-          <p className="text-muted">{user.email}</p>
+        <div className="flex items-center gap-4">
+          <UserAvatar user={user} className="size-20" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-xl font-bold">{user.fullName}</p>
+            <p className="truncate text-muted">{user.email}</p>
+            <Link to={PATHS.avatar} className="font-bold text-link underline">
+              {avatarLabel}
+            </Link>
+          </div>
         </div>
       </>
     )

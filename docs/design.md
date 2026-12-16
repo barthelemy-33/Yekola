@@ -663,8 +663,8 @@ teinte « ombre » plus foncée pour le relief) :
 - Le texte n'est jamais écrit dans un dessin : des **barres arrondies** de 6 à
   9 de haut le suggèrent (lignes de code en couleurs, lignes de texte en
   neutre). Un dessin se comprend dans les deux langues.
-- Pas de visage ni de personnage dans les illustrations (les avatars auront
-  leurs propres règles).
+- Pas de visage ni de personnage dans les illustrations. **Exception : les
+  avatars** (section 15), où les visages sont permis.
 - Étoiles à 5 branches jaunes (points, score), coches blanches dans un rond
   vert, flamme orange à cœur jaune (série).
 
@@ -687,3 +687,34 @@ teinte « ombre » plus foncée pour le relief) :
 - Moins de 4 Ko gzip par dessin ; chargé seulement avec sa page.
 - Pièces communes (couleurs, relief, coche, étoile, flamme…) dans
   `web/src/components/art/`.
+
+## 15. Avatars
+
+**Exception au guide des illustrations** : les avatars ont des visages. Le
+reste du style s'applique (formes rondes, aplats, relief décalé vers le bas,
+couleurs de la marque pour les vêtements et les fonds).
+
+- **Calques**, du fond vers l'avant : fond, vêtement, cheveux de derrière,
+  oreilles et tête (ovale pour tous), yeux (avec sourcils, nez, bouche),
+  lunettes, cheveux de devant. Une coiffure a donc deux parties : derrière
+  la tête et sur le front.
+- **Choix** (petite version) : 4 teintes de peau (de très foncée à brun
+  clair), 6 coiffures (courts, afro, tresses perlées, locks, macarons,
+  nattes collées), 3 yeux (ronds, rieurs, grands), lunettes (aucune, rondes,
+  carrées, bleues), 3 vêtements (t-shirt bleu, sweat à capuche vert, chemise
+  en pagne), 6 fonds (ciel, soleil, feuille, mangue, violet, nuit).
+- Cheveux presque noirs (`#1E1612`, ombre `#120C09`) ; détails en jaune
+  (perles, attaches) ou en vert (bande des locks).
+- Les fonds sont fixes, pareils en thème clair et sombre : un avatar se
+  reconnaît partout.
+- **Enregistrement** : une liste de numéros, un par calque, dans l'ordre de
+  `AVATAR_LAYERS` (`api/app/types/avatar.ts` et `web/src/lib/avatar.ts`).
+  Le serveur vérifie chaque numéro. Un nouveau choix s'ajoute **à la fin de
+  son calque**, un nouveau calque à la fin de la liste, jamais ailleurs :
+  les numéros déjà enregistrés gardent leur sens. Un front plus ancien
+  dessine le choix 0 pour un numéro qu'il ne connaît pas.
+- **Sans avatar** : l'initiale du nom, en blanc dans un cercle bleu. Un
+  invité n'a jamais d'avatar.
+- Créateur (`/profil/avatar`) : un grand aperçu, puis une rangée par
+  calque ; chaque choix montre l'avatar avec ce choix, et porte son nom
+  (« Afro », « Lunettes rondes ») pour les lecteurs d'écran.

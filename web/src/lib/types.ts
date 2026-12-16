@@ -23,6 +23,11 @@ export interface User {
   xp: number | null
   /** Série vue aujourd'hui ; null pour un invité. */
   streak: Streak | null
+  /**
+   * Avatar (lib/avatar.ts) ; null : initiale dans un cercle. Toujours null
+   * pour un invité. Absent d'une ancienne copie gardée hors ligne.
+   */
+  avatar?: number[] | null
 }
 
 /** Série de jours (GET /api/auth/me). */
