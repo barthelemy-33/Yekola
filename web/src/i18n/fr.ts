@@ -34,6 +34,9 @@ export const fr = {
   'home.pitch': 'Des leçons courtes, des petits quiz, à ton rythme.',
   'home.start': 'Créer un compte',
   'home.login': "J'ai déjà un compte",
+  'home.hero.title': 'Apprends à coder, pas à pas, même avec un petit forfait.',
+  'home.header.start': 'Commencer',
+  'home.courses.label': 'Les cours',
   'home.short.title': 'Des leçons courtes',
   'home.short.text':
     'Quelques minutes par jour : une explication, un exemple de code, un petit QCM. Pas de vidéo, peu de données.',
@@ -50,8 +53,17 @@ export const fr = {
   'home.install.text':
     "Ajoute Yekola à ton écran d'accueil : elle s'ouvre comme une app, sans passer par un store.",
   'home.install.phone': "Ouvre Yekola sur ton téléphone pour l'installer.",
-  'home.cta.title': 'Prêt à commencer ?',
-  'home.cta.button': 'Essayer une leçon',
+  'home.editor.title': 'Écris du vrai code',
+  'home.editor.text':
+    "Un éditeur dans ton navigateur, même sur téléphone, avec l'aperçu de ta page à côté. Rien à installer.",
+  'home.streak.title': 'Garde le rythme',
+  'home.streak.text':
+    'Gagne des points à chaque leçon, allonge ta série de jours et fixe-toi un objectif : 7, 14 ou 30 jours.',
+  'home.final.title': 'Apprends à coder avec Yekola',
+  'home.final.button': 'Commencer maintenant',
+  'home.footer.courses': 'Les cours',
+  'home.footer.legal': 'Légal',
+  'home.footer.language': 'Langue du site',
   'home.footer.label': 'Informations',
   'home.footer.contact': 'Contact',
   'legal.privacy': 'Confidentialité',

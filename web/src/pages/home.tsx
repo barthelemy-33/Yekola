@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
 import { api, ApiError } from '../lib/api.ts'
 import { useAuth } from '../lib/auth_context.tsx'
@@ -6,67 +6,39 @@ import { useI18n } from '../lib/i18n_context.tsx'
 import { PATHS } from '../lib/redirects.ts'
 import type { Data, User } from '../lib/types.ts'
 import { useSubmit } from '../lib/use_submit.ts'
-import { useInstallState } from '../lib/install.ts'
-import { contactEmail } from '../lib/contact.ts'
-import type { MessageKey } from '../i18n/types.ts'
 import { Alert } from '../components/alert.tsx'
 import { Button, buttonClass } from '../components/button.tsx'
 import { Logo } from '../components/logo.tsx'
 import { LanguageSwitch } from '../components/language_switch.tsx'
-import { InstallAction } from '../components/install.tsx'
-import type { IconProps } from '../components/icons.tsx'
-import {
-  IconFreeStart,
-  IconInstallApp,
-  IconInstantFeedback,
-  IconOfflineReady,
-  IconShortLessons,
-} from '../components/landing_icons.tsx'
+import { CourseBadge } from '../components/course_badge.tsx'
+import { Reveal } from '../components/landing/reveal.tsx'
+import { HeroArt } from '../components/landing/hero_art.tsx'
 import { deviceTimezone } from '../lib/timezone.ts'
 import { takeDeletedNotice } from '../lib/deleted_notice.ts'
 
-interface Feature {
-  id: string
-  Icon: ComponentType<IconProps>
-  title: MessageKey
-  text: MessageKey
-}
+type Place = 'header' | 'top' | 'bottom'
 
-/** Les sections qui défilent sous le haut de l'accueil, dans l'ordre. */
-const FEATURES: Feature[] = [
-  {
-    id: 'short',
-    Icon: IconShortLessons,
-    title: 'home.short.title',
-    text: 'home.short.text',
-  },
-  {
-    id: 'feedback',
-    Icon: IconInstantFeedback,
-    title: 'home.feedback.title',
-    text: 'home.feedback.text',
-  },
-  {
-    id: 'offline',
-    Icon: IconOfflineReady,
-    title: 'home.offline.title',
-    text: 'home.offline.text',
-  },
-  { id: 'free', Icon: IconFreeStart, title: 'home.free.title', text: 'home.free.text' },
-  {
-    id: 'install',
-    Icon: IconInstallApp,
-    title: 'home.install.title',
-    text: 'home.install.text',
-  },
+/** Sous le haut de page : chargé juste après lui (le premier écran reste léger). */
+const LandingRest = lazy(() => import('../components/landing/landing_rest.tsx'))
+
+/** Cours présentés sous le haut de page (badges dessinés pour Yekola). */
+const COURSES = [
+  { icon: 'html', name: 'HTML' },
+  { icon: 'css', name: 'CSS' },
+  { icon: 'js', name: 'JavaScript' },
 ]
 
+/** Gros bouton en relief de l'accueil (même ombre que les nœuds du chemin). */
+const BIG = 'landing-button w-full text-lg uppercase tracking-wide'
+/** Bouton blanc : relief par une bordure du bas plus épaisse. */
+const BIG_SECONDARY = `${BIG} border-b-4`
+
 /**
- * Accueil des visiteurs (parcours d'entrée). En haut, sans défiler : choix de
- * la langue, « Continuer » (compte invité, 2 leçons d'essai), créer un compte
- * ou se connecter. Dessous, des sections qui présentent Yekola, un rappel
- * « Essayer une leçon », puis le bas de page (Confidentialité, Conditions,
- * Contact).
+ * Accueil des visiteurs (parcours d'entrée), docs/design.md section 13 :
+ * en-tête qui reste en haut, haut de page (dessin + titre + « Continuer »,
+ * « J'ai déjà un compte », « Créer un compte », langue), bande des cours,
+ * sections qui alternent dessin et texte, puis la bande de fin avec le bas
+ * de page. Les blocs arrivent au défilement (Reveal).
  *
  * Après « Continuer », la garde de la page envoie l'invité
  * vers l'onboarding, puis le choix d'un cours.
@@ -75,13 +47,12 @@ export default function Home() {
   const { t, locale } = useI18n()
   const { signIn, refresh } = useAuth()
   const { submitting, error, run } = useSubmit()
-  const install = useInstallState()
   // Compte tout juste supprimé : un message, une seule fois
   const [deleted] = useState(takeDeletedNotice)
-  // Bouton utilisé (haut ou bas) : l'erreur s'affiche à côté de lui
-  const [from, setFrom] = useState<'top' | 'bottom'>('top')
+  // Bouton utilisé : l'erreur s'affiche à côté de lui
+  const [from, setFrom] = useState<Place>('top')
 
-  async function continueAsGuest(place: 'top' | 'bottom') {
+  async function continueAsGuest(place: Place) {
     setFrom(place)
     await run(async () => {
       try {
@@ -101,134 +72,97 @@ export default function Home() {
     })
   }
 
-  let topError = null
-  let bottomError = null
-  if (from === 'top') {
-    topError = error
-  } else {
-    bottomError = error
+  /** Erreur affichée seulement à côté du bouton utilisé. */
+  function errorAt(place: Place) {
+    // L'en-tête n'a pas la place : son erreur s'affiche sous « Continuer »
+    if (place === 'top' && (from === 'top' || from === 'header')) {
+      return error
+    }
+    if (place === from) {
+      return error
+    }
+    return null
   }
 
-  const features = []
-  let index = 0
-  for (const feature of FEATURES) {
-    // Déjà installée : rien à proposer
-    if (feature.id === 'install' && install === 'installed') {
-      continue
-    }
-    let action = null
-    if (feature.id === 'install') {
-      action = <InstallAction />
-      if (install === 'unavailable') {
-        action = <p className="text-sm text-muted">{t('home.install.phone')}</p>
-      }
-    }
-    // Grand écran : icône et texte alternent gauche / droite
-    let side = 'md:flex-row'
-    if (index % 2 === 1) {
-      side = 'md:flex-row-reverse'
-    }
-    const titleId = `home-${feature.id}`
-    features.push(
-      <section
-        key={feature.id}
-        aria-labelledby={titleId}
-        data-testid={`feature-${feature.id}`}
-        className={`landing-reveal flex flex-col items-center gap-5 text-center md:gap-10 md:text-left ${side}`}
-      >
-        <div className="grid size-28 shrink-0 place-items-center rounded-3xl bg-surface-2 text-primary md:size-36">
-          <feature.Icon className="size-14 md:size-18" />
-        </div>
-        <div className="flex flex-col items-center gap-3 md:items-start">
-          <h2 id={titleId} className="text-2xl font-bold">
-            {t(feature.title)}
-          </h2>
-          <p className="text-lg text-muted">{t(feature.text)}</p>
-          {action}
-        </div>
-      </section>
-    )
-    index++
-  }
-
-  let contact = null
-  const email = contactEmail()
-  if (email) {
-    contact = (
-      <a href={`mailto:${email}`} className="min-h-11 content-center text-link underline">
-        {t('home.footer.contact')}
-      </a>
+  const courses = []
+  for (const course of COURSES) {
+    courses.push(
+      <li key={course.icon}>
+        <Link
+          to={PATHS.catalogue}
+          className="flex min-h-11 items-center gap-3 rounded-xl px-2 font-bold tracking-wide text-muted uppercase hover:bg-surface-2"
+        >
+          <CourseBadge icon={course.icon} className="size-9" />
+          {course.name}
+        </Link>
+      </li>
     )
   }
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <main className="flex flex-col">
-        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 p-6 text-center">
-          <Logo className="h-20" />
-          <Alert tone="success">{deleted && t('home.account_deleted')}</Alert>
-          <div className="flex flex-col gap-2">
-            <h1 className="text-xl font-normal">{t('app.tagline')}</h1>
-            <p className="text-muted">{t('home.pitch')}</p>
-          </div>
-          <LanguageSwitch />
-          <div className="flex w-full flex-col gap-3">
-            <Button
-              onClick={() => continueAsGuest('top')}
-              loading={submitting && from === 'top'}
-              disabled={submitting}
-              className="w-full"
-            >
-              {t('home.guest')}
-            </Button>
-            <Alert>{topError}</Alert>
-            <Link to={PATHS.signup} className={buttonClass('secondary')}>
-              {t('home.start')}
-            </Link>
-            <Link
-              to={PATHS.login}
-              className="min-h-11 content-center font-bold text-link underline"
-            >
-              {t('home.login')}
-            </Link>
-          </div>
-        </div>
-
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-20 px-6 py-12">{features}</div>
-
-        <section
-          aria-labelledby="home-cta"
-          className="landing-reveal mx-auto flex w-full max-w-md flex-col items-center gap-5 px-6 pt-8 pb-16 text-center"
-        >
-          <h2 id="home-cta" className="text-2xl font-bold">
-            {t('home.cta.title')}
-          </h2>
+      <header className="sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5">
+          <Logo className="h-9" />
           <Button
-            onClick={() => continueAsGuest('bottom')}
+            onClick={() => continueAsGuest('header')}
+            loading={submitting && from === 'header'}
+            disabled={submitting}
+            className="landing-button min-h-10 px-4 text-sm uppercase"
+          >
+            {t('home.header.start')}
+          </Button>
+        </div>
+      </header>
+
+      <main className="flex flex-col">
+        <section className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 px-6 pt-8 pb-14 md:min-h-[calc(100dvh-4rem)] md:flex-row md:gap-12 md:py-12">
+          <Reveal from="zoom" className="w-full max-w-[17rem] md:max-w-none md:flex-1">
+            <HeroArt className="w-full" />
+          </Reveal>
+          <div className="flex w-full max-w-md flex-col items-center gap-6 text-center md:flex-1">
+            <Alert tone="success">{deleted && t('home.account_deleted')}</Alert>
+            <h1 className="text-3xl leading-tight font-extrabold md:text-4xl">
+              {t('home.hero.title')}
+            </h1>
+            <div className="flex w-full flex-col gap-3">
+              <Button
+                onClick={() => continueAsGuest('top')}
+                loading={submitting && from === 'top'}
+                disabled={submitting}
+                className={BIG}
+              >
+                {t('home.guest')}
+              </Button>
+              <Alert>{errorAt('top')}</Alert>
+              <Link to={PATHS.login} className={buttonClass('secondary', BIG_SECONDARY)}>
+                {t('home.login')}
+              </Link>
+              <Link to={PATHS.signup} className={buttonClass('secondary', BIG_SECONDARY)}>
+                {t('home.start')}
+              </Link>
+            </div>
+            <LanguageSwitch />
+          </div>
+        </section>
+
+        <nav aria-label={t('home.courses.label')} className="border-y-2 border-border bg-surface">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 py-4">
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              {courses}
+            </ul>
+          </div>
+        </nav>
+
+        <Suspense fallback={null}>
+          <LandingRest
+            onStart={() => continueAsGuest('bottom')}
             loading={submitting && from === 'bottom'}
             disabled={submitting}
-            className="w-full"
-          >
-            {t('home.cta.button')}
-          </Button>
-          <Alert>{bottomError}</Alert>
-        </section>
+            error={errorAt('bottom')}
+          />
+        </Suspense>
       </main>
-
-      <footer className="mt-auto border-t border-border px-6 py-6">
-        <nav
-          aria-label={t('home.footer.label')}
-          className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm"
-        >
-          <Link to={PATHS.privacy} className="min-h-11 content-center text-link underline">
-            {t('legal.privacy')}
-          </Link>
-          <Link to={PATHS.terms} className="min-h-11 content-center text-link underline">
-            {t('legal.terms')}
-          </Link>
-          {contact}
-        </nav>
-      </footer>
     </div>
   )
 }

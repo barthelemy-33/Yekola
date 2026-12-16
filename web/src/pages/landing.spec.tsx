@@ -9,6 +9,7 @@ import { listenForInstall, resetInstall } from '../lib/install.ts'
 import { contactEmail } from '../lib/contact.ts'
 import { LEGAL } from './legal_texts.ts'
 import { clockSector, OnboardingIcon } from '../components/onboarding_icons.tsx'
+import { Reveal } from '../components/landing/reveal.tsx'
 
 // Comme main.tsx : l'évènement d'installation est écouté dès le départ
 listenForInstall()
@@ -38,65 +39,123 @@ function announceInstall() {
 const FEATURE_TITLES_FR = [
   'Des leçons courtes',
   'Corrigé tout de suite',
+  'Écris du vrai code',
   'Même sans connexion',
+  'Garde le rythme',
   'Gratuit pour commencer',
-  "Installe l'app",
 ]
 
-describe('accueil v2 : sections', () => {
-  test('le haut ne change pas, puis 5 sections avec leur icône, dans l’ordre', () => {
+/** Accueil d'un visiteur, sections du bas chargées. */
+async function openHome() {
+  const result = renderRoutes(routes, '/', { user: null })
+  await screen.findByTestId('feature-free')
+  return result
+}
+
+describe('accueil v3 : haut de page', () => {
+  test('titre, trois boutons, langue, « Commencer » dans l’en-tête', async () => {
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Apprends le numérique, pas à pas.'
+      'Apprends à coder, pas à pas, même avec un petit forfait.'
     )
     expect(screen.getByRole('button', { name: 'Continuer' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Créer un compte' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: "J'ai déjà un compte" })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: "J'ai déjà un compte" })).toHaveAttribute(
+      'href',
+      '/connexion'
+    )
+    expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
+      'href',
+      '/inscription'
+    )
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Commencer' })
+    ).toBeVisible()
+    // Le dessin du haut : décoratif
+    const art = screen.getAllByTestId('landing-art')[0]
+    expect(art?.getAttribute('aria-hidden')).toBe('true')
+  })
 
+  test('bande des cours : HTML, CSS, JavaScript vers le catalogue, sans « Bientôt »', async () => {
+    fakeApi({})
+    await openHome()
+    const strip = screen.getByRole('navigation', { name: 'Les cours' })
+    for (const name of ['HTML', 'CSS', 'JavaScript']) {
+      expect(within(strip).getByRole('link', { name })).toHaveAttribute('href', '/cours')
+    }
+    expect(document.body.textContent).not.toMatch(/Bientôt/)
+  })
+
+  test('« Commencer » de l’en-tête crée un invité ; son erreur s’affiche sous « Continuer »', async () => {
+    const api = fakeApi({
+      'POST /guests': {
+        status: 429,
+        body: apiErrors({ code: 'E_TOO_MANY_REQUESTS', message: 'Trop de tentatives.' }),
+      },
+    })
+    await openHome()
+    await userEvent
+      .setup()
+      .click(within(screen.getByRole('banner')).getByRole('button', { name: 'Commencer' }))
+    expect(await screen.findByText('Trop de tentatives.')).toBeInTheDocument()
+    expect(screen.getAllByText('Trop de tentatives.')).toHaveLength(1)
+    expect(api.callsTo('POST /guests')).toHaveLength(1)
+    // Juste après « Continuer », pas dans la bande de fin
+    const final = screen.getByRole('region', { name: 'Apprends à coder avec Yekola' })
+    expect(within(final).queryByText('Trop de tentatives.')).toBeNull()
+  })
+})
+
+describe('accueil v3 : sections', () => {
+  test('6 sections dessin + texte dans l’ordre, puis l’app, puis la bande de fin', async () => {
+    fakeApi({})
+    await openHome()
     const titles = []
     for (const heading of screen.getAllByRole('heading', { level: 2 })) {
       titles.push(heading.textContent)
     }
-    expect(titles).toEqual([...FEATURE_TITLES_FR, 'Prêt à commencer ?'])
+    expect(titles).toEqual([...FEATURE_TITLES_FR, "Installe l'app", 'Apprends à coder avec Yekola'])
     const drawings = new Set<string>()
-    for (const id of ['short', 'feedback', 'offline', 'free', 'install']) {
+    for (const id of ['short', 'feedback', 'editor', 'offline', 'streak', 'free', 'install']) {
       const section = screen.getByTestId(`feature-${id}`)
-      // Une icône SVG à nous, décorative, différente pour chaque section
-      const svg = section.querySelector('svg')
-      expect(svg, id).not.toBeNull()
-      expect(svg?.getAttribute('aria-hidden')).toBe('true')
-      drawings.add(svg?.innerHTML ?? '')
+      const svg = within(section).getByTestId('landing-art')
+      expect(svg.getAttribute('aria-hidden'), id).toBe('true')
+      drawings.add(svg.innerHTML)
     }
-    expect(drawings.size).toBe(5)
+    // Un dessin différent par section
+    expect(drawings.size).toBe(7)
   })
 
-  test('honnête : hors ligne, le QCM et la vérification attendent internet ; gratuit « pour commencer » seulement', () => {
+  test('honnête : hors ligne, le QCM et la vérification attendent internet ; gratuit « pour commencer » seulement', async () => {
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     expect(screen.getByTestId('feature-offline')).toHaveTextContent(
       "Les QCM et la vérification attendent le retour d'internet."
     )
-    const free = screen.getByTestId('feature-free')
-    expect(free).toHaveTextContent('deux leçons sans compte')
+    expect(screen.getByTestId('feature-free')).toHaveTextContent('deux leçons sans compte')
+    expect(screen.getByTestId('feature-streak')).toHaveTextContent('7, 14 ou 30 jours')
     expect(document.body.textContent).not.toMatch(/toujours|à vie/i)
   })
 
   test('en anglais : les mêmes sections, traduites', async () => {
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
-    await userEvent.setup().click(screen.getByRole('button', { name: 'English' }))
+    await openHome()
+    await userEvent
+      .setup()
+      .click(screen.getAllByRole('button', { name: 'English' })[0] as HTMLElement)
     expect(await screen.findByRole('heading', { name: 'Short lessons' })).toBeInTheDocument()
     for (const name of [
       'Corrected right away',
+      'Write real code',
       'Even offline',
+      'Keep your rhythm',
       'Free to start',
       'Install the app',
+      'Learn to code with Yekola',
     ]) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument()
     }
-    expect(screen.getByRole('button', { name: 'Try a lesson' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute(
       'href',
       '/confidentialite'
@@ -104,45 +163,44 @@ describe('accueil v2 : sections', () => {
   })
 })
 
-describe('accueil v2 : « Installe l’app »', () => {
-  test('le navigateur sait installer : bouton « Installer l’app »', () => {
+describe('accueil v3 : « Installe l’app »', () => {
+  test('le navigateur sait installer : bouton « Installer l’app »', async () => {
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     announceInstall()
     expect(
       within(screen.getByTestId('feature-install')).getByRole('button', { name: "Installer l'app" })
     ).toBeInTheDocument()
   })
 
-  test('iPhone : l’explication « Partager »', () => {
+  test('iPhone : l’explication « Partager »', async () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15'
     )
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     expect(screen.getByTestId('feature-install')).toHaveTextContent('touche Partager')
     vi.restoreAllMocks()
   })
 
-  test('ordinateur sans installation possible : « ouvre Yekola sur ton téléphone »', () => {
+  test('ordinateur sans installation possible : « ouvre Yekola sur ton téléphone »', async () => {
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     const section = screen.getByTestId('feature-install')
     expect(section).toHaveTextContent("Ouvre Yekola sur ton téléphone pour l'installer.")
     expect(within(section).queryByRole('button')).toBeNull()
   })
 
-  test('déjà ouverte en app : la section disparaît', () => {
+  test('déjà ouverte en app : la section disparaît', async () => {
     setMedia('(display-mode: standalone)', true)
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     expect(screen.queryByTestId('feature-install')).toBeNull()
-    expect(screen.getByTestId('feature-free')).toBeInTheDocument()
   })
 })
 
-describe('accueil v2 : rappel en bas', () => {
-  test('« Essayer une leçon » crée un invité, comme « Continuer »', async () => {
+describe('accueil v3 : bande de fin', () => {
+  test('« Commencer maintenant » crée un invité, comme « Continuer »', async () => {
     const api = fakeApi({
       'POST /guests': {
         status: 201,
@@ -150,8 +208,8 @@ describe('accueil v2 : rappel en bas', () => {
       },
       'GET /onboarding': { status: 200, body: { data: { choices: {} } } },
     })
-    const { router } = renderRoutes(routes, '/', { user: null })
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Essayer une leçon' }))
+    const { router } = await openHome()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Commencer maintenant' }))
     await waitFor(() => expect(currentUrl(router)).toBe('/bienvenue'))
     expect(api.callsTo('POST /guests')).toHaveLength(1)
   })
@@ -163,25 +221,27 @@ describe('accueil v2 : rappel en bas', () => {
         body: apiErrors({ code: 'E_TOO_MANY_REQUESTS', message: 'Trop de tentatives.' }),
       },
     })
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Essayer une leçon' }))
-    const cta = screen.getByRole('region', { name: 'Prêt à commencer ?' })
-    expect(await within(cta).findByText('Trop de tentatives.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Commencer maintenant' }))
+    const final = screen.getByRole('region', { name: 'Apprends à coder avec Yekola' })
+    expect(await within(final).findByText('Trop de tentatives.')).toBeInTheDocument()
     expect(screen.getAllByText('Trop de tentatives.')).toHaveLength(1)
 
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
-    await waitFor(() => expect(within(cta).queryByText('Trop de tentatives.')).toBeNull())
+    await waitFor(() => expect(within(final).queryByText('Trop de tentatives.')).toBeNull())
     expect(screen.getAllByText('Trop de tentatives.')).toHaveLength(1)
   })
-})
 
-describe('accueil v2 : bas de page', () => {
-  test('Confidentialité et Conditions ; Contact caché sans adresse réglée', () => {
+  test('bas de page : cours, Confidentialité, Conditions ; Contact caché sans adresse', async () => {
     vi.stubEnv('VITE_CONTACT_EMAIL', '')
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     const footer = screen.getByRole('navigation', { name: 'Informations' })
+    expect(within(footer).getByRole('link', { name: 'Les cours' })).toHaveAttribute(
+      'href',
+      '/cours'
+    )
     expect(within(footer).getByRole('link', { name: 'Confidentialité' })).toHaveAttribute(
       'href',
       '/confidentialite'
@@ -193,14 +253,33 @@ describe('accueil v2 : bas de page', () => {
     expect(within(footer).queryByRole('link', { name: 'Contact' })).toBeNull()
   })
 
-  test('Contact : lien email avec VITE_CONTACT_EMAIL', () => {
+  test('Contact : lien email avec VITE_CONTACT_EMAIL', async () => {
     vi.stubEnv('VITE_CONTACT_EMAIL', 'bonjour@exemple.org')
     fakeApi({})
-    renderRoutes(routes, '/', { user: null })
+    await openHome()
     expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute(
       'href',
       'mailto:bonjour@exemple.org'
     )
+  })
+
+  test('langue du site dans le bas de page : change toute la page', async () => {
+    fakeApi({})
+    await openHome()
+    const footer = screen.getByRole('navigation', { name: 'Informations' })
+    expect(within(footer).getByRole('button', { name: 'Français' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await userEvent.setup().click(within(footer).getByRole('button', { name: 'English' }))
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      'Learn to code, step by step, even on a small data plan.'
+    )
+    expect(
+      within(screen.getByRole('navigation', { name: 'Information' })).getByRole('button', {
+        name: 'English',
+      })
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 
   test('adresse de contact : seulement une adresse valable', () => {
@@ -208,6 +287,85 @@ describe('accueil v2 : bas de page', () => {
     for (const value of [undefined, '', 'bonjour', 'a@b', 'a b@c.d', '@exemple.org', 42]) {
       expect(contactEmail(value), String(value)).toBeNull()
     }
+  })
+})
+
+describe('accueil v3 : arrivée au défilement (Reveal)', () => {
+  /** Faux IntersectionObserver : le test décide quand le bloc entre à l'écran. */
+  function stubObserver() {
+    const callbacks: ((entries: { isIntersecting: boolean }[]) => void)[] = []
+    const disconnect = vi.fn()
+    class FakeObserver {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        callbacks.push(callback)
+      }
+      observe() {}
+      disconnect() {
+        disconnect()
+      }
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    return {
+      enter(isIntersecting: boolean) {
+        act(() => {
+          for (const callback of callbacks) {
+            callback([{ isIntersecting }])
+          }
+        })
+      },
+      disconnect,
+    }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  test('caché jusqu’à l’entrée à l’écran, puis montré une fois pour toutes', () => {
+    const observer = stubObserver()
+    render(
+      <Reveal from="left">
+        <p>Bloc</p>
+      </Reveal>
+    )
+    const block = screen.getByText('Bloc').parentElement as HTMLElement
+    expect(block).toHaveAttribute('data-reveal', 'left')
+    expect(block).toHaveAttribute('data-shown', 'false')
+    observer.enter(false)
+    expect(block).toHaveAttribute('data-shown', 'false')
+    observer.enter(true)
+    expect(block).toHaveAttribute('data-shown', 'true')
+    expect(observer.disconnect).toHaveBeenCalled()
+  })
+
+  test('moins de mouvement (téléphone ou profil) : montré tout de suite', () => {
+    stubObserver()
+    setMedia('(prefers-reduced-motion: reduce)', true)
+    const { unmount } = render(
+      <Reveal>
+        <p>Bloc</p>
+      </Reveal>
+    )
+    expect(screen.getByText('Bloc').parentElement).toHaveAttribute('data-shown', 'true')
+    unmount()
+    setMedia('(prefers-reduced-motion: reduce)', false)
+    localStorage.setItem('yekola-effets', 'reduced')
+    render(
+      <Reveal>
+        <p>Bloc 2</p>
+      </Reveal>
+    )
+    expect(screen.getByText('Bloc 2').parentElement).toHaveAttribute('data-shown', 'true')
+  })
+
+  test('navigateur sans IntersectionObserver : montré tout de suite', () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+    render(
+      <Reveal>
+        <p>Bloc</p>
+      </Reveal>
+    )
+    expect(screen.getByText('Bloc').parentElement).toHaveAttribute('data-shown', 'true')
   })
 })
 

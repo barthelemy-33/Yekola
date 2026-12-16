@@ -689,6 +689,7 @@ Corrections de sécurité de cette étape :
 - [ ] Étape « à toi d'essayer » (éditeur libre sans correction)
 - [x] Mode hors ligne pour les leçons déjà chargées (F7, plus la prochaine leçon)
 - [x] Landing v2 : 5 sections avec icônes SVG à nous, rappel « Essayer une leçon », bas de page Confidentialité / Conditions / Contact ; icône sur chaque réponse de l'onboarding
+- [x] Landing v3 : en-tête qui reste en haut, grands dessins SVG à nous, bande des cours (HTML, CSS, JavaScript), 6 sections dessin + texte (leçons courtes, corrigé tout de suite, vrai code, sans connexion, rythme, gratuit pour commencer), « Installe l'app », bande de fin bleu nuit avec le bas de page en colonnes, animations au défilement
 - [ ] Test sur de vrais téléphones, accessibilité, poids des pages
 
 ## Phase 3 : mise en ligne et premiers utilisateurs
@@ -699,6 +700,7 @@ Corrections de sécurité de cette étape :
 - [x] Page de politique de confidentialité, liée depuis la landing (exigée pour la validation de la connexion Google) : `/confidentialite` et `/conditions` (landing v2)
 - [ ] Avant la mise en ligne, rendre vrais les points des pages Confidentialité / Conditions qui ne le sont pas encore (hébergeur nommé, HTTPS, sauvegardes de 3 mois au plus, `guests:prune` quotidien, éditeur et adresse de contact)
 - [ ] Tâche planifiée qui efface les lignes périmées de la table `rate_limits` (adresses IP des limites anti-abus : la page Confidentialité dit qu'elles ne servent que peu de temps)
+- [ ] Après la mise en ligne : deux sections de plus sur la landing (à choisir à ce moment-là)
 - [ ] Tâche planifiée quotidienne `node ace guests:prune` (invités inactifs depuis 30 jours)
 - [ ] Faire les trois cours comme un élève et noter tout ce qui est confus ou faux
 - [ ] 10 à 20 premiers utilisateurs, retours, corrections

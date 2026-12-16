@@ -564,23 +564,43 @@ invité ne voit ni XP ni série.
 - Poids visé : moins de 150 Ko (compressé) de JavaScript au premier
   chargement, sans l'éditeur.
 
-## 13. Accueil (landing v2) et pages Confidentialité / Conditions
+## 13. Accueil (landing v3) et pages Confidentialité / Conditions
 
-- **Haut inchangé, visible sans défiler** : logo, titre, « Continuer »
-  (compte invité), « Créer un compte », « J'ai déjà un compte », langue.
-- **5 sections qui défilent**, chacune avec une icône SVG à nous dans un carré
-  arrondi (pas d'illustration) : leçons courtes, corrigé tout de suite, même
-  sans connexion (en disant que le QCM et « Vérifier » attendent internet),
-  gratuit pour commencer (jamais « gratuit pour toujours »), installe l'app
-  (bouton, explication iPhone, « ouvre Yekola sur ton téléphone » sur
-  ordinateur ; section cachée si l'app est déjà installée). Sur grand écran,
-  icône et texte alternent gauche / droite.
-- **Apparition au défilement** en CSS seul (`animation-timeline: view()`),
-  coupée avec moins de mouvement ; sans support, les sections sont visibles.
-- **Rappel en bas** : « Prêt à commencer ? » et « Essayer une leçon » (même
-  action que « Continuer »). Une erreur s'affiche à côté du bouton utilisé.
-- **Bas de page** : Confidentialité, Conditions, Contact (`mailto:` réglé par
-  `VITE_CONTACT_EMAIL` au build, lien caché sans adresse valable).
+Inspirée de l'esprit des grandes pages d'accueil d'apps d'apprentissage (gros
+dessins, gros titres, rythme), sans rien copier : pas de personnage, nos
+couleurs, nos phrases, des dessins sur le code.
+
+- **En-tête** qui reste en haut : logo, bouton « Commencer » (compte invité ;
+  son erreur s'affiche sous « Continuer »).
+- **Haut de page** : grand dessin (téléphone qui montre une leçon, tuiles
+  HTML / CSS / JS en relief, coche, flamme, étoiles qui flottent), titre
+  « Apprends à coder, pas à pas, même avec un petit forfait. », trois gros
+  boutons en relief (« Continuer », « J'ai déjà un compte », « Créer un
+  compte »), langue. Sur téléphone : dessin au-dessus, texte dessous.
+- **Bande des cours** : HTML, CSS, JavaScript avec leurs badges, vers le
+  catalogue. Rien sur les cours à venir.
+- **6 sections dessin + texte** qui alternent gauche / droite sur grand
+  écran : leçons courtes, corrigé tout de suite, écris du vrai code, même sans
+  connexion (en disant que le QCM et « Vérifier » attendent internet), garde
+  le rythme, gratuit pour commencer (jamais « gratuit pour toujours »). Titres
+  de 36 à 48 px très gras en bleu (`text-link`).
+- **« Installe l'app »** centrée : bouton, explication iPhone ou « ouvre
+  Yekola sur ton téléphone » ; cachée si l'app est déjà installée.
+- **Bande de fin bleu nuit** (la même dans les deux thèmes), bord du haut
+  arrondi : « Apprends à coder avec Yekola », gros bouton jaune « Commencer
+  maintenant », puis le bas de page en colonnes : Yekola (Les cours, Contact),
+  Légal (Confidentialité, Conditions), Langue du site.
+- **Dessins** : SVG à la main (`web/src/components/landing/`), couleurs de
+  marque fixes ; le cadre des objets (téléphone, fenêtre, chronomètre) suit le
+  thème (`--yk-art-frame`), pour rester visible en sombre. Le dessin du haut
+  est dans le premier chargement ; tout le reste est chargé juste après.
+- **Animations au défilement** (`Reveal`) : les dessins arrivent par le côté,
+  les textes montent, le haut grandit à l'ouverture ; petites formes qui
+  flottent, curseur qui clignote, flamme qui vacille. Rien avec moins de
+  mouvement (téléphone ou profil) ; sans IntersectionObserver, tout est
+  visible.
+- **Contact** : `mailto:` réglé par `VITE_CONTACT_EMAIL` au build, caché sans
+  adresse valable.
 - **Pages `/confidentialite` et `/conditions`** : ouvertes à tous, connecté ou
   non ; textes dans `web/src/pages/legal_texts.ts`, chargés seulement avec ces
   pages. Chaque phrase doit rester vraie : une nouvelle donnée gardée, un
