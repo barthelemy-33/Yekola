@@ -611,3 +611,67 @@ couleurs, nos phrases, des dessins sur le code.
   de niveau ; temps par jour : une horloge dont le secteur suit les minutes ;
   sources : icônes génériques (bulle, pouce, note de musique, lecture, appareil
   photo, enveloppe…), jamais le logo de la marque.
+
+## 14. Illustrations : guide de style
+
+Les grands dessins de l'app (fin de leçon, fin de niveau, écrans vides et
+d'erreur, landing, plus tard avatars et schémas) suivent tous ces règles. Ils
+sont dessinés à la main en SVG pour Yekola : pas de banque d'images, pas
+d'emoji, pas de personnage copié.
+
+**Couleurs** (fixes, les mêmes en clair et en sombre ; chaque couleur a sa
+teinte « ombre » plus foncée pour le relief) :
+
+| Rôle                          | Face      | Ombre     |
+| ----------------------------- | --------- | --------- |
+| Bleu de marque (actions)      | `#1B86EE` | `#1270CC` |
+| Jaune (récompense, étincelle) | `#FFC72C` | `#E0A800` |
+| Vert (réussite, coche)        | `#2BB673` | `#1A7F4B` |
+| Nuit (code, écrans sombres)   | `#12324F` | `#0A2238` |
+| Cours HTML / CSS              | `#E8622C` / `#7C4DDB` | `#B9461A` / `#5B34B0` |
+| Neutres (cartes, lignes)      | blanc, `#E9F1F9`, `#D8E2EC` | `#D8E2EC` |
+
+- Au plus **4 couleurs vives par dessin**, plus les neutres. Le rouge n'est
+  jamais utilisé pour un échec : un échec est dessiné en bleu et neutres
+  (encourager, pas punir).
+- Le **cadre des objets** (téléphone, fenêtre, chronomètre) utilise
+  `--yk-art-frame` / `--yk-art-frame-shadow` : nuit en clair, bleu plus clair
+  en sombre, pour rester visible sur le fond sombre.
+- L'orange `#FF8A3D` est réservé aux petits signaux (hors ligne). **La série
+  est toujours notre étincelle jaune** (la forme de l'icône de série : une
+  grande étoile à 4 branches et une petite), jamais une flamme.
+
+**Formes**
+
+- Tout est arrondi : rayons de 8 à 30 (pour une zone de dessin de 300 à 400
+  de large), ronds, pilules. Pas d'angle vif, pas de dégradé, pas de flou.
+- **Relief** : chaque forme principale a une copie pleine de sa teinte
+  « ombre », décalée vers le bas d'environ 3 % de la hauteur du dessin
+  (comme les nœuds du chemin et les gros boutons).
+- Le texte n'est jamais écrit dans un dessin : des **barres arrondies** de 6 à
+  9 de haut le suggèrent (lignes de code en couleurs, lignes de texte en
+  neutre). Un dessin se comprend dans les deux langues.
+- Pas de visage ni de personnage dans les illustrations (les avatars auront
+  leurs propres règles).
+- Étoiles à 5 branches jaunes (points, score), coches blanches dans un rond
+  vert, étincelles jaunes (série).
+
+**Traits**
+
+- Icônes (zone de 24) : traits de 2, bouts et angles arrondis, couleur du
+  texte (section 8).
+- Dessins : surtout des **aplats sans contour**. Les traits servent aux
+  détails : 3 à 4 d'épaisseur (zone de 300 à 400), bouts et angles arrondis ;
+  bordure de 2,5 à 3 en `#D8E2EC` pour une carte blanche. La coche d'un rond
+  fait environ 22 % de son rayon d'épaisseur.
+
+**Taille, accessibilité, mouvement, poids**
+
+- Zone de dessin d'environ 320 × 240 pour un écran, affichée sur 14 à 20 rem
+  de large au plus ; jamais plus haute que la moitié d'un écran de téléphone.
+- Décoratif (`aria-hidden`) : le texte à côté donne le sens.
+- Mouvement léger (petites pièces qui flottent, entrée qui grandit), coupé
+  avec moins de mouvement : le dessin reste alors entier et immobile.
+- Moins de 4 Ko gzip par dessin ; chargé seulement avec sa page.
+- Pièces communes (couleurs, relief, coche, étoile, étincelle…) dans
+  `web/src/components/art/`.

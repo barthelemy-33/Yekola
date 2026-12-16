@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { C, Art, Floating, Tile, GLYPH_HTML, CheckBadge, Flame, Star } from './art_kit.tsx'
+import { C, Art, Floating, Tile, GLYPH_HTML, CheckBadge, Flame, Star } from '../art/kit.tsx'
 
 /**
  * Leçons courtes : un grand chronomètre (10 minutes en bleu) et trois petites

@@ -10,6 +10,7 @@ import { LanguageSwitch } from '../components/language_switch.tsx'
 import { NoConnection } from '../components/no_connection.tsx'
 import { SkeletonCard } from '../components/skeleton.tsx'
 import { Spinner } from '../components/spinner.tsx'
+import { LessonVictoryArt } from '../components/art/lesson_end_art.tsx'
 import { IconMoon, IconSun } from '../components/icons.tsx'
 
 /**
@@ -113,6 +114,14 @@ export default function Demo() {
         <h1 className="text-2xl font-bold">{t('demo.title')}</h1>
         <Logo className="h-10" />
       </header>
+
+      {/* Illustrations (docs/design.md, section 14), pour valider le style */}
+      <section className="flex flex-col items-center gap-3" data-testid="demo-illustrations">
+        <h2 className="self-start text-lg font-bold">Illustrations</h2>
+        <LessonVictoryArt className="w-full max-w-xs" />
+        <p className="text-6xl font-bold text-success">100 %</p>
+        <p className="text-2xl font-bold">Parfait !</p>
+      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-lg font-bold">

@@ -9,7 +9,7 @@ import {
   CheckBadge,
   Flame,
   Star,
-} from './art_kit.tsx'
+} from '../art/kit.tsx'
 
 /**
  * Haut de page : un téléphone qui montre une leçon (barre de progression,

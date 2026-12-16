@@ -37,10 +37,12 @@ export const C = {
 export function Art({
   viewBox,
   className,
+  testId = 'landing-art',
   children,
 }: {
   viewBox: string
   className?: string
+  testId?: string
   children: ReactNode
 }) {
   return (
@@ -49,7 +51,7 @@ export function Art({
       className={className}
       aria-hidden="true"
       focusable="false"
-      data-testid="landing-art"
+      data-testid={testId}
     >
       {children}
     </svg>
@@ -156,5 +158,22 @@ export function Star({ x, y, size }: { x: number; y: number; size: number }) {
       strokeWidth={2}
       strokeLinejoin="round"
     />
+  )
+}
+
+/** Grande branche et petite branche de notre étincelle (forme de l'icône de série, zone de 24). */
+const SPARK_BIG =
+  'M10 2.5c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z'
+const SPARK_SMALL = 'M18.5 14.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z'
+
+/** Étincelle de série en relief (jaune), jamais une flamme. Coin haut gauche en (x, y). */
+export function Spark({ x, y, scale }: { x: number; y: number; scale: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d={SPARK_BIG} transform="translate(0 1)" fill={C.yellowDark} />
+      <path d={SPARK_SMALL} transform="translate(0 1)" fill={C.yellowDark} />
+      <path d={SPARK_BIG} fill={C.yellow} />
+      <path d={SPARK_SMALL} fill={C.yellow} />
+    </g>
   )
 }
