@@ -27,19 +27,6 @@ export function Icon({ className = 'size-6', children }: IconProps & { children:
   )
 }
 
-/** Pas de connexion : trois ondes barrées. */
-export function IconNoConnection({ className }: IconProps) {
-  return (
-    <Icon className={className}>
-      <path d="M2 8.8a15 15 0 0 1 20 0" />
-      <path d="M5.5 12.4a10 10 0 0 1 13 0" />
-      <path d="M9 16a5 5 0 0 1 6 0" />
-      <circle cx="12" cy="19.5" r="0.8" fill="currentColor" />
-      <path d="M3 3l18 18" />
-    </Icon>
-  )
-}
-
 export function IconSun({ className }: IconProps) {
   return (
     <Icon className={className}>
@@ -209,15 +196,27 @@ export function IconClose({ className }: IconProps) {
 
 /* ---------- Série et XP ---------- */
 
-/** Série de jours : étincelle (une grande, une petite), à nous (pas de flamme). */
-export function IconStreak({ className }: IconProps) {
+/** Flamme de série, à nous : arrondie, une petite langue à gauche, un cœur jaune quand elle est active. */
+export const FLAME_OUTER =
+  'M12 2C14.5 5.5 18.5 8.5 18.5 14A6.5 6.5 0 0 1 5.5 14C5.5 11 7 9 8.6 7.8 8.6 9.6 9.4 10.8 10.6 11.4 10 8 10.6 5 12 2Z'
+export const FLAME_CORE =
+  'M12 11.5C13.6 13.3 15 14.6 15 16.6A3 3 0 0 1 9 16.6C9 14.8 10.4 13.4 12 11.5Z'
+
+export function IconStreak({
+  className,
+  active = true,
+}: IconProps & {
+  /** Série en cours : cœur jaune. Sinon, flamme d'une seule teinte (couleur du texte). */
+  active?: boolean
+}) {
+  let core = <path d={FLAME_CORE} fill="currentColor" stroke="none" opacity="0.35" />
+  if (active) {
+    core = <path d={FLAME_CORE} fill="#FFC72C" stroke="none" />
+  }
   return (
     <Icon className={className}>
-      <path
-        d="M10 2.5c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z"
-        fill="currentColor"
-      />
-      <path d="M18.5 14.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" />
+      <path d={FLAME_OUTER} fill="currentColor" strokeWidth={1.5} data-flame="outer" />
+      {core}
     </Icon>
   )
 }

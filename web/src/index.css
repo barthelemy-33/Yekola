@@ -714,7 +714,7 @@
   }
 }
 
-/* Série qui gagne un jour : l'étincelle grandit en tournant un peu (coupé si moins de mouvement). */
+/* Série qui gagne un jour : la flamme grandit en tournant un peu (coupé si moins de mouvement). */
 .streak-pop {
   animation: yk-streak-pop 0.6s ease-out;
 }
@@ -811,4 +811,33 @@
 }
 .landing-button:active {
   transform: translateY(3px);
+}
+
+/* ---------- Illustrations de l'app (docs/design.md, section 14) ---------- */
+
+/* Médaille qui arrive en grandissant, rayons qui tournent lentement. */
+.art-pop {
+  animation: yk-art-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes yk-art-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.art-spin {
+  animation: yk-art-spin 24s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes yk-art-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

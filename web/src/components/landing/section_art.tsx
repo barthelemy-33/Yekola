@@ -1,5 +1,16 @@
 import type { ReactNode } from 'react'
-import { C, Art, Floating, Tile, GLYPH_HTML, CheckBadge, Flame, Star } from './art_kit.tsx'
+import {
+  C,
+  Art,
+  Floating,
+  Tile,
+  GLYPH_HTML,
+  CheckBadge,
+  Flame,
+  Star,
+  NoWifi,
+  Window,
+} from '../art/kit.tsx'
 
 /**
  * Leçons courtes : un grand chronomètre (10 minutes en bleu) et trois petites
@@ -107,32 +118,6 @@ export function ShortLessonsArt({ className }: { className?: string }) {
   )
 }
 
-/** Fenêtre en relief (cadre qui suit le thème), avec ses trois points. */
-function Window({
-  x,
-  y,
-  width,
-  height,
-  screen,
-}: {
-  x: number
-  y: number
-  width: number
-  height: number
-  screen: string
-}) {
-  return (
-    <g>
-      <rect x={x} y={y + 10} width={width} height={height} rx="18" fill={C.frameDark} />
-      <rect x={x} y={y} width={width} height={height} rx="18" fill={C.frame} />
-      <circle cx={x + 20} cy={y + 18} r="5" fill={C.orange} />
-      <circle cx={x + 36} cy={y + 18} r="5" fill={C.yellow} />
-      <circle cx={x + 52} cy={y + 18} r="5" fill={C.green} />
-      <rect x={x + 10} y={y + 34} width={width - 20} height={height - 44} rx="10" fill={screen} />
-    </g>
-  )
-}
-
 /**
  * Corrigé tout de suite : une fenêtre de code, une grosse coche verte, et une
  * bulle d'explication (une ampoule) à côté de la bonne réponse.
@@ -225,26 +210,6 @@ export function EditorArt({ className }: { className?: string }) {
   )
 }
 
-/** Wifi barré dans un rond (hors ligne). */
-function NoWifi({ x, y }: { x: number; y: number }) {
-  return (
-    <g>
-      <circle cx={x} cy={y + 6} r="34" fill={C.htmlDark} />
-      <circle cx={x} cy={y} r="34" fill={C.orange} />
-      <g
-        transform={`translate(${x - 18} ${y - 18}) scale(1.5)`}
-        fill="none"
-        stroke={C.white}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      >
-        <path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.4a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M3 3l18 18" />
-        <circle cx="12" cy="19.5" r="0.8" fill={C.white} />
-      </g>
-    </g>
-  )
-}
-
 /**
  * Même sans connexion : un téléphone avec le wifi barré, qui garde les cartes
  * de leçons (déjà ouvertes, et la suivante).
@@ -328,7 +293,7 @@ export function StreakArt({ className }: { className?: string }) {
   return (
     <Art viewBox="0 0 380 340" className={className}>
       <g className="landing-flicker">
-        <Flame x={110} y={20} scale={4} />
+        <Flame x={90} y={4} scale={8} />
       </g>
       <Floating delay={0.7}>
         <g>

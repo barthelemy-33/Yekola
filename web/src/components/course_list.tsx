@@ -10,6 +10,7 @@ import { Alert } from './alert.tsx'
 import { Button, buttonClass } from './button.tsx'
 import { CourseBadge } from './course_badge.tsx'
 import { ProgressBar } from './path/progress_card.tsx'
+import { EmptyArt } from './art/state_art.tsx'
 
 /** Cours rangés par catégorie, dans l'ordre du catalogue. */
 export function groupByCategory(courses: CourseSummary[]) {
@@ -123,7 +124,12 @@ function CourseCard({ course }: { course: CourseSummary }) {
 export function CourseList({ courses }: { courses: CourseSummary[] }) {
   const { t } = useI18n()
   if (courses.length === 0) {
-    return <p className="rounded-2xl bg-surface p-5 text-muted">{t('catalogue.empty')}</p>
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-2xl bg-surface p-5 text-center">
+        <EmptyArt className="w-full max-w-40" />
+        <p className="text-muted">{t('catalogue.empty')}</p>
+      </div>
+    )
   }
   const sections = []
   for (const group of groupByCategory(courses)) {

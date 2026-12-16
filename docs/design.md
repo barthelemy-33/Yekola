@@ -500,9 +500,9 @@ serveur (voir ROADMAP) ; le front affiche seulement ce qu'il reçoit. Un
 invité ne voit ni XP ni série.
 
 - **Écran de fin, leçon réussie** : sous le score, « +15 XP » (pierre taillée
-  bleue, le nombre monte comme le score), puis la série avec l'étincelle
-  orange (`--yk-combo`) : « Série : 3 jours de suite ! » si elle vient de
-  gagner un jour (l'étincelle grandit en tournant), sinon « Série : 3 jours,
+  bleue, le nombre monte comme le score), puis la série avec notre flamme
+  orange (`--yk-combo`, cœur jaune) : « Série : 3 jours de suite ! » si elle vient de
+  gagner un jour (la flamme grandit en tournant), sinon « Série : 3 jours,
   journée déjà faite ». Révision du jour déjà comptée : « pas de XP en
   plus ». Objectif atteint ce jour-là : carte « Objectif atteint : 7 jours
   de suite ! » avec « Choisir un nouvel objectif ». Rien après un QCM raté.
@@ -511,13 +511,13 @@ invité ne voit ni XP ni série.
   garder ta série. » ou « Réussis une leçon pour démarrer ta série. » ; XP
   total ; objectif : jauge orange « Objectif : 3 sur 7 jours », « Objectif
   de 7 jours atteint ! », ou le lien « Choisir un objectif de série ».
-  Étincelle grise tant que la série est à 0.
+  Flamme grise (cœur pâle) tant que la série est à 0.
 - **Profil** : « Série et XP » (série en cours, meilleure série, XP gagnés)
   et l'objectif de série : Aucun / 7 / 14 / 30 jours, enregistré par l'API.
   Les liens « Choisir un objectif » mènent à `/profil#objectif`.
 - Après le QCM, le compte est mis à jour avec les valeurs du serveur, sans
   relire `/auth/me`.
-- **Icônes à nous** : étincelle (série, pas de flamme), pierre taillée (XP).
+- **Icônes à nous** : flamme (série, voir section 14), pierre taillée (XP).
 - **Fuseau horaire** de l'appareil envoyé automatiquement à la création de
   l'invité, à l'inscription, à la connexion et au départ vers Google.
 
@@ -611,3 +611,79 @@ couleurs, nos phrases, des dessins sur le code.
   de niveau ; temps par jour : une horloge dont le secteur suit les minutes ;
   sources : icônes génériques (bulle, pouce, note de musique, lecture, appareil
   photo, enveloppe…), jamais le logo de la marque.
+
+## 14. Illustrations : guide de style
+
+Les grands dessins de l'app (fin de leçon, fin de niveau, écrans vides et
+d'erreur, landing, plus tard avatars et schémas) suivent tous ces règles. Ils
+sont dessinés à la main en SVG pour Yekola : pas de banque d'images, pas
+d'emoji, pas de personnage copié.
+
+**Couleurs** (fixes, les mêmes en clair et en sombre ; chaque couleur a sa
+teinte « ombre » plus foncée pour le relief) :
+
+| Rôle                          | Face      | Ombre     |
+| ----------------------------- | --------- | --------- |
+| Bleu de marque (actions)      | `#1B86EE` | `#1270CC` |
+| Jaune (récompense, cœur de la flamme) | `#FFC72C` | `#E0A800` |
+| Orange (flamme de série)      | `#FF8A3D` | `#D9661F` |
+| Vert (réussite, coche)        | `#2BB673` | `#1A7F4B` |
+| Nuit (code, écrans sombres)   | `#12324F` | `#0A2238` |
+| Cours HTML / CSS              | `#E8622C` / `#7C4DDB` | `#B9461A` / `#5B34B0` |
+| Neutres (cartes, lignes)      | blanc, `#E9F1F9`, `#D8E2EC` | `#D8E2EC` |
+
+- Au plus **4 couleurs vives par dessin**, plus les neutres. Le rouge n'est
+  jamais utilisé pour un échec : un échec est dessiné en bleu et neutres
+  (encourager, pas punir). Le score d'une leçon ou d'un exercice raté
+  s'affiche aussi en couleur neutre (texte normal), jamais en rouge ; seules
+  les croix des réponses fausses restent rouges.
+- Le **cadre des objets** (téléphone, fenêtre, chronomètre) utilise
+  `--yk-art-frame` / `--yk-art-frame-shadow` : nuit en clair, bleu plus clair
+  en sombre, pour rester visible sur le fond sombre.
+- L'orange `#FF8A3D` sert à la flamme de série et aux petits signaux (hors
+  ligne).
+- **La série est toujours notre flamme**, la même partout (en-tête, carte de
+  série, réglages, écran de fin, dessins) : une goutte arrondie qui monte en
+  une pointe, avec une petite langue sur la gauche et un bas bien rond ; un
+  cœur jaune en goutte au centre. Orange `#FF8A3D` (ombre `#D9661F`) et cœur
+  jaune `#FFC72C` dans les dessins ; dans l'icône, la flamme prend la couleur
+  de la série (`--yk-combo`) avec son cœur jaune, ou devient grise, cœur
+  pâle, quand la série est à 0. Sa forme est définie une seule fois
+  (`FLAME_OUTER`, `FLAME_CORE` dans `icons.tsx`) et reprise par les dessins.
+  Ce n'est la copie d'aucune autre app : pas de flamme penchée, pas de
+  double pointe en haut.
+
+**Formes**
+
+- Tout est arrondi : rayons de 8 à 30 (pour une zone de dessin de 300 à 400
+  de large), ronds, pilules. Pas d'angle vif, pas de dégradé, pas de flou.
+- **Relief** : chaque forme principale a une copie pleine de sa teinte
+  « ombre », décalée vers le bas d'environ 3 % de la hauteur du dessin
+  (comme les nœuds du chemin et les gros boutons).
+- Le texte n'est jamais écrit dans un dessin : des **barres arrondies** de 6 à
+  9 de haut le suggèrent (lignes de code en couleurs, lignes de texte en
+  neutre). Un dessin se comprend dans les deux langues.
+- Pas de visage ni de personnage dans les illustrations (les avatars auront
+  leurs propres règles).
+- Étoiles à 5 branches jaunes (points, score), coches blanches dans un rond
+  vert, flamme orange à cœur jaune (série).
+
+**Traits**
+
+- Icônes (zone de 24) : traits de 2, bouts et angles arrondis, couleur du
+  texte (section 8).
+- Dessins : surtout des **aplats sans contour**. Les traits servent aux
+  détails : 3 à 4 d'épaisseur (zone de 300 à 400), bouts et angles arrondis ;
+  bordure de 2,5 à 3 en `#D8E2EC` pour une carte blanche. La coche d'un rond
+  fait environ 22 % de son rayon d'épaisseur.
+
+**Taille, accessibilité, mouvement, poids**
+
+- Zone de dessin d'environ 320 × 240 pour un écran, affichée sur 14 à 20 rem
+  de large au plus ; jamais plus haute que la moitié d'un écran de téléphone.
+- Décoratif (`aria-hidden`) : le texte à côté donne le sens.
+- Mouvement léger (petites pièces qui flottent, entrée qui grandit), coupé
+  avec moins de mouvement : le dessin reste alors entier et immobile.
+- Moins de 4 Ko gzip par dessin ; chargé seulement avec sa page.
+- Pièces communes (couleurs, relief, coche, étoile, flamme…) dans
+  `web/src/components/art/`.

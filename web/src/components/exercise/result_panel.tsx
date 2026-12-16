@@ -6,6 +6,8 @@ import { coursePath, exercisePath, lessonPath } from '../../lib/redirects.ts'
 import { Button, buttonClass } from '../button.tsx'
 import { IconCheck, IconClose } from '../icons.tsx'
 import { Confetti, ScoreDigits, useCountUp } from '../lesson/effects.tsx'
+import { LessonRetryArt } from '../art/lesson_end_art.tsx'
+import { LevelUpArt } from '../art/level_up_art.tsx'
 import { RewardsBlock } from '../lesson/rewards_block.tsx'
 
 /**
@@ -26,7 +28,7 @@ export function ResultPanel({
   const { t } = useI18n()
   const shownScore = useCountUp(result.score)
 
-  let tone = 'text-error'
+  let tone = 'text-text'
   let message = t('exercise.failed', { passScore: result.passScore })
   if (result.passed) {
     tone = 'text-success'
@@ -36,6 +38,11 @@ export function ResultPanel({
   let celebration = null
   if (result.passed) {
     celebration = <Confetti />
+  }
+  // Dessin : niveau franchi (terminé ou sauté par test), ou « on recommence » sans rouge
+  let art = <LessonRetryArt className="mx-auto w-full max-w-56" />
+  if (result.passed) {
+    art = <LevelUpArt className="mx-auto w-full max-w-56" />
   }
 
   let skipped = null
@@ -151,6 +158,7 @@ export function ResultPanel({
       data-testid="exercise-result"
     >
       {celebration}
+      {art}
       <div className="flex flex-col items-center gap-2" role="status">
         <p className="sr-only">
           {t('exercise.score_sr', {

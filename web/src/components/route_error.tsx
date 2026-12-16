@@ -4,6 +4,7 @@ import { useI18n } from '../lib/i18n_context.tsx'
 import { hideSplash } from '../lib/splash.ts'
 import { ApiError } from '../lib/api.ts'
 import { NoConnection } from './no_connection.tsx'
+import { ErrorArt } from './art/state_art.tsx'
 import { NotFound } from '../pages/not_found.tsx'
 
 /** Un morceau de l'app n'a pas pu être téléchargé : souvent, le réseau est coupé. */
@@ -32,6 +33,7 @@ export function RouteError() {
 
   let content = (
     <div role="alert" className="flex flex-col items-center gap-3 text-center">
+      <ErrorArt className="w-full max-w-56" />
       <h1 className="text-2xl font-bold">{t('error.title')}</h1>
       <p className="text-muted">{t('error.text')}</p>
       <Link to="/" className="font-semibold text-link underline">
