@@ -634,7 +634,9 @@ teinte « ombre » plus foncée pour le relief) :
 
 - Au plus **4 couleurs vives par dessin**, plus les neutres. Le rouge n'est
   jamais utilisé pour un échec : un échec est dessiné en bleu et neutres
-  (encourager, pas punir).
+  (encourager, pas punir). Le score d'une leçon ou d'un exercice raté
+  s'affiche aussi en couleur neutre (texte normal), jamais en rouge ; seules
+  les croix des réponses fausses restent rouges.
 - Le **cadre des objets** (téléphone, fenêtre, chronomètre) utilise
   `--yk-art-frame` / `--yk-art-frame-shadow` : nuit en clair, bleu plus clair
   en sombre, pour rester visible sur le fond sombre.

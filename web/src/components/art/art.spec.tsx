@@ -118,6 +118,16 @@ describe('illustrations : où elles s’affichent', () => {
     expect(screen.queryByTestId('victory-art')).toBeNull()
   })
 
+  test('échec : score en couleur neutre, jamais en rouge', () => {
+    const { unmount } = renderEnd(result({ passed: false, score: 33, correctCount: 1 }))
+    expect(screen.getByTestId('score')).toHaveClass('text-text')
+    expect(screen.getByTestId('score')).not.toHaveClass('text-error')
+    unmount()
+    renderExerciseResult(false)
+    expect(screen.getByTestId('score')).toHaveClass('text-text')
+    expect(screen.getByTestId('score')).not.toHaveClass('text-error')
+  })
+
   test('page introuvable, pas de connexion : leur dessin', () => {
     renderWithProviders(
       <MemoryRouter>

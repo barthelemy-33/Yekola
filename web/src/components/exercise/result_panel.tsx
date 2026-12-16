@@ -28,7 +28,7 @@ export function ResultPanel({
   const { t } = useI18n()
   const shownScore = useCountUp(result.score)
 
-  let tone = 'text-error'
+  let tone = 'text-text'
   let message = t('exercise.failed', { passScore: result.passScore })
   if (result.passed) {
     tone = 'text-success'

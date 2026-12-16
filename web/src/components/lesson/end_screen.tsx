@@ -118,7 +118,7 @@ export function EndScreen({
   const shownScore = useCountUp(result.score)
 
   let message = t('end.failed', { passScore: result.passScore })
-  let tone = 'text-error'
+  let tone = 'text-text'
   if (result.passed) {
     tone = 'text-success'
     message = t('end.passed')
