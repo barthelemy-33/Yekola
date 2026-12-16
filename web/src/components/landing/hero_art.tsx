@@ -111,7 +111,7 @@ export function HeroArt({ className }: { className?: string }) {
         <CheckBadge x={62} y={248} r={30} />
       </Floating>
       <Floating delay={0.9}>
-        <Flame x={318} y={128} scale={1.15} />
+        <Flame x={314} y={124} scale={2.2} />
       </Floating>
       <Floating delay={2.4}>
         <Star x={92} y={168} size={14} />

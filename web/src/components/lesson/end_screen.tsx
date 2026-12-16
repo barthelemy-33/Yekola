@@ -10,6 +10,7 @@ import { Button, buttonClass } from '../button.tsx'
 import { IconCheck, IconClose } from '../icons.tsx'
 import { Confetti, ScoreDigits, useCountUp } from './effects.tsx'
 import { RewardsBlock } from './rewards_block.tsx'
+import { LessonRetryArt, LessonVictoryArt } from '../art/lesson_end_art.tsx'
 import { InstallCard } from '../install.tsx'
 import { useAuth } from '../../lib/auth_context.tsx'
 import { prefetchNextLesson } from '../../lib/prefetch.ts'
@@ -146,6 +147,11 @@ export function EndScreen({
   if (result.passed) {
     celebration = <Confetti />
   }
+  // Dessin (docs/design.md, section 14) : victoire, ou « on recommence » sans rouge
+  let art = <LessonRetryArt className="mx-auto w-full max-w-56" />
+  if (result.passed) {
+    art = <LessonVictoryArt className="mx-auto w-full max-w-56" />
+  }
 
   let unlocked = null
   if (result.unlocked) {
@@ -245,6 +251,7 @@ export function EndScreen({
   return (
     <div className="flex flex-col gap-6 text-center">
       {celebration}
+      {art}
       <div className="flex flex-col items-center gap-2" role="status">
         <p className="sr-only">{t('end.score_sr', { score: result.score })}</p>
         <p className="text-muted" aria-hidden="true">

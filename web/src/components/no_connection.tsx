@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../lib/i18n_context.tsx'
 import { Button } from './button.tsx'
-import { IconNoConnection } from './icons.tsx'
+import { NoConnectionArt } from './art/state_art.tsx'
 
 /**
  * Bloc « Pas de connexion » avec « Réessayer ».
@@ -27,7 +27,7 @@ export function NoConnection({ onRetry }: { onRetry: () => void | Promise<void> 
       role="alert"
       className="flex flex-col items-center gap-3 rounded-2xl bg-surface p-6 text-center"
     >
-      <IconNoConnection className="size-12 text-muted" />
+      <NoConnectionArt className="w-full max-w-44" />
       <h2 className="text-xl font-bold">{t('offline.title')}</h2>
       <p className="text-muted">{t('offline.text')}</p>
       <Button onClick={handleRetry} loading={retrying}>

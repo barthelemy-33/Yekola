@@ -14,6 +14,7 @@ import { AccountCards, MobileAccountCards, PageWithPanel } from '../components/s
 import { SkeletonCard } from '../components/skeleton.tsx'
 import { AppearanceSection } from '../components/settings/appearance_section.tsx'
 import { StreakSettings } from '../components/streak_settings.tsx'
+import { EmptyArt } from '../components/art/state_art.tsx'
 
 /** Cours suivis, avec leur progression. */
 function MyCourses({ user }: { user: User }) {
@@ -50,12 +51,15 @@ function MyCourses({ user }: { user: User }) {
   }
   if (items.length === 0) {
     return (
-      <p className="text-muted">
-        {t('profile.no_courses')}{' '}
-        <Link to={PATHS.catalogue} className="font-bold text-link underline">
-          {t('path.see_catalogue')}
-        </Link>
-      </p>
+      <div className="flex flex-col items-center gap-2 text-center">
+        <EmptyArt className="w-full max-w-40" />
+        <p className="text-muted">
+          {t('profile.no_courses')}{' '}
+          <Link to={PATHS.catalogue} className="font-bold text-link underline">
+            {t('path.see_catalogue')}
+          </Link>
+        </p>
+      </div>
     )
   }
   return <ul className="flex flex-col gap-3">{items}</ul>

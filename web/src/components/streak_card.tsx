@@ -85,7 +85,7 @@ export function StreakCard({ user }: { user: User }) {
         {t('streak.title')}
       </h2>
       <div className="flex items-center gap-3">
-        <IconStreak className={`size-9 shrink-0 ${iconTone}`} />
+        <IconStreak className={`size-9 shrink-0 ${iconTone}`} active={streak.count > 0} />
         <div className="flex flex-col">
           <p className="text-lg font-bold">
             {t(`streak.in_row_${plural(locale, streak.count)}`, { count: streak.count })}
@@ -121,7 +121,7 @@ export function StreakChip({ user }: { user: User }) {
       aria-label={t('streak.chip_label', { days, xp: user.xp })}
       className="flex items-center gap-2 self-start rounded-full border-2 border-border bg-surface px-4 py-2 font-bold"
     >
-      <IconStreak className={`size-5 ${iconTone}`} />
+      <IconStreak className={`size-5 ${iconTone}`} active={streak.count > 0} />
       <span aria-hidden="true">{t('streak.chip', { days, xp: user.xp })}</span>
     </Link>
   )

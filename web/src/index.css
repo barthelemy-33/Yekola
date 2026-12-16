@@ -714,7 +714,7 @@
   }
 }
 
-/* Série qui gagne un jour : l'étincelle grandit en tournant un peu (coupé si moins de mouvement). */
+/* Série qui gagne un jour : la flamme grandit en tournant un peu (coupé si moins de mouvement). */
 .streak-pop {
   animation: yk-streak-pop 0.6s ease-out;
 }

@@ -500,9 +500,9 @@ serveur (voir ROADMAP) ; le front affiche seulement ce qu'il reçoit. Un
 invité ne voit ni XP ni série.
 
 - **Écran de fin, leçon réussie** : sous le score, « +15 XP » (pierre taillée
-  bleue, le nombre monte comme le score), puis la série avec l'étincelle
-  orange (`--yk-combo`) : « Série : 3 jours de suite ! » si elle vient de
-  gagner un jour (l'étincelle grandit en tournant), sinon « Série : 3 jours,
+  bleue, le nombre monte comme le score), puis la série avec notre flamme
+  orange (`--yk-combo`, cœur jaune) : « Série : 3 jours de suite ! » si elle vient de
+  gagner un jour (la flamme grandit en tournant), sinon « Série : 3 jours,
   journée déjà faite ». Révision du jour déjà comptée : « pas de XP en
   plus ». Objectif atteint ce jour-là : carte « Objectif atteint : 7 jours
   de suite ! » avec « Choisir un nouvel objectif ». Rien après un QCM raté.
@@ -511,13 +511,13 @@ invité ne voit ni XP ni série.
   garder ta série. » ou « Réussis une leçon pour démarrer ta série. » ; XP
   total ; objectif : jauge orange « Objectif : 3 sur 7 jours », « Objectif
   de 7 jours atteint ! », ou le lien « Choisir un objectif de série ».
-  Étincelle grise tant que la série est à 0.
+  Flamme grise (cœur pâle) tant que la série est à 0.
 - **Profil** : « Série et XP » (série en cours, meilleure série, XP gagnés)
   et l'objectif de série : Aucun / 7 / 14 / 30 jours, enregistré par l'API.
   Les liens « Choisir un objectif » mènent à `/profil#objectif`.
 - Après le QCM, le compte est mis à jour avec les valeurs du serveur, sans
   relire `/auth/me`.
-- **Icônes à nous** : étincelle (série, pas de flamme), pierre taillée (XP).
+- **Icônes à nous** : flamme (série, voir section 14), pierre taillée (XP).
 - **Fuseau horaire** de l'appareil envoyé automatiquement à la création de
   l'invité, à l'inscription, à la connexion et au départ vers Google.
 
@@ -625,7 +625,8 @@ teinte « ombre » plus foncée pour le relief) :
 | Rôle                          | Face      | Ombre     |
 | ----------------------------- | --------- | --------- |
 | Bleu de marque (actions)      | `#1B86EE` | `#1270CC` |
-| Jaune (récompense, étincelle) | `#FFC72C` | `#E0A800` |
+| Jaune (récompense, cœur de la flamme) | `#FFC72C` | `#E0A800` |
+| Orange (flamme de série)      | `#FF8A3D` | `#D9661F` |
 | Vert (réussite, coche)        | `#2BB673` | `#1A7F4B` |
 | Nuit (code, écrans sombres)   | `#12324F` | `#0A2238` |
 | Cours HTML / CSS              | `#E8622C` / `#7C4DDB` | `#B9461A` / `#5B34B0` |
@@ -637,9 +638,18 @@ teinte « ombre » plus foncée pour le relief) :
 - Le **cadre des objets** (téléphone, fenêtre, chronomètre) utilise
   `--yk-art-frame` / `--yk-art-frame-shadow` : nuit en clair, bleu plus clair
   en sombre, pour rester visible sur le fond sombre.
-- L'orange `#FF8A3D` est réservé aux petits signaux (hors ligne). **La série
-  est toujours notre étincelle jaune** (la forme de l'icône de série : une
-  grande étoile à 4 branches et une petite), jamais une flamme.
+- L'orange `#FF8A3D` sert à la flamme de série et aux petits signaux (hors
+  ligne).
+- **La série est toujours notre flamme**, la même partout (en-tête, carte de
+  série, réglages, écran de fin, dessins) : une goutte arrondie qui monte en
+  une pointe, avec une petite langue sur la gauche et un bas bien rond ; un
+  cœur jaune en goutte au centre. Orange `#FF8A3D` (ombre `#D9661F`) et cœur
+  jaune `#FFC72C` dans les dessins ; dans l'icône, la flamme prend la couleur
+  de la série (`--yk-combo`) avec son cœur jaune, ou devient grise, cœur
+  pâle, quand la série est à 0. Sa forme est définie une seule fois
+  (`FLAME_OUTER`, `FLAME_CORE` dans `icons.tsx`) et reprise par les dessins.
+  Ce n'est la copie d'aucune autre app : pas de flamme penchée, pas de
+  double pointe en haut.
 
 **Formes**
 
@@ -654,7 +664,7 @@ teinte « ombre » plus foncée pour le relief) :
 - Pas de visage ni de personnage dans les illustrations (les avatars auront
   leurs propres règles).
 - Étoiles à 5 branches jaunes (points, score), coches blanches dans un rond
-  vert, étincelles jaunes (série).
+  vert, flamme orange à cœur jaune (série).
 
 **Traits**
 
@@ -673,5 +683,5 @@ teinte « ombre » plus foncée pour le relief) :
 - Mouvement léger (petites pièces qui flottent, entrée qui grandit), coupé
   avec moins de mouvement : le dessin reste alors entier et immobile.
 - Moins de 4 Ko gzip par dessin ; chargé seulement avec sa page.
-- Pièces communes (couleurs, relief, coche, étoile, étincelle…) dans
+- Pièces communes (couleurs, relief, coche, étoile, flamme…) dans
   `web/src/components/art/`.
