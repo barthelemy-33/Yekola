@@ -18,6 +18,10 @@ export const AVATAR_LAYERS = [
   { name: 'glasses', choices: 4 },
   { name: 'clothes', choices: 3 },
   { name: 'background', choices: 6 },
+  // Ajoutées après les 6 premières : un avatar plus ancien les reçoit à 0
+  { name: 'hairColor', choices: 8 },
+  { name: 'glassesColor', choices: 7 },
+  { name: 'clothesColor', choices: 8 },
 ] as const
 
 /** Nombre de couches que le plus ancien front encore accepté envoie. */

@@ -1,7 +1,7 @@
 import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
-import { AVATAR_LAYERS, isValidAvatar } from '#types/avatar'
+import { AVATAR_LAYERS, AVATAR_MIN_LAYERS, isValidAvatar } from '#types/avatar'
 import { BrowserSession } from '#tests/helpers/browser_session'
 import { createUser, isolateEachTest, login } from '#tests/helpers/auth'
 import { startGuest } from '#tests/helpers/guests'
@@ -70,6 +70,26 @@ test.group('Compte | avatar', (group) => {
 
     const user = await User.findByOrFail('email', 'awa@yekola.dev')
     assert.isNull(user.avatar)
+  })
+
+  test('ancienne app : 6 numéros (sans les couleurs) toujours acceptés', async ({
+    client,
+    assert,
+  }) => {
+    assert.isAbove(AVATAR_LAYERS.length, AVATAR_MIN_LAYERS)
+    await createUser()
+    const browser = new BrowserSession(client)
+    await login(browser)
+
+    const old = lastChoices().slice(0, AVATAR_MIN_LAYERS)
+    const response = await browser.put('/api/account/avatar', { avatar: old })
+
+    response.assertStatus(200)
+    assert.deepEqual(response.body().data.avatar, old)
+    const tooShort = await browser.put('/api/account/avatar', {
+      avatar: old.slice(0, AVATAR_MIN_LAYERS - 1),
+    })
+    tooShort.assertStatus(422)
   })
 
   test('chaque couche a sa propre limite', ({ assert }) => {

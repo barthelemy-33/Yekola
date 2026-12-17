@@ -15,12 +15,13 @@ vi.setConfig({ testTimeout: 15_000 })
 
 describe('avatar : numéros et dessin', () => {
   test('numéro inconnu ou couche absente : choix 0 ; numéro connu gardé', () => {
-    expect(normalizeAvatar([3, 5, 2, 3, 2, 5])).toEqual([3, 5, 2, 3, 2, 5])
+    expect(normalizeAvatar([3, 5, 2, 3, 2, 5, 7, 6, 7])).toEqual([3, 5, 2, 3, 2, 5, 7, 6, 7])
     // Choix ajouté plus tard par le serveur, négatif, décimal : 0
-    expect(normalizeAvatar([4, 6, -1, 1.5, 2, 5])).toEqual([0, 0, 0, 0, 2, 5])
-    // Ancien avatar sans les dernières couches
-    expect(normalizeAvatar([1, 2])).toEqual([1, 2, 0, 0, 0, 0])
-    expect(normalizeAvatar([1, 1, 1, 1, 1, 1, 1])).toHaveLength(AVATAR_LAYERS.length)
+    expect(normalizeAvatar([4, 6, -1, 1.5, 2, 5, 8, 7, 8])).toEqual([0, 0, 0, 0, 2, 5, 0, 0, 0])
+    // Avatar enregistré avant les couches de couleur : couleurs à 0
+    expect(normalizeAvatar([1, 2, 1, 1, 1, 1])).toEqual([1, 2, 1, 1, 1, 1, 0, 0, 0])
+    expect(normalizeAvatar([1, 2])).toEqual([1, 2, 0, 0, 0, 0, 0, 0, 0])
+    expect(normalizeAvatar([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])).toHaveLength(AVATAR_LAYERS.length)
   })
 
   test('initiale : première lettre en majuscule, vide sans nom', () => {
@@ -30,7 +31,7 @@ describe('avatar : numéros et dessin', () => {
   })
 
   test('chaque choix de chaque couche change le dessin', () => {
-    const base = [0, 0, 0, 0, 0, 0]
+    const base = [0, 0, 0, 0, 0, 0, 0, 0, 0]
     const { container, unmount } = render(<AvatarArt avatar={base} />)
     const first = container.innerHTML.replace(/_r_[a-z0-9]+_/g, 'id')
     unmount()
@@ -45,6 +46,39 @@ describe('avatar : numéros et dessin', () => {
         view.unmount()
       }
       index += 1
+    }
+  })
+
+  test('couleurs : posées sur le dessin ; pagne jaune : ronds blancs', () => {
+    const { container, unmount } = render(<AvatarArt avatar={[0, 1, 0, 1, 2, 0, 4, 1, 3]} />)
+    const svg = container.querySelector('svg') as SVGElement
+    expect(svg.style.getPropertyValue('--yk-avatar-hair')).toBe('#C99A3E')
+    expect(svg.style.getPropertyValue('--yk-avatar-glasses')).toBe('#1B86EE')
+    expect(svg.style.getPropertyValue('--yk-avatar-cloth')).toBe('#FFC72C')
+    expect(svg.style.getPropertyValue('--yk-avatar-cloth-dots')).toBe('#FFFFFF')
+    unmount()
+    const other = render(<AvatarArt avatar={[0, 1, 0, 1, 2, 0, 0, 0, 2]} />)
+    const svg2 = other.container.querySelector('svg') as SVGElement
+    expect(svg2.style.getPropertyValue('--yk-avatar-hair')).toBe('#1E1612')
+    expect(svg2.style.getPropertyValue('--yk-avatar-cloth-dots')).toBe('#FFC72C')
+  })
+
+  test('chaque monture et chaque vêtement prennent la couleur choisie', () => {
+    for (const glasses of [1, 2, 3]) {
+      const view = render(<AvatarArt avatar={[0, 0, 0, glasses, 0, 0, 0, 0, 0]} />)
+      expect(
+        view.container.querySelector('g[stroke="var(--yk-avatar-glasses)"]'),
+        `lunettes ${glasses}`
+      ).not.toBeNull()
+      view.unmount()
+    }
+    for (const clothes of [0, 1, 2]) {
+      const view = render(<AvatarArt avatar={[0, 0, 0, 0, clothes, 0, 0, 0, 0]} />)
+      expect(
+        view.container.querySelector('path[fill="var(--yk-avatar-cloth)"]'),
+        `vêtement ${clothes}`
+      ).not.toBeNull()
+      view.unmount()
     }
   })
 
@@ -142,7 +176,17 @@ describe('avatar : créateur', () => {
     fireEvent.keyDown(tabs[0] as HTMLElement, { key: 'ArrowRight' })
     expect(screen.getByRole('tab', { name: 'Coiffure' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Coiffure' })).toHaveFocus()
-    expect(within(screen.getByRole('tabpanel')).getAllByRole('button')).toHaveLength(6)
+    // Coiffure : 8 couleurs, puis 6 formes
+    const hair = screen.getByRole('tabpanel')
+    expect(within(hair).getByRole('region', { name: 'Couleur des cheveux' })).toBeInTheDocument()
+    expect(
+      within(within(hair).getByRole('region', { name: 'Couleur des cheveux' })).getAllByRole(
+        'button'
+      )
+    ).toHaveLength(8)
+    expect(
+      within(within(hair).getByRole('region', { name: 'Coiffure' })).getAllByRole('button')
+    ).toHaveLength(6)
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Coiffure' }), { key: 'ArrowLeft' })
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Peau' }), { key: 'ArrowLeft' })
     expect(screen.getByRole('tab', { name: 'Fond' })).toHaveAttribute('aria-selected', 'true')
@@ -170,7 +214,7 @@ describe('avatar : créateur', () => {
   })
 
   test('choisir puis « Terminé » : la liste de numéros part au serveur', async () => {
-    const saved = [2, 1, 0, 1, 2, 5]
+    const saved = [2, 1, 0, 1, 2, 5, 4, 1, 6]
     const api = fakeApi({
       'GET /courses': COURSES,
       'PUT /account/avatar': () => ({ status: 200, body: { data: makeUser({ avatar: saved }) } }),
@@ -196,6 +240,9 @@ describe('avatar : créateur', () => {
     fireEvent.click(within(openTab('Lunettes')).getByRole('button', { name: 'Lunettes rondes' }))
     fireEvent.click(within(openTab('Vêtement')).getByRole('button', { name: 'Chemise en pagne' }))
     fireEvent.click(within(openTab('Fond')).getByRole('button', { name: 'Fond nuit' }))
+    fireEvent.click(within(openTab('Coiffure')).getByRole('button', { name: 'Cheveux blonds' }))
+    fireEvent.click(within(openTab('Lunettes')).getByRole('button', { name: 'Monture bleue' }))
+    fireEvent.click(within(openTab('Vêtement')).getByRole('button', { name: 'Vêtement bleu nuit' }))
     fireEvent.click(screen.getByRole('button', { name: 'Terminé' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/profil'), { timeout: 5000 })

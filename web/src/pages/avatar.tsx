@@ -5,7 +5,14 @@ import { useAuth } from '../lib/auth_context.tsx'
 import { useI18n } from '../lib/i18n_context.tsx'
 import type { MessageKey } from '../i18n/types.ts'
 import type { Data, User } from '../lib/types.ts'
-import { AVATAR_LAYERS, defaultAvatar, normalizeAvatar, type AvatarLayer } from '../lib/avatar.ts'
+import {
+  AVATAR_LAYERS,
+  AVATAR_TABS,
+  defaultAvatar,
+  layerIndex,
+  normalizeAvatar,
+  type AvatarLayer,
+} from '../lib/avatar.ts'
 import { PATHS } from '../lib/redirects.ts'
 import { useSubmit } from '../lib/use_submit.ts'
 import { Alert } from '../components/alert.tsx'
@@ -97,9 +104,9 @@ export default function AvatarPage() {
   function handleTabKey(event: KeyboardEvent) {
     let next: number
     if (event.key === 'ArrowRight') {
-      next = (tab + 1) % AVATAR_LAYERS.length
+      next = (tab + 1) % AVATAR_TABS.length
     } else if (event.key === 'ArrowLeft') {
-      next = (tab - 1 + AVATAR_LAYERS.length) % AVATAR_LAYERS.length
+      next = (tab - 1 + AVATAR_TABS.length) % AVATAR_TABS.length
     } else {
       return
     }
@@ -110,7 +117,7 @@ export default function AvatarPage() {
 
   const tabs = []
   let index = 0
-  for (const known of AVATAR_LAYERS) {
+  for (const known of AVATAR_TABS) {
     const position = index
     const selected = position === tab
     let tone = 'border-transparent text-muted'
@@ -141,26 +148,44 @@ export default function AvatarPage() {
     index += 1
   }
 
-  const current = AVATAR_LAYERS[tab] ?? AVATAR_LAYERS[0]
-  const choices = []
-  for (let choice = 0; choice < current.choices; choice++) {
-    const preview = withChoice(avatar, tab, choice)
-    choices.push(
-      <li key={choice}>
-        <ChoiceButton
-          layer={current.name}
-          choice={choice}
-          label={t(`avatar.${current.name}_${choice}` as MessageKey)}
-          chosen={avatar[tab] === choice}
-          preview={preview}
-          onPick={() => setAvatar(preview)}
-        />
-      </li>
+  // Onglet ouvert : une section par couche (la couleur d'abord, puis la forme)
+  const current = AVATAR_TABS[tab] ?? AVATAR_TABS[0]
+  const sections = []
+  for (const layer of current?.layers ?? []) {
+    const position = layerIndex(layer)
+    const count = AVATAR_LAYERS[position]?.choices ?? 0
+    const choices = []
+    for (let choice = 0; choice < count; choice++) {
+      const preview = withChoice(avatar, position, choice)
+      choices.push(
+        <li key={choice}>
+          <ChoiceButton
+            layer={layer}
+            choice={choice}
+            label={t(`avatar.${layer}_${choice}` as MessageKey)}
+            chosen={avatar[position] === choice}
+            preview={preview}
+            onPick={() => setAvatar(preview)}
+          />
+        </li>
+      )
+    }
+    let grid = 'grid grid-cols-3 gap-3'
+    if (swatchOf(layer, 0)) {
+      grid = 'flex flex-wrap gap-3'
+    }
+    sections.push(
+      <section
+        key={layer}
+        aria-labelledby={`avatar-layer-${layer}`}
+        className="flex flex-col gap-3"
+      >
+        <h2 id={`avatar-layer-${layer}`} className="text-lg font-bold">
+          {t(`avatar.layer_${layer}` as MessageKey)}
+        </h2>
+        <ul className={grid}>{choices}</ul>
+      </section>
     )
-  }
-  let grid = 'grid grid-cols-3 gap-3'
-  if (swatchOf(current.name, 0)) {
-    grid = 'flex flex-wrap gap-3'
   }
 
   let done = <>{t('avatar.done')}</>
@@ -202,15 +227,14 @@ export default function AvatarPage() {
           >
             {tabs}
           </div>
-          <section
+          <div
             id="avatar-panel"
             role="tabpanel"
             aria-labelledby={`avatar-tab-${tab}`}
-            className="flex flex-col gap-3 p-4"
+            className="flex flex-col gap-6 p-4"
           >
-            <h2 className="text-lg font-bold">{t(`avatar.layer_${current.name}` as MessageKey)}</h2>
-            <ul className={grid}>{choices}</ul>
-          </section>
+            {sections}
+          </div>
         </div>
       </div>
     </div>

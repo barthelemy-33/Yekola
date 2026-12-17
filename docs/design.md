@@ -701,10 +701,18 @@ couleurs de la marque pour les vêtements et les fonds).
 - **Choix** (petite version) : 4 teintes de peau (de très foncée à brun
   clair), 6 coiffures (courts, afro, tresses perlées, locks, macarons,
   nattes collées), 3 yeux (ronds, rieurs, grands), lunettes (aucune, rondes,
-  carrées, bleues), 3 vêtements (t-shirt bleu, sweat à capuche vert, chemise
-  en pagne), 6 fonds (ciel, soleil, feuille, mangue, violet, nuit).
-- Cheveux presque noirs (`#1E1612`, ombre `#120C09`) ; détails en jaune
-  (perles, attaches) ou en vert (bande des locks).
+  carrées, épaisses), 3 vêtements (t-shirt, sweat à capuche, chemise en
+  pagne), 6 fonds (ciel, soleil, feuille, mangue, violet, nuit).
+- **Couleurs**, en couches à part (ajoutées à la fin de la liste) :
+  8 couleurs de cheveux (noir par défaut, brun, châtain, auburn, blond,
+  gris, bleu, violet), 7 couleurs de monture (noir par défaut, bleu, vert,
+  jaune, orange, violet, rose), 8 couleurs de vêtement (bleu par défaut,
+  vert, orange, jaune, violet, rose, bleu nuit, gris). Chaque couleur a sa
+  teinte d'ombre pour le relief. Elles passent au dessin par des variables
+  CSS (`--yk-avatar-hair`…). Sur un pagne jaune, les ronds passent en blanc.
+  Détails fixes : perles et attaches jaunes, bande verte des locks.
+- Dans le créateur, l'onglet d'un calque montre sa couleur d'abord, puis
+  ses formes (Coiffure : couleur des cheveux, puis coiffures).
 - Les fonds sont fixes, pareils en thème clair et sombre : un avatar se
   reconnaît partout.
 - **Enregistrement** : une liste de numéros, un par calque, dans l'ordre de

@@ -14,9 +14,38 @@ export const AVATAR_LAYERS = [
   { name: 'glasses', choices: 4 },
   { name: 'clothes', choices: 3 },
   { name: 'background', choices: 6 },
+  // Ajoutées après les 6 premières : un avatar plus ancien les reçoit à 0
+  { name: 'hairColor', choices: 8 },
+  { name: 'glassesColor', choices: 7 },
+  { name: 'clothesColor', choices: 8 },
 ] as const
 
 export type AvatarLayer = (typeof AVATAR_LAYERS)[number]['name']
+
+/**
+ * Onglets du créateur : chaque onglet regroupe sa couleur (en premier) et
+ * sa forme.
+ */
+export const AVATAR_TABS: { name: AvatarLayer; layers: AvatarLayer[] }[] = [
+  { name: 'skin', layers: ['skin'] },
+  { name: 'hair', layers: ['hairColor', 'hair'] },
+  { name: 'eyes', layers: ['eyes'] },
+  { name: 'glasses', layers: ['glassesColor', 'glasses'] },
+  { name: 'clothes', layers: ['clothesColor', 'clothes'] },
+  { name: 'background', layers: ['background'] },
+]
+
+/** Position d'une couche dans la liste de numéros. */
+export function layerIndex(layer: AvatarLayer): number {
+  let index = 0
+  for (const known of AVATAR_LAYERS) {
+    if (known.name === layer) {
+      return index
+    }
+    index += 1
+  }
+  return 0
+}
 
 /** Avatar de départ du créateur : le premier choix de chaque couche. */
 export function defaultAvatar(): number[] {

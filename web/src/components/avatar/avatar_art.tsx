@@ -1,16 +1,57 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { choiceOf, normalizeAvatar, type AvatarLayer } from '../../lib/avatar.ts'
 
 /**
  * Avatar dessiné en calques (docs/design.md, section 15) : fond, vêtement,
- * cheveux de derrière, tête, visage, lunettes, cheveux de devant.
+ * cheveux de derrière, tête, visage, lunettes, cheveux de devant. Les
+ * couleurs des cheveux, des lunettes et du vêtement sont des couches à part.
  * Les listes ci-dessous suivent les numéros de lib/avatar.ts : on ajoute
  * toujours à la fin.
  */
 
-const HAIR = '#1E1612'
-const HAIR_DARK = '#120C09'
+// Couleurs choisies par l'élève (couches « couleur »), posées sur le dessin
+// en variables CSS : chaque forme les reprend.
+const HAIR = 'var(--yk-avatar-hair)'
+const HAIR_DARK = 'var(--yk-avatar-hair-dark)'
+const GLASSES = 'var(--yk-avatar-glasses)'
+const CLOTH = 'var(--yk-avatar-cloth)'
+const CLOTH_DARK = 'var(--yk-avatar-cloth-dark)'
+const CLOTH_DOTS = 'var(--yk-avatar-cloth-dots)'
 const INK = '#1E1612'
+
+interface Paint {
+  face: string
+  shade: string
+}
+
+/** Cheveux : noir, brun, châtain, auburn, blond, gris, bleu, violet. */
+const HAIR_COLORS: Paint[] = [
+  { face: '#1E1612', shade: '#120C09' },
+  { face: '#3D2516', shade: '#28170C' },
+  { face: '#6B3F22', shade: '#4E2C16' },
+  { face: '#8E3B1E', shade: '#6A2A13' },
+  { face: '#C99A3E', shade: '#A57A2A' },
+  { face: '#9AA0A6', shade: '#767C82' },
+  { face: '#2E5C8A', shade: '#1E4266' },
+  { face: '#6A3FB5', shade: '#4E2C8A' },
+]
+
+/** Montures : noir, bleu, vert, jaune, orange, violet, rose. */
+const GLASSES_COLORS = ['#1E1612', '#1B86EE', '#2BB673', '#E0A800', '#FF8A3D', '#7C4DDB', '#E86FA8']
+
+/** Vêtements : bleu, vert, orange, jaune, violet, rose, nuit, gris. */
+const CLOTH_COLORS: Paint[] = [
+  { face: '#1B86EE', shade: '#1270CC' },
+  { face: '#2BB673', shade: '#1A7F4B' },
+  { face: '#FF8A3D', shade: '#D9661F' },
+  { face: '#FFC72C', shade: '#E0A800' },
+  { face: '#7C4DDB', shade: '#5B34B0' },
+  { face: '#E86FA8', shade: '#C2508A' },
+  { face: '#12324F', shade: '#0A2238' },
+  { face: '#8595A5', shade: '#6B7B8B' },
+]
+/** Vêtement jaune : les ronds du pagne passent en blanc pour rester visibles. */
+const YELLOW_CLOTH = 3
 
 interface Skin {
   face: string
@@ -309,7 +350,7 @@ function glasses(choice: number) {
   if (choice === 1) {
     // Rondes, fines
     return (
-      <g fill="none" stroke={INK} strokeWidth={2.2}>
+      <g fill="none" stroke={GLASSES} strokeWidth={2.2}>
         <circle cx={50} cy={56} r={7.5} />
         <circle cx={70} cy={56} r={7.5} />
         <path d="M57.5 55Q60 53 62.5 55M42.5 55L36 53M77.5 55L84 53" strokeLinecap="round" />
@@ -319,7 +360,7 @@ function glasses(choice: number) {
   if (choice === 2) {
     // Carrées, épaisses
     return (
-      <g fill="none" stroke={INK} strokeWidth={3}>
+      <g fill="none" stroke={GLASSES} strokeWidth={3}>
         <rect x={41} y={49} width={17} height={13} rx={4} />
         <rect x={62} y={49} width={17} height={13} rx={4} />
         <path d="M58 54H62M41 53L36 52M79 53L84 52" strokeLinecap="round" />
@@ -327,9 +368,9 @@ function glasses(choice: number) {
     )
   }
   if (choice === 3) {
-    // Colorées : monture bleue
+    // Épaisses et arrondies
     return (
-      <g fill="none" stroke="#1B86EE" strokeWidth={3.2}>
+      <g fill="none" stroke={GLASSES} strokeWidth={3.2}>
         <rect x={41} y={48} width={17} height={15} rx={7} />
         <rect x={62} y={48} width={17} height={15} rx={7} />
         <path d="M58 54Q60 52 62 54M41 54L36 52M79 54L84 52" strokeLinecap="round" />
@@ -344,14 +385,14 @@ function clothes(choice: number, skin: Skin, clipId: string) {
   const shoulderShadow = 'M22 124C22 100 38 90 60 90C82 90 98 100 98 124Z'
   const neck = <rect x={51} y={70} width={18} height={24} rx={8} fill={skin.shade} />
   if (choice === 1) {
-    // Sweat à capuche vert
+    // Sweat à capuche
     return (
       <>
-        <path d={shoulderShadow} fill="#1A7F4B" />
-        <path d={shoulders} fill="#2BB673" />
+        <path d={shoulderShadow} fill={CLOTH_DARK} />
+        <path d={shoulders} fill={CLOTH} />
         <path
           d="M40 92C44 84 52 82 60 86C68 82 76 84 80 92C72 88 66 90 60 94C54 90 48 88 40 92Z"
-          fill="#1A7F4B"
+          fill={CLOTH_DARK}
         />
         {neck}
         <path d="M54 96V108M66 96V108" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" />
@@ -359,7 +400,7 @@ function clothes(choice: number, skin: Skin, clipId: string) {
     )
   }
   if (choice === 2) {
-    // Chemise en pagne : orange, ronds jaunes et losanges bleu nuit, col blanc
+    // Chemise en pagne : ronds jaunes (blancs sur du jaune), losanges bleu nuit, col blanc
     const dots = []
     const dotPoints: [number, number][] = [
       [32, 106],
@@ -370,7 +411,7 @@ function clothes(choice: number, skin: Skin, clipId: string) {
       [80, 116],
     ]
     for (const [x, y] of dotPoints) {
-      dots.push(<circle key={`d${x}-${y}`} cx={x} cy={y} r={3.2} fill="#FFC72C" />)
+      dots.push(<circle key={`d${x}-${y}`} cx={x} cy={y} r={3.2} fill={CLOTH_DOTS} />)
     }
     const diamonds = []
     const diamondPoints: [number, number][] = [
@@ -395,8 +436,8 @@ function clothes(choice: number, skin: Skin, clipId: string) {
         <clipPath id={clipId}>
           <path d={shoulders} />
         </clipPath>
-        <path d={shoulderShadow} fill="#D9661F" />
-        <path d={shoulders} fill="#FF8A3D" />
+        <path d={shoulderShadow} fill={CLOTH_DARK} />
+        <path d={shoulders} fill={CLOTH} />
         <g clipPath={`url(#${clipId})`}>
           {dots}
           {diamonds}
@@ -406,16 +447,16 @@ function clothes(choice: number, skin: Skin, clipId: string) {
       </>
     )
   }
-  // 0. T-shirt bleu
+  // 0. T-shirt
   return (
     <>
-      <path d={shoulderShadow} fill="#1270CC" />
-      <path d={shoulders} fill="#1B86EE" />
+      <path d={shoulderShadow} fill={CLOTH_DARK} />
+      <path d={shoulders} fill={CLOTH} />
       {neck}
       <path
         d="M51 88Q60 96 69 88"
         fill="none"
-        stroke="#1270CC"
+        stroke={CLOTH_DARK}
         strokeWidth={3}
         strokeLinecap="round"
       />
@@ -455,6 +496,15 @@ export function swatchOf(layer: AvatarLayer, choice: number): string | null {
   if (layer === 'background') {
     return pick(BACKGROUNDS, choice)
   }
+  if (layer === 'hairColor') {
+    return pick(HAIR_COLORS, choice).face
+  }
+  if (layer === 'glassesColor') {
+    return pick(GLASSES_COLORS, choice)
+  }
+  if (layer === 'clothesColor') {
+    return pick(CLOTH_COLORS, choice).face
+  }
   return null
 }
 
@@ -489,6 +539,20 @@ export function AvatarArt({
   const eyesChoice = choiceOf(chosen, 'eyes')
   const background = pick(BACKGROUNDS, choiceOf(chosen, 'background'))
   const clipId = `${id}-frame`
+  const hairColor = pick(HAIR_COLORS, choiceOf(chosen, 'hairColor'))
+  const clothColor = pick(CLOTH_COLORS, choiceOf(chosen, 'clothesColor'))
+  let dots = '#FFC72C'
+  if (choiceOf(chosen, 'clothesColor') === YELLOW_CLOTH) {
+    dots = '#FFFFFF'
+  }
+  const paints = {
+    '--yk-avatar-hair': hairColor.face,
+    '--yk-avatar-hair-dark': hairColor.shade,
+    '--yk-avatar-glasses': pick(GLASSES_COLORS, choiceOf(chosen, 'glassesColor')),
+    '--yk-avatar-cloth': clothColor.face,
+    '--yk-avatar-cloth-dark': clothColor.shade,
+    '--yk-avatar-cloth-dots': dots,
+  } as CSSProperties
 
   let viewBox = '0 0 120 120'
   let shape = <circle cx={60} cy={60} r={60} />
@@ -513,6 +577,7 @@ export function AvatarArt({
       className={className}
       data-testid="avatar-art"
       data-frame={frame}
+      style={paints}
     >
       <defs>
         <clipPath id={clipId}>{shape}</clipPath>

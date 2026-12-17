@@ -33,7 +33,7 @@ const fr: Record<LegalKind, LegalDoc> = {
         title: 'Ce que nous gardons',
         items: [
           'Ton compte : ton nom, ton adresse email, ton mot de passe (jamais en clair : nous ne gardons qu’une empreinte), ta langue et ton fuseau horaire (pour compter tes jours de série au bon moment).',
-          'Ton avatar, si tu en crées un : seulement la liste de tes choix (peau, coiffure, yeux, lunettes, vêtement, fond), jamais de photo. Il est affiché dans ton profil. Sans avatar, nous affichons l’initiale de ton nom. Un compte invité n’a pas d’avatar.',
+          'Ton avatar, si tu en crées un : seulement la liste de tes choix (peau, coiffure, yeux, lunettes, vêtement, fond et leurs couleurs), jamais de photo. Il est affiché dans ton profil. Sans avatar, nous affichons l’initiale de ton nom. Un compte invité n’a pas d’avatar.',
           'Si tu te connectes avec Google : l’identifiant de ton compte Google, son adresse email et ton nom. Nous ne recevons jamais ton mot de passe Google.',
           'Tes réponses à l’onboarding, si tu les donnes : ton objectif, ton expérience en code, ton temps par jour et comment tu as connu Yekola. Ces questions sont facultatives.',
           'Ta progression : les cours que tu suis, tes leçons et exercices terminés, tes réponses aux QCM, tes scores, le dernier code envoyé pour chaque exercice, tes points (XP), ta série de jours et ta dernière activité.',
@@ -173,7 +173,7 @@ const en: Record<LegalKind, LegalDoc> = {
         title: 'What we keep',
         items: [
           'Your account: your name, your email address, your password (never in plain text: we only keep a hash), your language and your time zone (to count your streak days at the right time).',
-          'Your avatar, if you create one: only the list of your choices (skin, hairstyle, eyes, glasses, clothes, background), never a photo. It is shown on your profile. Without an avatar, we show the first letter of your name. A guest account has no avatar.',
+          'Your avatar, if you create one: only the list of your choices (skin, hairstyle, eyes, glasses, clothes, background and their colors), never a photo. It is shown on your profile. Without an avatar, we show the first letter of your name. A guest account has no avatar.',
           'If you sign in with Google: your Google account ID, its email address and your name. We never receive your Google password.',
           'Your onboarding answers, if you give them: your goal, your coding experience, your time per day and how you heard about Yekola. These questions are optional.',
           'Your progress: the courses you follow, your finished lessons and exercises, your quiz answers, your scores, the last code you sent for each exercise, your points (XP), your day streak and your last activity.',

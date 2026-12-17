@@ -6,7 +6,7 @@ import type { AvatarLayer } from '../../lib/avatar.ts'
  * Icônes des onglets du créateur (traits de 2, style des icônes de l'app,
  * docs/design.md, section 8).
  */
-const ICONS: Record<AvatarLayer, ReactNode> = {
+const ICONS: Partial<Record<AvatarLayer, ReactNode>> = {
   // Peau : une goutte de couleur
   skin: <path d="M12 3c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.2 12 3Z" />,
   // Coiffure : un visage dans un nuage de boucles (afro)
