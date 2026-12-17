@@ -47,8 +47,13 @@ test('première leçon HTML : étapes, QCM corrigé par le serveur, leçon suiva
     await playQuiz(page, answers)
   }
 
-  await expect(page.getByText('100 %')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Parfait, aucune erreur !' })).toBeVisible()
+  // Les réponses sont mélangées par le serveur : le premier passage peut déjà
+  // réussir (80 % ou plus) sans être parfait.
+  await expect(
+    page
+      .getByRole('heading', { name: 'Parfait, aucune erreur !' })
+      .or(page.getByRole('heading', { name: 'Leçon réussie !' }))
+  ).toBeVisible()
   await page.getByRole('link', { name: 'Leçon suivante' }).click()
   await expect(page).not.toHaveURL(firstUrl)
   await expect(page.getByText('Étape 1 sur', { exact: false })).toBeVisible()
