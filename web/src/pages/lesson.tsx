@@ -115,15 +115,14 @@ function LessonFrame({
 }
 
 /**
- * Bas d'écran ordinaire, sur toute la largeur : un gros bouton à portée de
- * pouce ; sur grand écran, le bouton à droite.
+ * Bas d'écran ordinaire (étapes, « Valider ») : la bande prend toute la
+ * largeur, le gros bouton reste centré dans la colonne du contenu. Après
+ * « Valider », la barre de retour met « Continuer » à droite (grand écran).
  */
 function Footer({ children }: { children: ReactNode }) {
   return (
     <div className="border-t-2 border-border bg-surface pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-5 pt-3 md:flex-row md:items-center md:justify-end md:gap-4 md:px-6 md:py-5 md:[&>button]:w-auto md:[&>button]:min-w-48">
-        {children}
-      </div>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 px-5 pt-3">{children}</div>
     </div>
   )
 }

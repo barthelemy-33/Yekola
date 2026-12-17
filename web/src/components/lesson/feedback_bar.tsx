@@ -109,7 +109,7 @@ export function FeedbackBar({
     <div role="status" className={`${motion} border-t-4 bg-surface ${tone}`}>
       <div className={`pb-[calc(1rem+env(safe-area-inset-bottom))] ${tint}`}>
         {/* Grand écran : la pastille et le message à gauche, « Continuer » à droite */}
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 pt-4 md:flex-row md:items-center md:gap-6 md:px-6 md:py-5">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-5 pt-4 md:flex-row md:items-center md:gap-6 md:px-6 md:py-5">
           <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-4">
             <span className="grid shrink-0 place-items-center rounded-full sm:size-16 sm:bg-surface">
               {icon}
