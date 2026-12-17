@@ -146,6 +146,7 @@ test.group('Invités | routes', (group) => {
     const { browser } = await startGuest(client)
     const calls = [
       () => browser.put('/api/account/profile', { fullName: 'Awa' }),
+      () => browser.put('/api/account/avatar', { avatar: [0, 0, 0, 0, 0, 0] }),
       () => browser.put('/api/account/email', { email: 'awa@yekola.dev' }),
       () => browser.put('/api/account/password', { password: 'motdepasse123' }),
       () => browser.post('/api/account/confirmation-code'),

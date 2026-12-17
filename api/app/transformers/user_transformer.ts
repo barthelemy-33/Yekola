@@ -22,6 +22,8 @@ export default class UserTransformer extends BaseTransformer<User> {
       emailVerified: this.resource.emailVerified,
       hasPassword: this.resource.hasPassword,
       googleLinked: this.resource.googleLinked,
+      // null : initiale dans un cercle (toujours null pour un invité)
+      avatar: this.resource.avatar ?? null,
     }
   }
 }

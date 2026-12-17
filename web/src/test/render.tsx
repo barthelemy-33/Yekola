@@ -67,6 +67,7 @@ export function makeUser(overrides: Partial<User> = {}): User {
     timezone: 'Africa/Kinshasa',
     xp: 0,
     streak: { count: 0, best: 0, goal: null, doneToday: false },
+    avatar: null,
     ...overrides,
   }
 }

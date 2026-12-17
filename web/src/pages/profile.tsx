@@ -15,6 +15,9 @@ import { SkeletonCard } from '../components/skeleton.tsx'
 import { AppearanceSection } from '../components/settings/appearance_section.tsx'
 import { StreakSettings } from '../components/streak_settings.tsx'
 import { EmptyArt } from '../components/art/state_art.tsx'
+import { UserAvatar } from '../components/avatar/user_avatar.tsx'
+import { AvatarArt, avatarBackground } from '../components/avatar/avatar_art.tsx'
+import { IconPencil } from '../components/icons.tsx'
 
 /** Cours suivis, avec leur progression. */
 function MyCourses({ user }: { user: User }) {
@@ -65,6 +68,63 @@ function MyCourses({ user }: { user: User }) {
   return <ul className="flex flex-col gap-3">{items}</ul>
 }
 
+/** « Depuis décembre 2026 » : mois et année de l'inscription. */
+function memberSince(createdAt: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
+    new Date(createdAt)
+  )
+}
+
+/**
+ * Haut du profil : l'avatar en grand sur son fond, avec un crayon pour le
+ * modifier ; sans avatar, l'initiale et « Créer mon avatar ».
+ */
+function ProfileHeader({ user }: { user: User }) {
+  const { t, locale } = useI18n()
+  let banner = (
+    <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface-2 px-4 py-8">
+      <UserAvatar user={user} className="size-28 text-5xl" />
+      <Link to={PATHS.avatar} className={buttonClass('secondary')}>
+        {t('avatar.create')}
+      </Link>
+    </div>
+  )
+  if (user.avatar) {
+    banner = (
+      <div
+        className="relative overflow-hidden rounded-2xl"
+        style={{ backgroundColor: avatarBackground(user.avatar) }}
+      >
+        <AvatarArt
+          avatar={user.avatar}
+          frame="banner"
+          className="mx-auto block h-auto w-full max-w-md"
+        />
+        <Link
+          to={PATHS.avatar}
+          aria-label={t('avatar.edit')}
+          title={t('avatar.edit')}
+          className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-xl border-2 border-border bg-surface text-text"
+        >
+          <IconPencil className="size-5" />
+        </Link>
+      </div>
+    )
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      {banner}
+      <div className="flex flex-col gap-1">
+        <p className="text-2xl font-bold">{user.fullName}</p>
+        <p className="truncate text-muted">{user.email}</p>
+        <p className="text-sm">
+          {t('profile.since', { date: memberSince(user.createdAt, locale) })}
+        </p>
+      </div>
+    </section>
+  )
+}
+
 /**
  * Profil : compte, série et XP, cours suivis, et le lien vers les réglages.
  * Un visiteur (sans compte) règle ici l'apparence.
@@ -99,10 +159,7 @@ export default function Profile() {
       <>
         {/* La série est détaillée ici : pas de ligne « série » en plus */}
         <MobileAccountCards streak={false} />
-        <div>
-          <p className="text-xl font-bold">{user.fullName}</p>
-          <p className="text-muted">{user.email}</p>
-        </div>
+        <ProfileHeader user={user} />
       </>
     )
     streak = <StreakSettings user={user} />

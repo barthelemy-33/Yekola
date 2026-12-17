@@ -663,8 +663,8 @@ teinte « ombre » plus foncée pour le relief) :
 - Le texte n'est jamais écrit dans un dessin : des **barres arrondies** de 6 à
   9 de haut le suggèrent (lignes de code en couleurs, lignes de texte en
   neutre). Un dessin se comprend dans les deux langues.
-- Pas de visage ni de personnage dans les illustrations (les avatars auront
-  leurs propres règles).
+- Pas de visage ni de personnage dans les illustrations. **Exception : les
+  avatars** (section 15), où les visages sont permis.
 - Étoiles à 5 branches jaunes (points, score), coches blanches dans un rond
   vert, flamme orange à cœur jaune (série).
 
@@ -687,3 +687,56 @@ teinte « ombre » plus foncée pour le relief) :
 - Moins de 4 Ko gzip par dessin ; chargé seulement avec sa page.
 - Pièces communes (couleurs, relief, coche, étoile, flamme…) dans
   `web/src/components/art/`.
+
+## 15. Avatars
+
+**Exception au guide des illustrations** : les avatars ont des visages. Le
+reste du style s'applique (formes rondes, aplats, relief décalé vers le bas,
+couleurs de la marque pour les vêtements et les fonds).
+
+- **Calques**, du fond vers l'avant : fond, vêtement, cheveux de derrière,
+  oreilles et tête (ovale pour tous), yeux (avec sourcils, nez, bouche),
+  lunettes, cheveux de devant. Une coiffure a donc deux parties : derrière
+  la tête et sur le front.
+- **Choix** (petite version) : 4 teintes de peau (de très foncée à brun
+  clair), 6 coiffures (courts, afro, tresses perlées, locks, macarons,
+  nattes collées), 3 yeux (ronds, rieurs, grands), lunettes (aucune, rondes,
+  carrées, épaisses), 3 vêtements (t-shirt, sweat à capuche, chemise en
+  pagne), 6 fonds (ciel, soleil, feuille, mangue, violet, nuit).
+- **Couleurs**, en couches à part (ajoutées à la fin de la liste) :
+  8 couleurs de cheveux (noir par défaut, brun, châtain, auburn, blond,
+  gris, bleu, violet), 7 couleurs de monture (noir par défaut, bleu, vert,
+  jaune, orange, violet, rose), 8 couleurs de vêtement (bleu par défaut,
+  vert, orange, jaune, violet, rose, bleu nuit, gris). Chaque couleur a sa
+  teinte d'ombre pour le relief. Elles passent au dessin par des variables
+  CSS (`--yk-avatar-hair`…). Sur un pagne jaune, les ronds passent en blanc.
+  Détails fixes : perles et attaches jaunes, bande verte des locks.
+- Dans le créateur, l'onglet d'un calque montre sa couleur d'abord, puis
+  ses formes (Coiffure : couleur des cheveux, puis coiffures).
+- Les fonds sont fixes, pareils en thème clair et sombre : un avatar se
+  reconnaît partout.
+- **Enregistrement** : une liste de numéros, un par calque, dans l'ordre de
+  `AVATAR_LAYERS` (`api/app/types/avatar.ts` et `web/src/lib/avatar.ts`).
+  Le serveur vérifie chaque numéro. Un nouveau choix s'ajoute **à la fin de
+  son calque**, un nouveau calque à la fin de la liste, jamais ailleurs :
+  les numéros déjà enregistrés gardent leur sens. Un front plus ancien
+  dessine le choix 0 pour un numéro qu'il ne connaît pas.
+- **Sans avatar** : l'initiale du nom, en blanc dans un cercle bleu. Un
+  invité n'a jamais d'avatar.
+- **Créateur** (`/profil/avatar`) : en haut, « Fermer » (sans enregistrer),
+  le titre et « Terminé » (enregistre) ; puis le grand aperçu (buste sur son
+  fond) et un onglet par calque, avec une icône à nous. Peau et fond : des
+  pastilles de couleur ; les autres calques : des cartes qui montrent
+  l'avatar avec ce choix. Chaque choix porte son nom (« Afro », « Lunettes
+  rondes ») pour les lecteurs d'écran ; flèches gauche et droite entre les
+  onglets. Sur grand écran, l'aperçu à gauche et les choix à droite.
+- **Avatar vivant**, dans l'aperçu du créateur seulement : il respire
+  (monte et descend de 2 à 3 px en 3 s), cligne des yeux toutes les 4 à 5 s
+  (sauf les yeux rieurs, déjà fermés) et fait un petit saut à chaque choix.
+  Tout s'arrête avec moins de mouvement. Ailleurs (menu, profil, cartes des
+  choix), l'avatar est immobile.
+- **Profil** : l'avatar en grand sur son fond, avec un crayon « Modifier mon
+  avatar » en haut à droite ; puis le nom, l'email et « Depuis décembre
+  2026 ». Sans avatar : l'initiale en grand et « Créer mon avatar ».
+- **Menu** : l'entrée Profil montre l'avatar de l'élève (ou son initiale)
+  au lieu de l'icône ; un invité ou un visiteur garde l'icône.

@@ -30,6 +30,7 @@ const userPages: RouteObject[] = [
 const appPages: RouteObject[] = [
   { path: PATHS.learn, lazy: page(() => import('./pages/learn.tsx')) },
   { path: PATHS.settings, lazy: page(() => import('./pages/settings.tsx')) },
+  { path: PATHS.avatar, lazy: page(() => import('./pages/avatar.tsx')) },
   {
     element: <AdminOnly />,
     children: [{ path: PATHS.adminStats, lazy: page(() => import('./pages/admin_stats.tsx')) }],

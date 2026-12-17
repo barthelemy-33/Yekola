@@ -7,6 +7,7 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 import type { CourseCategory, Language, CodeLanguage, StepType, LessonKind, ExerciseCheck, ExerciseType, Difficulty, ValidationMethod } from '#types/content'
+import type { Avatar } from '#types/avatar'
 import type { OnboardingDailyMinutes, OnboardingExperience, OnboardingGoal, OnboardingSource } from '#types/onboarding'
 
 export class ActivityDaySchema extends BaseModel {
@@ -358,8 +359,10 @@ export class UserProgressSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'emailVerifiedAt', 'fullName', 'guestStartedAt', 'id', 'isGuest', 'lastActiveAt', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'sessionVersion', 'streakBest', 'streakCount', 'streakGoal', 'streakLastDay', 'timezone', 'timezoneChangedAt', 'updatedAt', 'xpTotal'] as const
+  static $columns = ['avatar', 'createdAt', 'email', 'emailVerifiedAt', 'fullName', 'guestStartedAt', 'id', 'isGuest', 'lastActiveAt', 'locale', 'onboardingCompletedAt', 'onboardingDailyMinutes', 'onboardingExperience', 'onboardingGoal', 'onboardingSource', 'password', 'role', 'sessionVersion', 'streakBest', 'streakCount', 'streakGoal', 'streakLastDay', 'timezone', 'timezoneChangedAt', 'updatedAt', 'xpTotal'] as const
   $columns = UserSchema.$columns
+  @column()
+  declare avatar: Avatar | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()

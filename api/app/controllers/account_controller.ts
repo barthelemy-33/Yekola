@@ -17,6 +17,7 @@ import {
   confirmationCodeValidator,
   deleteAccountValidator,
   localeValidator,
+  avatarValidator,
   profileValidator,
 } from '#validators/user'
 
@@ -92,6 +93,20 @@ export default class AccountController {
       user.streakGoal = streakGoal
     }
     applyTimezone(user, timezone)
+    await user.save()
+
+    return serialize(UserTransformer.transform(await loadAccount(user)))
+  }
+
+  /**
+   * Avatar : un numéro par couche, vérifiés ici (app/types/avatar.ts) ; null
+   * revient à l'initiale. Vrais comptes seulement (groupe `account`).
+   */
+  async updateAvatar({ auth, request, serialize }: HttpContext) {
+    const { avatar } = await request.validateUsing(avatarValidator)
+    const user = auth.getUserOrFail()
+
+    user.avatar = avatar
     await user.save()
 
     return serialize(UserTransformer.transform(await loadAccount(user)))

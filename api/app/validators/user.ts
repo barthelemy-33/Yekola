@@ -2,6 +2,7 @@ import vine from '@vinejs/vine'
 import { LANGUAGES } from '#types/content'
 import { ONBOARDING_DAILY_MINUTES } from '#types/onboarding'
 import { isValidTimezone, STREAK_GOALS } from '#services/streaks'
+import { AVATAR_LAYERS, AVATAR_MIN_LAYERS, isValidAvatar } from '#types/avatar'
 
 /** Fuseau horaire IANA (« Africa/Kinshasa ») connu du serveur. */
 const timezoneRule = vine.createRule((value, _options, field) => {
@@ -141,4 +142,23 @@ export const changePasswordValidator = vine.create({
  */
 export const confirmationCodeValidator = vine.create({
   action: vine.enum(['change_email', 'delete_account'] as const),
+})
+
+/** Chaque numéro existe dans sa couche (app/types/avatar.ts). */
+const avatarRule = vine.createRule((value, _options, field) => {
+  if (!isValidAvatar(value)) {
+    field.report('Avatar inconnu', 'avatar', field)
+  }
+})
+
+/**
+ * Avatar : un numéro par couche, ou null pour revenir à l'initiale
+ */
+export const avatarValidator = vine.create({
+  avatar: vine
+    .array(vine.number().withoutDecimals())
+    .minLength(AVATAR_MIN_LAYERS)
+    .maxLength(AVATAR_LAYERS.length)
+    .use(avatarRule())
+    .nullable(),
 })

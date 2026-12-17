@@ -3,13 +3,14 @@ import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbRememberMeTokensProvider } from '@adonisjs/auth/session'
-import { hasMany } from '@adonisjs/lucid/orm'
+import { column, hasMany } from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import Enrollment from '#models/enrollment'
 import UserProgress from '#models/user_progress'
 import UserIdentity from '#models/user_identity'
 import { clock } from '#services/clock'
 import { localDay, visibleStreak } from '#services/streaks'
+import type { Avatar } from '#types/avatar'
 
 export type UserRole = 'user' | 'admin'
 
@@ -23,6 +24,21 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
    * Le rôle admin s'attribue uniquement à la main en base.
    */
   declare role: UserRole
+
+  /**
+   * Avatar (app/types/avatar.ts), null : initiale dans un cercle. Le pilote
+   * pg enverrait un tableau JS comme un tableau PostgreSQL : on l'écrit en
+   * JSON pour la colonne jsonb.
+   */
+  @column({
+    prepare: (value: Avatar | null) => {
+      if (value === null) {
+        return null
+      }
+      return JSON.stringify(value)
+    },
+  })
+  declare avatar: Avatar | null
 
   @hasMany(() => Enrollment)
   declare enrollments: HasMany<typeof Enrollment>

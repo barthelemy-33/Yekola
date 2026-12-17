@@ -38,6 +38,11 @@ export default {
         onboarding_experience: onboardingTyped('OnboardingExperience'),
         onboarding_daily_minutes: onboardingTyped('OnboardingDailyMinutes'),
         onboarding_source: onboardingTyped('OnboardingSource'),
+        avatar: {
+          tsType: 'Avatar',
+          imports: [{ source: '#types/avatar', typeImports: ['Avatar'] }],
+          decorators: [{ name: '@column' }],
+        },
       },
     },
     courses: {

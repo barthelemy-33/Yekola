@@ -134,6 +134,7 @@ router
     router
       .group(() => {
         router.put('profile', [controllers.Account, 'updateProfile']).as('profile')
+        router.put('avatar', [controllers.Account, 'updateAvatar']).as('avatar')
         router
           .put('email', [controllers.Account, 'updateEmail'])
           .as('email.update')
