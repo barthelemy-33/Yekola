@@ -1,0 +1,52 @@
+# Api Yekola (AdonisJS), lancée par l'utilisateur système `yekola`.
+# À copier dans /etc/systemd/system/, puis :
+#   sudo systemctl daemon-reload && sudo systemctl enable --now yekola-api
+# Journal : journalctl -u yekola-api -f
+
+[Unit]
+Description=Yekola api (AdonisJS)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=yekola
+Group=yekola
+# Version active de l'api (lien posé par deploy/scripts/deploy.sh)
+WorkingDirectory=/srv/yekola/current-api
+# Secrets saisis à la main sur le serveur, jamais dans git (docs/deploiement.md)
+EnvironmentFile=/etc/yekola/api.env
+# Version déployée pour Sentry (écrit par deploy.sh ; facultatif)
+EnvironmentFile=-/etc/yekola/release.env
+ExecStart=/usr/bin/node bin/server.js
+Restart=on-failure
+RestartSec=5
+# Laisse 10 s aux requêtes en cours pour finir
+TimeoutStopSec=10
+
+# Protections : l'api ne peut écrire que dans le dossier des versions
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/yekola/releases
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+RemoveIPC=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

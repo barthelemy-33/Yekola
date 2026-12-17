@@ -4,8 +4,10 @@ build
 tmp/*
 !tmp/.gitkeep
 
-# Secrets
+# Secrets : jamais commités (en production, saisis à la main sur le serveur)
 .env
+.env.production
+.env.production.*
 .env.local
 .env.production.local
 .env.development.local

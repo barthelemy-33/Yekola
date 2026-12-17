@@ -4,7 +4,19 @@ import { errors as limiterErrors } from '@adonisjs/limiter'
 import { errors as authErrors } from '@adonisjs/auth'
 import { SandboxBusyError } from '#services/exercises/js_sandbox'
 import { apiError, i18nFor } from '#services/i18n'
+import { reportError } from '#services/error_tracking'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
+
+/** Code HTTP d'une erreur : 500 si elle n'en porte pas (erreur inattendue). */
+export function statusOf(error: unknown): number {
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    const status = (error as { status: unknown }).status
+    if (typeof status === 'number') {
+      return status
+    }
+  }
+  return 500
+}
 
 export default class HttpExceptionHandler extends ExceptionHandler {
   /**
@@ -85,6 +97,11 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * @note You should not attempt to send a response from this method.
    */
   async report(error: unknown, ctx: HttpContext) {
+    // Erreurs serveur seulement, sans le contenu de la requête (Sentry)
+    reportError(error, statusOf(error), {
+      method: ctx.request.method(),
+      route: ctx.route?.pattern,
+    })
     return super.report(error, ctx)
   }
 }
