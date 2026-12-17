@@ -59,23 +59,58 @@ describe('avatar : numéros et dessin', () => {
   })
 })
 
-describe('avatar : profil et créateur', () => {
-  test('profil : initiale et « Créer mon avatar » ; avec avatar : le dessin et « Modifier »', async () => {
+/** Onglet d'une couche du créateur. */
+function openTab(name: string) {
+  fireEvent.click(screen.getByRole('tab', { name }))
+  return screen.getByRole('tabpanel')
+}
+
+describe('avatar : profil et menu', () => {
+  test('sans avatar : initiale, « Créer mon avatar », et la date d’inscription', async () => {
     fakeApi({ 'GET /courses': COURSES })
-    const { unmount } = renderRoutes(routes, '/profil', { user: makeUser() })
+    renderRoutes(routes, '/profil', { user: makeUser() })
     expect(await screen.findByRole('link', { name: 'Créer mon avatar' })).toHaveAttribute(
       'href',
       '/profil/avatar'
     )
-    expect(screen.getByTestId('avatar-initial')).toHaveTextContent('M')
-    unmount()
+    expect(screen.getAllByTestId('avatar-initial').length).toBeGreaterThan(0)
+    expect(screen.queryByTestId('avatar-art')).toBeNull()
+    expect(screen.getByText('Depuis décembre 2026')).toBeInTheDocument()
+  })
 
+  test('avec avatar : bannière, crayon « Modifier », et l’avatar dans le menu', async () => {
+    fakeApi({ 'GET /courses': COURSES })
     renderRoutes(routes, '/profil', { user: makeUser({ avatar: [1, 1, 1, 1, 1, 1] }) })
     expect(
       await screen.findByRole('link', { name: 'Modifier mon avatar' }, { timeout: 5000 })
-    ).toBeInTheDocument()
-    expect(screen.getByTestId('avatar-art')).toBeInTheDocument()
+    ).toHaveAttribute('href', '/profil/avatar')
+    const arts = screen.getAllByTestId('avatar-art')
+    const frames = arts.map((art) => art.getAttribute('data-frame'))
+    expect(frames).toContain('banner')
     expect(screen.queryByTestId('avatar-initial')).toBeNull()
+
+    // Menu : l'entrée Profil montre l'avatar, immobile
+    const nav = screen.getByRole('navigation', { name: 'Navigation principale' })
+    const profile = within(nav).getByRole('link', { name: 'Profil' })
+    expect(within(profile).getByTestId('avatar-art')).toHaveAttribute('data-frame', 'circle')
+    expect(profile.querySelector('.avatar-breathe')).toBeNull()
+    // Pas d'animation dans le profil non plus
+    expect(document.querySelector('.avatar-breathe')).toBeNull()
+  })
+
+  test('menu : initiale sans avatar ; invité : l’icône habituelle', async () => {
+    fakeApi({ 'GET /courses': COURSES })
+    const { unmount } = renderRoutes(routes, '/profil', { user: makeUser() })
+    const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
+    const profile = within(nav).getByRole('link', { name: 'Profil' })
+    expect(within(profile).getByTestId('avatar-initial')).toHaveTextContent('M')
+    unmount()
+
+    renderRoutes(routes, '/profil', { user: makeGuest({ avatar: [1, 1, 1, 1, 1, 1] }) })
+    const guestNav = await screen.findByRole('navigation', { name: 'Navigation principale' })
+    const guestProfile = within(guestNav).getByRole('link', { name: 'Profil' })
+    expect(within(guestProfile).queryByTestId('avatar-initial')).toBeNull()
+    expect(within(guestProfile).queryByTestId('avatar-art')).toBeNull()
   })
 
   test('invité : pas de lien vers le créateur, et la page le renvoie au profil', async () => {
@@ -84,8 +119,57 @@ describe('avatar : profil et créateur', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/profil'), { timeout: 5000 })
     expect(screen.queryByRole('link', { name: 'Créer mon avatar' })).toBeNull()
   })
+})
 
-  test('choisir puis enregistrer : la liste de numéros part au serveur', async () => {
+describe('avatar : créateur', () => {
+  test('un onglet par couche ; les flèches passent d’un onglet à l’autre', async () => {
+    fakeApi({})
+    renderRoutes(routes, '/profil/avatar', { user: makeUser() })
+    await screen.findByRole('heading', { level: 1, name: 'Mon avatar' })
+    const tabs = screen.getAllByRole('tab')
+    expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
+      'Peau',
+      'Coiffure',
+      'Yeux',
+      'Lunettes',
+      'Vêtement',
+      'Fond',
+    ])
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    // Peau : 4 pastilles de couleur
+    expect(within(screen.getByRole('tabpanel')).getAllByRole('button')).toHaveLength(4)
+
+    fireEvent.keyDown(tabs[0] as HTMLElement, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: 'Coiffure' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Coiffure' })).toHaveFocus()
+    expect(within(screen.getByRole('tabpanel')).getAllByRole('button')).toHaveLength(6)
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Coiffure' }), { key: 'ArrowLeft' })
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Peau' }), { key: 'ArrowLeft' })
+    expect(screen.getByRole('tab', { name: 'Fond' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('l’aperçu est vivant (respire, cligne) ; les choix ne bougent pas', async () => {
+    fakeApi({})
+    renderRoutes(routes, '/profil/avatar', { user: makeUser() })
+    await screen.findByRole('heading', { level: 1, name: 'Mon avatar' })
+    const preview = screen
+      .getAllByTestId('avatar-art')
+      .find((art) => art.getAttribute('data-frame') === 'banner')
+    expect(preview?.querySelector('.avatar-breathe')).not.toBeNull()
+    expect(preview?.querySelector('.avatar-pop')).not.toBeNull()
+    expect(preview?.querySelector('.avatar-blink')).not.toBeNull()
+    const panel = openTab('Coiffure')
+    expect(panel.querySelector('.avatar-breathe')).toBeNull()
+
+    // Yeux rieurs : déjà fermés, pas de clignement
+    fireEvent.click(within(openTab('Yeux')).getByRole('button', { name: 'Yeux rieurs' }))
+    const after = screen
+      .getAllByTestId('avatar-art')
+      .find((art) => art.getAttribute('data-frame') === 'banner')
+    expect(after?.querySelector('.avatar-blink')).toBeNull()
+  })
+
+  test('choisir puis « Terminé » : la liste de numéros part au serveur', async () => {
     const saved = [2, 1, 0, 1, 2, 5]
     const api = fakeApi({
       'GET /courses': COURSES,
@@ -94,9 +178,7 @@ describe('avatar : profil et créateur', () => {
     const { router } = renderRoutes(routes, '/profil/avatar', { user: makeUser() })
     await screen.findByRole('heading', { level: 1, name: 'Mon avatar' })
 
-    // Une rangée par couche, chaque choix porte son nom
-    const hair = screen.getByRole('region', { name: 'Coiffure' })
-    expect(within(hair).getAllByRole('button')).toHaveLength(6)
+    const hair = openTab('Coiffure')
     expect(within(hair).getByRole('button', { name: 'Afro' })).toHaveAttribute(
       'aria-pressed',
       'false'
@@ -110,11 +192,11 @@ describe('avatar : profil et créateur', () => {
       'aria-pressed',
       'false'
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Peau brune' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Lunettes rondes' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Chemise en pagne' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Fond nuit' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    fireEvent.click(within(openTab('Peau')).getByRole('button', { name: 'Peau brune' }))
+    fireEvent.click(within(openTab('Lunettes')).getByRole('button', { name: 'Lunettes rondes' }))
+    fireEvent.click(within(openTab('Vêtement')).getByRole('button', { name: 'Chemise en pagne' }))
+    fireEvent.click(within(openTab('Fond')).getByRole('button', { name: 'Fond nuit' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Terminé' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/profil'), { timeout: 5000 })
     const put = api.calls.find((call) => call.method === 'PUT')
@@ -125,6 +207,16 @@ describe('avatar : profil et créateur', () => {
     ).toBeInTheDocument()
   })
 
+  test('fermer : retour au profil sans rien envoyer', async () => {
+    const api = fakeApi({ 'GET /courses': COURSES })
+    const { router } = renderRoutes(routes, '/profil/avatar', { user: makeUser() })
+    await screen.findByRole('heading', { level: 1, name: 'Mon avatar' })
+    fireEvent.click(within(openTab('Coiffure')).getByRole('button', { name: 'Locks' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Fermer sans enregistrer' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/profil'), { timeout: 5000 })
+    expect(api.calls.find((call) => call.method === 'PUT')).toBeUndefined()
+  })
+
   test('le créateur part de l’avatar enregistré ; erreur du serveur affichée', async () => {
     fakeApi({
       'PUT /account/avatar': {
@@ -133,16 +225,17 @@ describe('avatar : profil et créateur', () => {
       },
     })
     renderRoutes(routes, '/profil/avatar', { user: makeUser({ avatar: [0, 3, 2, 0, 1, 4] }) })
-    expect(await screen.findByRole('button', { name: 'Locks' })).toHaveAttribute(
+    await screen.findByRole('heading', { level: 1, name: 'Mon avatar' })
+    expect(within(openTab('Coiffure')).getByRole('button', { name: 'Locks' })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
-    expect(screen.getByRole('button', { name: 'Grands yeux' })).toHaveAttribute(
+    expect(within(openTab('Yeux')).getByRole('button', { name: 'Grands yeux' })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Terminé' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Avatar inconnu')
     expect(screen.getByRole('heading', { level: 1, name: 'Mon avatar' })).toBeInTheDocument()
   })
 })

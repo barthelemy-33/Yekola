@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { choiceOf, normalizeAvatar } from '../../lib/avatar.ts'
+import { choiceOf, normalizeAvatar, type AvatarLayer } from '../../lib/avatar.ts'
 
 /**
  * Avatar dessiné en calques (docs/design.md, section 15) : fond, vêtement,
@@ -428,31 +428,112 @@ function pick<T>(list: T[], index: number): T {
   return list[index] ?? (list[0] as T)
 }
 
-/** Avatar dessiné, rond. Décoratif : le nom est donné par le texte à côté. */
-export function AvatarArt({ avatar, className }: { avatar: number[]; className?: string }) {
+/**
+ * Paupières qui se ferment de temps en temps (créateur seulement). Les yeux
+ * rieurs sont déjà fermés : pas de clignement.
+ */
+function blink(choice: number, skin: Skin) {
+  if (choice === 1) {
+    return null
+  }
+  return (
+    <g className="avatar-blink" data-testid="avatar-blink">
+      <ellipse cx={50} cy={55.5} rx={6} ry={6.2} fill={skin.face} />
+      <ellipse cx={70} cy={55.5} rx={6} ry={6.2} fill={skin.face} />
+    </g>
+  )
+}
+
+/**
+ * Pastille d'un choix de couleur (peau, fond) dans le créateur ; null pour
+ * les couches qui montrent l'avatar.
+ */
+export function swatchOf(layer: AvatarLayer, choice: number): string | null {
+  if (layer === 'skin') {
+    return pick(SKINS, choice).face
+  }
+  if (layer === 'background') {
+    return pick(BACKGROUNDS, choice)
+  }
+  return null
+}
+
+/** Couleur de fond d'un avatar (bannière du profil). */
+export function avatarBackground(avatar: number[]): string {
+  return pick(BACKGROUNDS, choiceOf(normalizeAvatar(avatar), 'background'))
+}
+
+interface AvatarArtProps {
+  avatar: number[]
+  className?: string
+  /** `circle` : rond (menu, profil) ; `banner` : buste sur un fond rectangulaire. */
+  frame?: 'circle' | 'banner'
+  /**
+   * Vivant (créateur) : il respire, cligne des yeux et saute un peu à chaque
+   * changement. Coupé avec moins de mouvement (index.css).
+   */
+  animated?: boolean
+}
+
+/** Avatar dessiné. Décoratif : le nom est donné par le texte à côté. */
+export function AvatarArt({
+  avatar,
+  className,
+  frame = 'circle',
+  animated = false,
+}: AvatarArtProps) {
   const id = useId()
   const chosen = normalizeAvatar(avatar)
   const skin = pick(SKINS, choiceOf(chosen, 'skin'))
   const hair = pick(HAIRS, choiceOf(chosen, 'hair'))
-  const circleId = `${id}-circle`
+  const eyesChoice = choiceOf(chosen, 'eyes')
+  const background = pick(BACKGROUNDS, choiceOf(chosen, 'background'))
+  const clipId = `${id}-frame`
+
+  let viewBox = '0 0 120 120'
+  let shape = <circle cx={60} cy={60} r={60} />
+  if (frame === 'banner') {
+    viewBox = '-40 0 200 120'
+    shape = <rect x={-40} y={0} width={200} height={120} />
+  }
+
+  let lids = null
+  let breathe = ''
+  let pop = ''
+  if (animated) {
+    lids = blink(eyesChoice, skin)
+    breathe = 'avatar-breathe'
+    pop = 'avatar-pop'
+  }
+
   return (
-    <svg viewBox="0 0 120 120" aria-hidden="true" className={className} data-testid="avatar-art">
+    <svg
+      viewBox={viewBox}
+      aria-hidden="true"
+      className={className}
+      data-testid="avatar-art"
+      data-frame={frame}
+    >
       <defs>
-        <clipPath id={circleId}>
-          <circle cx={60} cy={60} r={60} />
-        </clipPath>
+        <clipPath id={clipId}>{shape}</clipPath>
       </defs>
-      <circle cx={60} cy={60} r={60} fill={pick(BACKGROUNDS, choiceOf(chosen, 'background'))} />
-      <g clipPath={`url(#${circleId})`}>
-        <g transform="translate(60 66) scale(1.18) translate(-60 -60)">
-          {clothes(choiceOf(chosen, 'clothes'), skin, `${id}-cloth`)}
-          {hair.back}
-          <circle cx={36} cy={60} r={6} fill={skin.shade} />
-          <circle cx={84} cy={60} r={6} fill={skin.shade} />
-          <ellipse cx={60} cy={57} rx={24} ry={27} fill={skin.face} />
-          {eyes(choiceOf(chosen, 'eyes'), skin)}
-          {glasses(choiceOf(chosen, 'glasses'))}
-          {hair.front}
+      <g clipPath={`url(#${clipId})`}>
+        <g fill={background}>{shape}</g>
+        {/* Nouvelle clé à chaque changement : le petit saut recommence */}
+        <g key={chosen.join('-')} className={pop}>
+          <g className={breathe}>
+            <g transform="translate(60 66) scale(1.18) translate(-60 -60)">
+              {clothes(choiceOf(chosen, 'clothes'), skin, `${id}-cloth`)}
+              {hair.back}
+              <circle cx={36} cy={60} r={6} fill={skin.shade} />
+              <circle cx={84} cy={60} r={6} fill={skin.shade} />
+              <ellipse cx={60} cy={57} rx={24} ry={27} fill={skin.face} />
+              {eyes(eyesChoice, skin)}
+              {lids}
+              {glasses(choiceOf(chosen, 'glasses'))}
+              {hair.front}
+            </g>
+          </g>
         </g>
       </g>
     </svg>

@@ -6,6 +6,7 @@ import { myCourseHref } from '../lib/my_course.ts'
 import { PATHS } from '../lib/redirects.ts'
 import { IconCourses, IconPath, IconStats, IconUser } from './icons.tsx'
 import { Logo } from './logo.tsx'
+import { UserAvatar } from './avatar/user_avatar.tsx'
 
 /**
  * Cadre de l'app (docs/design.md, section 6) :
@@ -58,7 +59,7 @@ export function activeEntry(pathname: string): 'learn' | 'catalogue' | 'profile'
   if (pathname === PATHS.catalogue) {
     return 'catalogue'
   }
-  if (pathname === PATHS.profile) {
+  if (pathname === PATHS.profile || pathname === PATHS.avatar) {
     return 'profile'
   }
   if (pathname === PATHS.adminStats) {
@@ -84,6 +85,12 @@ export function AppLayout() {
         label={t('nav.stats')}
       />
     )
+  }
+
+  // Profil : l'avatar de l'élève (ou son initiale) ; invité ou visiteur : l'icône
+  let profileIcon = <IconUser className="size-6" />
+  if (user && !user.isGuest) {
+    profileIcon = <UserAvatar user={user} className="size-7 text-sm" />
   }
 
   return (
@@ -115,7 +122,7 @@ export function AppLayout() {
           <NavItem
             to={PATHS.profile}
             active={active === 'profile'}
-            icon={<IconUser className="size-6" />}
+            icon={profileIcon}
             label={t('nav.profile')}
           />
           {stats}

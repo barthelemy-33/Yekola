@@ -841,3 +841,53 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---------- Avatar vivant dans le créateur (docs/design.md, section 15) ---------- */
+
+/* Respire : monte et descend doucement. */
+.avatar-breathe {
+  animation: yk-avatar-breathe 3.2s ease-in-out infinite;
+}
+@keyframes yk-avatar-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+/* Cligne des yeux : les paupières (couleur de la peau) descendent un instant. */
+.avatar-blink {
+  transform-box: fill-box;
+  transform-origin: top;
+  transform: scaleY(0);
+  animation: yk-avatar-blink 4.5s ease-in-out infinite 1.2s;
+}
+@keyframes yk-avatar-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(0);
+  }
+  95% {
+    transform: scaleY(1);
+  }
+}
+/* Petit saut à chaque changement de choix. */
+.avatar-pop {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: yk-avatar-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes yk-avatar-pop {
+  0% {
+    transform: scale(0.94, 1.04);
+  }
+  45% {
+    transform: scale(1.04, 0.97) translateY(-4px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

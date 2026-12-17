@@ -715,6 +715,20 @@ couleurs de la marque pour les vêtements et les fonds).
   dessine le choix 0 pour un numéro qu'il ne connaît pas.
 - **Sans avatar** : l'initiale du nom, en blanc dans un cercle bleu. Un
   invité n'a jamais d'avatar.
-- Créateur (`/profil/avatar`) : un grand aperçu, puis une rangée par
-  calque ; chaque choix montre l'avatar avec ce choix, et porte son nom
-  (« Afro », « Lunettes rondes ») pour les lecteurs d'écran.
+- **Créateur** (`/profil/avatar`) : en haut, « Fermer » (sans enregistrer),
+  le titre et « Terminé » (enregistre) ; puis le grand aperçu (buste sur son
+  fond) et un onglet par calque, avec une icône à nous. Peau et fond : des
+  pastilles de couleur ; les autres calques : des cartes qui montrent
+  l'avatar avec ce choix. Chaque choix porte son nom (« Afro », « Lunettes
+  rondes ») pour les lecteurs d'écran ; flèches gauche et droite entre les
+  onglets. Sur grand écran, l'aperçu à gauche et les choix à droite.
+- **Avatar vivant**, dans l'aperçu du créateur seulement : il respire
+  (monte et descend de 2 à 3 px en 3 s), cligne des yeux toutes les 4 à 5 s
+  (sauf les yeux rieurs, déjà fermés) et fait un petit saut à chaque choix.
+  Tout s'arrête avec moins de mouvement. Ailleurs (menu, profil, cartes des
+  choix), l'avatar est immobile.
+- **Profil** : l'avatar en grand sur son fond, avec un crayon « Modifier mon
+  avatar » en haut à droite ; puis le nom, l'email et « Depuis décembre
+  2026 ». Sans avatar : l'initiale en grand et « Créer mon avatar ».
+- **Menu** : l'entrée Profil montre l'avatar de l'élève (ou son initiale)
+  au lieu de l'icône ; un invité ou un visiteur garde l'icône.
