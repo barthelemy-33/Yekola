@@ -12,7 +12,7 @@ import { vibrate } from '../lib/vibration.ts'
 import { clearLessonDone, markLessonDone } from '../lib/just_done.ts'
 import { guestPrompt } from '../lib/guest_prompt.ts'
 import { withRewards } from '../lib/rewards.ts'
-import { comboTier, pitchStep, type ComboTier } from '../lib/combo.ts'
+import { COMBO_MIN, comboTier, pitchStep, type ComboTier } from '../lib/combo.ts'
 import type { AnswerResult, Lesson } from '../lib/types.ts'
 import { useLoad } from '../lib/use_load.ts'
 import { Alert } from '../components/alert.tsx'
@@ -42,6 +42,8 @@ interface Progress {
   total: number
   tier?: ComboTier
   shine?: number
+  /** Bonnes réponses de suite : « 3 d'affilée » au-dessus de la barre. */
+  streak?: number
 }
 
 /** Cadre plein écran : en-tête (fermer + avancement), contenu, bas d'écran fixe. */
@@ -63,27 +65,37 @@ function LessonFrame({
     if (progress.total > 0) {
       percent = Math.round((progress.done * 100) / progress.total)
     }
+    let row = null
+    if ((progress.streak ?? 0) >= COMBO_MIN) {
+      row = (
+        <p
+          data-testid="combo-row"
+          className="combo-badge text-xs font-bold tracking-wide text-combo uppercase"
+        >
+          {t('lesson.combo.row', { n: progress.streak ?? 0 })}
+        </p>
+      )
+    }
     bar = (
-      <LessonProgressBar
-        percent={percent}
-        label={t('lesson.progress')}
-        tier={progress.tier ?? 0}
-        shine={progress.shine ?? 0}
-      />
+      <div className="flex flex-col gap-1">
+        {row}
+        <LessonProgressBar
+          percent={percent}
+          label={t('lesson.progress')}
+          tier={progress.tier ?? 0}
+          shine={progress.shine ?? 0}
+        />
+      </div>
     )
   }
   let bottom = null
   if (footer) {
-    bottom = (
-      <div className="fixed inset-x-0 bottom-0 z-40">
-        <div className="mx-auto w-full max-w-2xl">{footer}</div>
-      </div>
-    )
+    bottom = <div className="fixed inset-x-0 bottom-0 z-40">{footer}</div>
   }
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 bg-bg">
-        <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 py-2">
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-3 py-2 md:gap-5 md:px-6 md:py-5">
           <Link
             to={closeTo}
             aria-label={t('lesson.close')}
@@ -94,7 +106,7 @@ function LessonFrame({
           <div className="flex-1">{bar}</div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 pt-2 pb-72">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 pt-2 pb-72 md:pt-10">
         {children}
       </main>
       {bottom}
@@ -102,11 +114,16 @@ function LessonFrame({
   )
 }
 
-/** Bas d'écran ordinaire : un gros bouton à portée de pouce. */
+/**
+ * Bas d'écran ordinaire, sur toute la largeur : un gros bouton à portée de
+ * pouce ; sur grand écran, le bouton à droite.
+ */
 function Footer({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-t-2 border-border bg-surface px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-      {children}
+    <div className="border-t-2 border-border bg-surface pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-5 pt-3 md:flex-row md:items-center md:justify-end md:gap-4 md:px-6 md:py-5 md:[&>button]:w-auto md:[&>button]:min-w-48">
+        {children}
+      </div>
     </div>
   )
 }
@@ -314,6 +331,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           total,
           tier: comboTier(flow.streak),
           shine,
+          streak: flow.streak,
         }}
         footer={footer}
       >

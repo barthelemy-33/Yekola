@@ -123,7 +123,13 @@ export async function passLesson(page: Page) {
     await expect(page.getByText(/^Question 1 sur \d+$/)).toBeVisible()
     await playQuiz(page, answers)
   }
-  await expect(page.getByText('100 %')).toBeVisible()
+  // Réponses mélangées par le serveur : le premier passage peut déjà réussir
+  // (80 % ou plus) sans être parfait.
+  await expect(
+    page
+      .getByRole('heading', { name: 'Parfait, aucune erreur !' })
+      .or(page.getByRole('heading', { name: 'Leçon réussie !' }))
+  ).toBeVisible()
 }
 
 /** Onboarding : on passe les 4 questions. */

@@ -46,16 +46,18 @@ export function FeedbackBar({
   const [explained, setExplained] = useState(false)
 
   let tone = 'border-error text-error'
-  let icon = <IconClose className="size-7 shrink-0" />
+  let tint = 'bg-error/10'
+  let icon = <IconClose className="size-8 shrink-0" />
   let answer = null
   let combo = null
   if (correct) {
     tone = 'border-success text-success'
+    tint = 'bg-success/10'
     // Coche qui se dessine, avec une petite explosion d'étoiles
     icon = (
       <span className="relative inline-grid shrink-0 place-items-center">
         <StarBurst />
-        <DrawnCheck className="size-7" />
+        <DrawnCheck className="size-8" />
       </span>
     )
     if (streak >= COMBO_MIN) {
@@ -104,23 +106,29 @@ export function FeedbackBar({
   }
 
   return (
-    <div
-      role="status"
-      className={`${motion} flex flex-col gap-3 border-t-4 bg-surface px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ${tone}`}
-    >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="flex items-center gap-2 text-xl font-bold">
-          {icon}
-          {t(feedbackMessage(correct, count, streak))}
-        </p>
-        {combo}
+    <div role="status" className={`${motion} border-t-4 bg-surface ${tone}`}>
+      <div className={`pb-[calc(1rem+env(safe-area-inset-bottom))] ${tint}`}>
+        {/* Grand écran : la pastille et le message à gauche, « Continuer » à droite */}
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 pt-4 md:flex-row md:items-center md:gap-6 md:px-6 md:py-5">
+          <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-4">
+            <span className="grid shrink-0 place-items-center rounded-full sm:size-16 sm:bg-surface">
+              {icon}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="text-xl font-bold">{t(feedbackMessage(correct, count, streak))}</p>
+                {combo}
+              </div>
+              {answer}
+              {explainButton}
+              {explainText}
+            </div>
+          </div>
+          <Button onClick={onContinue} className="w-full md:w-auto md:min-w-48">
+            {t('common.continue')}
+          </Button>
+        </div>
       </div>
-      {answer}
-      {explainButton}
-      {explainText}
-      <Button onClick={onContinue} className="w-full">
-        {t('common.continue')}
-      </Button>
     </div>
   )
 }

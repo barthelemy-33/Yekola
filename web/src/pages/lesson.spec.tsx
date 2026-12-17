@@ -579,8 +579,11 @@ describe('lecteur de leçon : combo et récompenses', () => {
     await reachQuiz(user)
     expect(tierOfBar()).toBe('0')
 
+    // Consigne en titre, au-dessus de la question
+    expect(screen.getByText('Choisis la bonne réponse')).toBeInTheDocument()
     await answer(user, '<h1>')
     expect(screen.queryByText(/de suite/)).toBeNull()
+    expect(screen.queryByTestId('combo-row')).toBeNull()
     expect(screen.getByTestId('star-burst')).toBeInTheDocument()
     expect(document.querySelector('.drawn-check')).not.toBeNull()
     expect(document.querySelectorAll('.progress-shine')).toHaveLength(1)
@@ -588,11 +591,14 @@ describe('lecteur de leçon : combo et récompenses', () => {
 
     await answer(user, '6')
     expect(screen.queryByText(/de suite/)).toBeNull()
+    expect(screen.queryByTestId('combo-row')).toBeNull()
     expect(tierOfBar()).toBe('0')
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
 
     await answer(user, 'Oui')
     expect(screen.getByText('3 de suite !')).toBeInTheDocument()
+    // « 3 d’affilée » au-dessus de la barre d’avancement
+    expect(screen.getByTestId('combo-row')).toHaveTextContent('3 d’affilée')
     // Message du palier 1 (le combo monte de niveau)
     expect(screen.getByText('Ça continue !')).toBeInTheDocument()
     expect(tierOfBar()).toBe('1')
@@ -613,6 +619,7 @@ describe('lecteur de leçon : combo et récompenses', () => {
     await answer(user, '<h1>')
     await user.click(screen.getByRole('button', { name: 'Continuer' }))
     await answer(user, '3')
+    expect(screen.queryByTestId('combo-row')).toBeNull()
     // Mauvaise réponse : pas d'étoiles, pas de reflet, croix
     expect(screen.queryByTestId('star-burst')).toBeNull()
     expect(document.querySelector('.drawn-check')).toBeNull()

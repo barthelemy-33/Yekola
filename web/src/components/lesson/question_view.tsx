@@ -38,7 +38,8 @@ function optionClass(optionId: number, selected: number | null, checked: Checked
 }
 
 /**
- * Une question du QCM : l'énoncé et les réponses en grandes cartes.
+ * Une question du QCM : la consigne en grand titre, la question, puis les
+ * réponses en grandes cartes.
  * Après la correction, la bonne réponse est entourée en vert (avec une
  * coche), la réponse fausse choisie en rouge (avec une croix).
  */
@@ -89,7 +90,8 @@ export function QuestionView({
   }
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-xl leading-snug font-bold">
+      <p className="text-2xl font-bold md:text-3xl">{t('lesson.choose')}</p>
+      <h2 className="text-lg leading-snug font-bold">
         <Markdown text={question.question} />
       </h2>
       <ul aria-label={t('lesson.answers')} className="flex flex-col gap-3">
