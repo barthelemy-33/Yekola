@@ -1,0 +1,27 @@
+# Sauvegarde chiffrée de la base, envoyée hors du serveur
+# (deploy/scripts/backup.sh). Lancée chaque jour par yekola-backup.timer.
+# Essai à la main :
+#   sudo systemctl start yekola-backup && journalctl -u yekola-backup -n 30
+
+[Unit]
+Description=Yekola : sauvegarde chiffrée de la base, hors du serveur
+After=postgresql.service network-online.target
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=yekola
+Group=yekola
+EnvironmentFile=/etc/yekola/api.env
+EnvironmentFile=/etc/yekola/backup.env
+# Config rclone de l'utilisateur yekola (rclone config), cache autorisé en écriture
+Environment=RCLONE_CONFIG=/var/lib/yekola/.config/rclone/rclone.conf
+Environment=XDG_CACHE_HOME=/var/lib/yekola/backup/.cache
+ExecStart=/srv/yekola/app/deploy/scripts/backup.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/yekola/backup
+UMask=0077

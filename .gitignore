@@ -1,0 +1,8 @@
+# Secrets et sauvegardes : jamais dans git (voir docs/deploiement.md)
+.env
+.env.production
+.env.production.*
+*.age
+age-identite*.txt
+*.dump
+*.sql.gz

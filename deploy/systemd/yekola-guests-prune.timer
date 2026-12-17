@@ -1,0 +1,14 @@
+# Chaque jour (heure du serveur, UTC). Activer :
+#   sudo systemctl enable --now yekola-guests-prune.timer
+# Vérifier : systemctl list-timers 'yekola-*'
+
+[Unit]
+Description=Yekola : Supprime les comptes invités inactifs depuis 30 jours, chaque jour
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

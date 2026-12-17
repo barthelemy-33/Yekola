@@ -4,3 +4,8 @@ dist
 test-results
 playwright-report
 dist-e2e
+
+# Variables (VITE_ : publiques, mais jamais de fichier .env commité)
+.env
+.env.production
+.env.production.*

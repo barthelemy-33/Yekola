@@ -374,7 +374,7 @@ describe('pages Confidentialité et Conditions', () => {
     fakeApi({})
     renderRoutes(routes, '/confidentialite', { user: null })
     expect(await screen.findByRole('heading', { level: 1, name: 'Confidentialité' })).toBeVisible()
-    expect(screen.getByText(/Mise à jour : 15 décembre 2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Mise à jour : 17 décembre 2026/)).toBeInTheDocument()
     const text = document.body.textContent ?? ''
     for (const word of [
       'ton nom',
@@ -386,6 +386,8 @@ describe('pages Confidentialité et Conditions', () => {
       'Google',
       'hébergeur',
       'Sentry',
+      'jamais le contenu de tes requêtes',
+      'avatar',
       '30 jours sans activité',
     ]) {
       expect(text.toLowerCase(), word).toContain(word.toLowerCase())

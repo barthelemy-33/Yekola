@@ -5,10 +5,11 @@
 |
 | Toutes les limites de Yekola sont définies ici.
 |
-| ⚠️ Production : request.ip() ne renvoie la vraie IP que si AdonisJS fait
-| confiance au proxy (Nginx…). Par défaut, seul 127.0.0.1 est de confiance.
-| Si le proxy est sur une autre machine, régler `trustProxy` dans
-| config/app.ts, sinon tous les utilisateurs partageront la même limite.
+| ⚠️ Production : request.ip() renvoie la vraie IP de l'élève parce que
+| l'api fait confiance au proxy Caddy, sur la même machine, et à lui seul
+| (`trustProxy` dans config/app.ts, app/services/proxy.ts). Si le proxy
+| passe un jour sur une autre machine, changer cette règle, sinon tous les
+| élèves partageront la même limite.
 |
 */
 

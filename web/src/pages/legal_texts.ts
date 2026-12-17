@@ -21,7 +21,7 @@ export interface LegalDoc {
 export type LegalKind = 'privacy' | 'terms'
 
 /** Date de la dernière mise à jour des deux textes. */
-export const LEGAL_UPDATED = '2026-12-15'
+export const LEGAL_UPDATED = '2026-12-17'
 
 const fr: Record<LegalKind, LegalDoc> = {
   privacy: {
@@ -65,7 +65,7 @@ const fr: Record<LegalKind, LegalDoc> = {
           'Brevo : envoie nos emails. Brevo reçoit ton adresse email, ton nom et le contenu du message.',
           'Google : seulement si tu choisis « Continuer avec Google ». Google sait alors que tu te connectes à Yekola, selon ses propres règles de confidentialité.',
           'Notre hébergeur : le serveur et la base de données où sont gardées les données ci-dessus.',
-          'Plus tard, Sentry : un service qui nous signale les erreurs de l’app pour les corriger. Ses rapports peuvent contenir des informations techniques (appareil, navigateur, page ouverte). Cette page sera mise à jour avant son ajout.',
+          'Sentry, quand il est activé : un service qui nous signale les erreurs du serveur pour que nous les corrigions. Il ne reçoit jamais le contenu de tes requêtes ni les données de ton compte : seulement le type d’erreur, son message nettoyé (sans email, adresse IP ni valeur saisie), l’endroit du code concerné et le chemin appelé sur le serveur (par exemple /api/lessons/:id, sans ton identifiant). Il n’est pas utilisé dans l’app sur ton téléphone ou ton navigateur.',
         ],
       },
       {
@@ -203,7 +203,7 @@ const en: Record<LegalKind, LegalDoc> = {
           'Brevo: sends our emails. Brevo receives your email address, your name and the content of the message.',
           'Google: only if you choose “Continue with Google”. Google then knows you are signing in to Yekola, under its own privacy rules.',
           'Our hosting provider: the server and the database where the data above is kept.',
-          'Later, Sentry: a service that reports app errors to us so we can fix them. Its reports may contain technical information (device, browser, open page). This page will be updated before it is added.',
+          'Sentry, when it is turned on: a service that reports server errors to us so we can fix them. It never receives the content of your requests or your account data: only the type of error, its cleaned message (no email, IP address or typed value), the place in the code, and the server path that was called (for example /api/lessons/:id, without your id). It is not used in the app on your phone or browser.',
         ],
       },
       {

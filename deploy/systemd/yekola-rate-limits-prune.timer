@@ -1,0 +1,14 @@
+# Chaque jour (heure du serveur, UTC). Activer :
+#   sudo systemctl enable --now yekola-rate-limits-prune.timer
+# Vérifier : systemctl list-timers 'yekola-*'
+
+[Unit]
+Description=Yekola : Efface les lignes périmées des limites anti-abus (adresses IP), chaque jour
+
+[Timer]
+OnCalendar=*-*-* 03:45:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

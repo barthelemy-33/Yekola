@@ -69,6 +69,16 @@ const env = await Env.create(new URL('../', import.meta.url), {
   GOOGLE_CLIENT_ID: Env.schema.string.optional(),
   GOOGLE_CLIENT_SECRET: Env.schema.secret.optional(),
   GOOGLE_CALLBACK_URL: Env.schema.string.optional({ format: 'url', tld: false }),
+
+  /*
+  |----------------------------------------------------------
+  | Suivi des erreurs (facultatif) : sans SENTRY_DSN, rien n'est envoyé.
+  | Jamais le contenu des requêtes (app/services/error_tracking.ts).
+  |----------------------------------------------------------
+  */
+  SENTRY_DSN: Env.schema.string.optional({ format: 'url', tld: false }),
+  // Version déployée (le commit), posée par deploy/scripts/deploy.sh
+  SENTRY_RELEASE: Env.schema.string.optional(),
 })
 
 /**
@@ -76,6 +86,8 @@ const env = await Env.create(new URL('../', import.meta.url), {
  */
 const problems = envProblems({
   NODE_ENV: env.get('NODE_ENV'),
+  HOST: env.get('HOST'),
+  APP_URL: env.get('APP_URL'),
   APP_KEY: env.get('APP_KEY').release(),
   EMAIL_CODE_SECRET: env.get('EMAIL_CODE_SECRET').release(),
   MAIL_MAILER: env.get('MAIL_MAILER'),
@@ -84,6 +96,7 @@ const problems = envProblems({
   LIMITER_STORE: env.get('LIMITER_STORE'),
   GOOGLE_CLIENT_ID: env.get('GOOGLE_CLIENT_ID'),
   GOOGLE_CLIENT_SECRET: env.get('GOOGLE_CLIENT_SECRET')?.release(),
+  GOOGLE_CALLBACK_URL: env.get('GOOGLE_CALLBACK_URL'),
 })
 if (problems.length > 0) {
   throw new Error(`Configuration invalide (.env) :\n- ${problems.join('\n- ')}`)

@@ -1,6 +1,7 @@
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/core/http'
+import { trustLoopback } from '#services/proxy'
 
 /**
  * The app URL can be used in various places where you want to create absolute
@@ -18,6 +19,13 @@ export const http = defineConfig({
    * Useful to correlate logs and debug a request flow.
    */
   generateRequestId: true,
+
+  /**
+   * En-têtes X-Forwarded-* crus seulement s'ils viennent de Caddy, sur la
+   * même machine (app/services/proxy.ts). La vraie adresse IP de l'élève
+   * arrive ainsi aux limites anti-abus, sans pouvoir être falsifiée.
+   */
+  trustProxy: trustLoopback,
 
   /**
    * Allow HTTP method spoofing via the "_method" form/query parameter.

@@ -694,14 +694,17 @@ Corrections de sécurité de cette étape :
 
 ## Phase 3 : mise en ligne et premiers utilisateurs
 
-- [ ] Hébergement, nom de domaine, HTTPS, sauvegardes de la base, variables d'environnement, surveillance des erreurs
+- [x] Préparer la mise en ligne sans rien lancer sur un serveur : modèles Caddy et systemd, scripts de déploiement, de sauvegarde chiffrée hors du serveur, de test de restauration et de vérification (`deploy/`), guide pas à pas avec la sécurité du serveur et la liste des comptes (`docs/deploiement.md`)
+- [ ] Mise en ligne : suivre `docs/deploiement.md` (comptes, serveur, secrets saisis sur le serveur, premier déploiement, `check.sh`, premier test de restauration)
 - [ ] `npm run audit:prod` avant chaque déploiement (QuickJS en priorité)
-- [ ] Revoir les limites par IP (réseaux partagés : cybercafés, réseaux mobiles) et `trustProxy` derrière le reverse proxy
+- [x] `trustProxy` : l'api ne croit que Caddy, sur la même machine (vraie IP de l'élève dans les limites)
+- [ ] Revoir les limites par IP (réseaux partagés : cybercafés, réseaux mobiles)
+- [x] Sentry côté api seulement, jamais le contenu des requêtes ni de données personnelles (messages d'erreur nettoyés)
 - [x] Page de politique de confidentialité, liée depuis la landing (exigée pour la validation de la connexion Google) : `/confidentialite` et `/conditions` (landing v2)
 - [ ] Avant la mise en ligne, rendre vrais les points des pages Confidentialité / Conditions qui ne le sont pas encore (hébergeur nommé, HTTPS, sauvegardes de 3 mois au plus, `guests:prune` quotidien, éditeur et adresse de contact)
-- [ ] Tâche planifiée qui efface les lignes périmées de la table `rate_limits` (adresses IP des limites anti-abus : la page Confidentialité dit qu'elles ne servent que peu de temps)
+- [x] Tâche planifiée qui efface les lignes périmées de la table `rate_limits` : `node ace rate_limits:prune` et son minuteur systemd (à activer sur le serveur)
 - [ ] Après la mise en ligne : deux sections de plus sur la landing (à choisir à ce moment-là)
-- [ ] Tâche planifiée quotidienne `node ace guests:prune` (invités inactifs depuis 30 jours)
+- [x] Tâche planifiée quotidienne `node ace guests:prune` (invités inactifs depuis 30 jours) : minuteur systemd prêt (à activer sur le serveur)
 - [ ] Faire les trois cours comme un élève et noter tout ce qui est confus ou faux
 - [ ] 10 à 20 premiers utilisateurs, retours, corrections
 
