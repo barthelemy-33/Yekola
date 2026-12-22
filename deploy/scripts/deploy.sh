@@ -123,4 +123,4 @@ ls -1dt "$RELEASES"/api-* | tail -n +$((KEEP_RELEASES + 1)) | while read -r old;
 done
 
 step "Terminé : version $SHA"
-echo "Vérifier depuis ton ordinateur : deploy/scripts/check.sh ton-domaine.example"
+echo "Vérifier depuis ton ordinateur : deploy/scripts/check.sh yekolaapp.com"

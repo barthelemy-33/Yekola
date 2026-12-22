@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vérifications de la production, depuis TON ordinateur (rien n'est modifié,
 # sauf une tentative de connexion ratée qui compte dans les limites) :
-#   deploy/scripts/check.sh ton-domaine.example [ip-du-serveur]
+#   deploy/scripts/check.sh yekolaapp.com [ip-du-serveur]
 #
 # Contrôle : HTTPS et redirection, en-têtes de sécurité, cookie de session
 # sécurisé, CSRF, retour de Google sur le vrai domaine, ancien front (426),
@@ -9,7 +9,7 @@
 # SSH sans mot de passe.
 set -uo pipefail
 
-DOMAIN="${1:?usage : check.sh ton-domaine.example [ip-du-serveur]}"
+DOMAIN="${1:?usage : check.sh yekolaapp.com [ip-du-serveur]}"
 IP="${2:-}"
 BASE="https://$DOMAIN"
 JAR="$(mktemp)"
