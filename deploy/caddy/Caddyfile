@@ -1,14 +1,15 @@
 # Yekola : Caddy sert l'app web et passe /api à l'api (même machine).
 # HTTPS automatique (Let's Encrypt) : rien à faire de plus.
 #
-# À copier dans /etc/caddy/Caddyfile, puis remplacer `ton-domaine.example`
-# par le vrai domaine (2 endroits). Vérifier : sudo caddy validate --config /etc/caddy/Caddyfile
+# Domaine : yekolaapp.com (DNS chez Cloudflare, en « DNS only », voir
+# docs/deploiement.md). À copier dans /etc/caddy/Caddyfile.
+# Vérifier : sudo caddy validate --config /etc/caddy/Caddyfile
 #
 # Pas de journal des accès : il garderait les adresses IP des élèves (la page
 # Confidentialité dit qu'elles ne servent que peu de temps). Les erreurs de
 # Caddy vont dans le journal système (journalctl -u caddy).
 
-ton-domaine.example {
+yekolaapp.com {
 	encode zstd gzip
 
 	header {
@@ -48,6 +49,6 @@ ton-domaine.example {
 }
 
 # www. renvoie vers le domaine principal
-www.ton-domaine.example {
-	redir https://ton-domaine.example{uri} permanent
+www.yekolaapp.com {
+	redir https://yekolaapp.com{uri} permanent
 }

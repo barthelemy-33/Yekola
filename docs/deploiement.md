@@ -4,9 +4,11 @@ Guide pas à pas pour mettre Yekola en production sur un petit serveur, puis le
 mettre à jour, le surveiller et restaurer la base. Tout ce qui se lance sur le
 serveur est écrit ici : rien n'est fait à ta place.
 
+Domaine de production : **yekolaapp.com** (acheté chez Cloudflare, qui gère
+aussi le DNS). Retour de Google : `https://yekolaapp.com/api/auth/google/callback`.
+
 Dans les commandes, remplace :
 
-- `ton-domaine.example` par le vrai domaine ;
 - `IP_DU_SERVEUR` par l'adresse IP du serveur ;
 - `ton-admin` par le nom de ton utilisateur d'administration sur le serveur.
 
@@ -57,7 +59,7 @@ Le dossier `deploy/` du dépôt contient des **modèles** :
 | Service | Pour quoi | Coût (petit démarrage) | Quand |
 | --- | --- | --- | --- |
 | **Hetzner Cloud** | le serveur (Ubuntu 24.04, 2 vCPU, 4 Go : CX22 ou CPX11) | 4 à 6 €/mois | au début |
-| **Registraire de domaine** (Porkbun, OVH, Gandi…) | le nom de domaine | 10 à 15 €/an | au début |
+| **Cloudflare** (fait) | le domaine `yekolaapp.com` et son DNS ; l'adresse `contact@` (Email Routing) | ~10 $/an | fait |
 | **Backblaze B2** (recommandé) ou Hetzner Storage Box | le stockage des sauvegardes, **hors du serveur** | B2 : quelques centimes/mois ; Storage Box : ~4 €/mois | avant l'étape 9 |
 | **Brevo** | les emails (codes, avis de compte) | gratuit jusqu'à 300 emails/jour | avant l'étape 6 |
 | **Google Cloud** | la connexion avec Google (facultatif) | gratuit | avant l'étape 6 |
@@ -73,16 +75,24 @@ Hetzner est bloqué ou le serveur détruit, les sauvegardes restent ailleurs.
 
 Réglages à faire dans chaque compte :
 
-- **Domaine** : chez le registraire, deux enregistrements DNS vers le serveur :
-  `A ton-domaine.example → IP_DU_SERVEUR` (et `AAAA` pour l'IPv6), et pareil
-  pour `www`.
+- **Domaine (Cloudflare > yekolaapp.com > DNS > Records)** : deux
+  enregistrements vers le serveur, `A yekolaapp.com → IP_DU_SERVEUR` et
+  `A www → IP_DU_SERVEUR` (plus `AAAA` pour l'IPv6 du serveur).
+  ⚠️ Mets-les en **« DNS only » (nuage gris)**, pas « Proxied » (nuage orange) :
+  - Caddy doit recevoir les visites lui-même pour obtenir le certificat HTTPS ;
+  - sinon l'api verrait l'adresse de Cloudflare au lieu de celle de l'élève
+    (elle ne croit que Caddy, `trustProxy`), et tous les élèves partageraient
+    les mêmes limites anti-abus.
+- **Adresse de contact** : Cloudflare > Email > Email Routing, créer
+  `contact@yekolaapp.com` qui renvoie vers ta boîte personnelle (gratuit).
+  C'est l'adresse affichée dans l'app (`VITE_CONTACT_EMAIL`).
 - **Brevo** : ajouter le domaine d'envoi et suivre les instructions (SPF, DKIM
   et DMARC dans le DNS) ; créer une **clé API** (Paramètres > SMTP & API).
 - **Google Cloud** : projet « Yekola », écran de consentement OAuth (type
   externe, nom, logo, adresse de contact, liens vers `/confidentialite` et
   `/conditions`), puis Identifiants > ID client OAuth > Application Web, avec
   comme URI de redirection autorisée, **exactement** :
-  `https://ton-domaine.example/api/auth/google/callback`.
+  `https://yekolaapp.com/api/auth/google/callback`.
 - **Sentry** : projet de type Node.js ; garder le **DSN**. Dans les réglages du
   projet, laisser « Data Scrubber » activé (protection en plus de la nôtre).
 - **Backblaze B2** : un bucket **privé** `yekola-sauvegardes`, une clé
@@ -90,9 +100,25 @@ Réglages à faire dans chaque compte :
 
 ## 2. Sur ton ordinateur, avant tout
 
-1. Une clé SSH, si tu n'en as pas :
-   `ssh-keygen -t ed25519 -C "yekola-admin"`. La clé publique
-   (`~/.ssh/id_ed25519.pub`) ira sur le serveur.
+1. **Une clé SSH** (ta « clé de porte » pour entrer sur le serveur) :
+
+   ```bash
+   ls ~/.ssh/id_ed25519.pub      # si le fichier existe déjà, garde-le et passe au point suivant
+   ssh-keygen -t ed25519 -C "yekola-admin" -f ~/.ssh/id_ed25519
+   ```
+
+   - Quand il demande une **phrase de passe**, mets-en une (longue, rangée dans
+     ton gestionnaire de mots de passe) : si ton ordinateur est volé, la clé
+     seule ne suffit pas.
+   - Deux fichiers sont créés : `~/.ssh/id_ed25519` (**privée**, ne la
+     montre et ne la copie jamais) et `~/.ssh/id_ed25519.pub` (**publique**).
+   - Pour ne pas retaper la phrase à chaque fois : `ssh-add ~/.ssh/id_ed25519`.
+   - Afficher la clé publique, à coller dans Hetzner (Sécurité > Clés SSH >
+     Ajouter, nom « ordinateur-yekola ») : `cat ~/.ssh/id_ed25519.pub`. Elle
+     commence par `ssh-ed25519 AAAA…` et tient sur une seule ligne.
+   - Sauvegarde le fichier privé (et sa phrase) dans ton gestionnaire de mots
+     de passe : sans lui, tu ne peux plus entrer sur le serveur (Hetzner
+     permet quand même de reprendre la main par sa console).
 2. La clé des sauvegardes (outil `age`, `sudo apt install age`) :
 
    ```bash
@@ -267,7 +293,6 @@ HTTPS ne peut pas être obtenu.
 
 ```bash
 sudo cp /srv/yekola/app/deploy/caddy/Caddyfile /etc/caddy/Caddyfile
-sudo nano /etc/caddy/Caddyfile        # remplacer ton-domaine.example (2 fois)
 sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
@@ -408,7 +433,7 @@ Une commande ace en production : `sudo /srv/yekola/app/deploy/scripts/ace.sh mig
 Depuis **ton ordinateur**, après chaque déploiement :
 
 ```bash
-deploy/scripts/check.sh ton-domaine.example IP_DU_SERVEUR
+deploy/scripts/check.sh yekolaapp.com IP_DU_SERVEUR
 ```
 
 Il vérifie, sans rien modifier :
@@ -418,7 +443,7 @@ Il vérifie, sans rien modifier :
 - **CSRF** : une requête sans token est refusée (403), avec le token elle
   passe ;
 - **retour de Google sur le vrai domaine** :
-  `https://ton-domaine.example/api/auth/google/callback` (ou « Google
+  `https://yekolaapp.com/api/auth/google/callback` (ou « Google
   désactivé ») ;
 - un ancien front reçoit `426 E_CLIENT_OUTDATED` ;
 - cache du front : `index.html`, `sw.js` et le manifeste en `no-cache`,
@@ -449,7 +474,7 @@ et `[valeur]` à la place, sans section « Request », « User » ni
   `journalctl -u yekola-backup -n 30`.
 - Tâches : `systemctl list-timers 'yekola-*'` (dernière et prochaine exécution).
 - Disque : `df -h` (alerte vers 80 %).
-- UptimeRobot (facultatif) : surveiller `https://ton-domaine.example/api/csrf-token`.
+- UptimeRobot (facultatif) : surveiller `https://yekolaapp.com/api/csrf-token`.
 - Chaque mois : test de restauration (étape 9), `sudo apt list --upgradable`,
   et un coup d'œil aux alertes Dependabot (ci-dessous).
 

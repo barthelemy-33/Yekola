@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import { readFile } from 'node:fs/promises'
 import { envProblems, type EnvValues } from '#services/env_rules'
 
 const LONG = 'x'.repeat(32)
@@ -120,6 +121,37 @@ test.group('Configuration | règles du .env', () => {
     // Sans Google : pas de vérification du retour
     assert.deepEqual(
       envProblems(production({ GOOGLE_CALLBACK_URL: 'http://localhost:5173/x' })),
+      []
+    )
+  })
+
+  test('le modèle de production (deploy/env/api.env.example) passe les règles', async ({
+    assert,
+  }) => {
+    const file = new URL('../../../../deploy/env/api.env.example', import.meta.url)
+    const text = await readFile(file, 'utf8')
+    const env: Record<string, string> = {}
+    let secret = 0
+    for (const line of text.split('\n')) {
+      const match = /^([A-Z_]+)=(.*)$/.exec(line)
+      if (!match) {
+        continue
+      }
+      let value = match[2] ?? ''
+      // Secrets saisis sur le serveur : des valeurs factices, toutes différentes
+      if (value.startsWith('<À REMPLIR')) {
+        secret += 1
+        value = String(secret).repeat(40)
+      }
+      env[match[1] ?? ''] = value
+    }
+    assert.equal(env.APP_URL, 'https://yekolaapp.com')
+    assert.equal(env.GOOGLE_CALLBACK_URL, 'https://yekolaapp.com/api/auth/google/callback')
+    const values = env as unknown as EnvValues
+    assert.deepEqual(envProblems(values), [])
+    // Avec Google activé, le retour sur yekolaapp.com est accepté
+    assert.deepEqual(
+      envProblems({ ...values, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret' }),
       []
     )
   })
