@@ -147,11 +147,11 @@ test.group('Configuration | règles du .env', () => {
     }
     assert.equal(env.APP_URL, 'https://yekolaapp.com')
     assert.equal(env.GOOGLE_CALLBACK_URL, 'https://yekolaapp.com/api/auth/google/callback')
-    const values = env as unknown as EnvValues
-    assert.deepEqual(envProblems(values), [])
+    const template = env as unknown as EnvValues
+    assert.deepEqual(envProblems(template), [])
     // Avec Google activé, le retour sur yekolaapp.com est accepté
     assert.deepEqual(
-      envProblems({ ...values, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret' }),
+      envProblems({ ...template, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret' }),
       []
     )
   })
