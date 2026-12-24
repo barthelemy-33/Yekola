@@ -80,7 +80,7 @@
     "css-select": "7.0.0",
     "css-tree": "3.2.1",
     "domhandler": "6.0.1",
-    "domutils": "4.0.2",
+    "domutils": "4.1.0",
     "htmlparser2": "12.0.0",
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
@@ -100,6 +100,6 @@
   },
   "prettier": "@adonisjs/prettier-config",
   "overrides": {
-    "domutils": "4.0.2"
+    "domutils": "4.1.0"
   }
 }
